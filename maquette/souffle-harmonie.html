@@ -1,0 +1,837 @@
+<title>Souffle &amp; Harmonie</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,750&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Layout : barre de rôles en haut ; back-office = rail sombre + plan de travail ; adhérent = téléphone ; site = pleine largeur aux couleurs de l'asso */
+:root {
+  --bg: #f2f5f1; --surface: #ffffff; --surface-2: #eaefe9; --ink: #18211d; --muted: #5d6a63; --line: #d9e1da;
+  --accent: #3f6f5e; --accent-ink: #ffffff; --accent-soft: #e1ede7;
+  --nav: #17231e; --nav-ink: #d8e4dd; --nav-on: #2c4a3e;
+  --good: #23784e; --good-soft: #dff1e6; --warn: #96600f; --warn-soft: #fbefd9; --bad: #b2392b; --bad-soft: #fbe3df; --info: #1f5f86; --info-soft: #e0eef7;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --r: 14px; --shadow: 0 1px 2px rgba(20,35,28,.05), 0 12px 30px -20px rgba(20,35,28,.35);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #101513; --surface: #18201c; --surface-2: #212b26; --ink: #e5ece8; --muted: #9aa9a1; --line: #2b3631;
+  --accent: #82bca5; --accent-ink: #0d1512; --accent-soft: #1f3a30; --nav: #0a0f0d; --nav-ink: #c6d4cc; --nav-on: #23392f;
+  --good: #7fcda2; --good-soft: #193326; --warn: #e5ad5c; --warn-soft: #362a15; --bad: #f19082; --bad-soft: #3b1e1a; --info: #8cc4ea; --info-soft: #172c3a;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 14px 30px -18px rgba(0,0,0,.6); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #101513; --surface: #18201c; --surface-2: #212b26; --ink: #e5ece8; --muted: #9aa9a1; --line: #2b3631;
+  --accent: #82bca5; --accent-ink: #0d1512; --accent-soft: #1f3a30; --nav: #0a0f0d; --nav-ink: #c6d4cc; --nav-on: #23392f;
+  --good: #7fcda2; --good-soft: #193326; --warn: #e5ad5c; --warn-soft: #362a15; --bad: #f19082; --bad-soft: #3b1e1a; --info: #8cc4ea; --info-soft: #172c3a;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 14px 30px -18px rgba(0,0,0,.6); color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--body); }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+h1 { font-size: 1.75rem; font-weight: 750; } h2 { font-size: 1.1rem; font-weight: 650; } h3 { font-size: .95rem; font-weight: 650; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num, td.n { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); } .small { font-size: .8rem; } .tiny { font-size: .72rem; }
+.row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.stack { display: flex; flex-direction: column; gap: 1rem; } .stack-s { display: flex; flex-direction: column; gap: .5rem; }
+.grid { display: grid; gap: 1rem; } .g2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } .g4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.grow { flex: 1; min-width: 0; }
+
+/* barre des rôles */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); padding-block: .55rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--surface); }
+.brand { display: flex; align-items: center; gap: .5rem; font-family: var(--display); font-weight: 650; }
+.mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: .78rem; font-weight: 750; }
+.seg { display: flex; background: var(--surface-2); border-radius: 999px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; border-radius: 999px; padding: .35rem .8rem; font-weight: 600; font-size: .82rem; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.demo-tag { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--warn); background: var(--warn-soft); padding: .2rem .55rem; border-radius: 999px; font-weight: 700; }
+
+/* back-office */
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: calc(100vh - 54px); }
+.side { background: var(--nav); color: var(--nav-ink); padding: 1rem .7rem; display: flex; flex-direction: column; gap: 2px; }
+.side .who { padding: .3rem .6rem 1rem; font-size: .8rem; opacity: .75; }
+.side button { display: flex; align-items: center; gap: .65rem; text-align: left; border: 0; background: transparent; color: inherit; padding: .5rem .65rem; border-radius: 10px; font-weight: 500; }
+.side button:hover { background: rgba(255,255,255,.06); }
+.side button[aria-current="page"] { background: var(--nav-on); color: #fff; font-weight: 650; }
+.ico { width: 20px; height: 20px; flex: none; }
+.side .ico { width: 18px; height: 18px; opacity: .9; }
+.hero-tile .kp .ico { width: 26px; height: 26px; }
+.phone .tabs .ico { width: 22px; height: 22px; }
+.side .badge-n { margin-left: auto; background: #e0614f; color: #fff; border-radius: 999px; font-size: .68rem; padding: 0 .45rem; font-weight: 700; }
+.side .sep { height: 1px; background: rgba(255,255,255,.08); margin: .5rem .4rem; }
+.main { padding-block: 1.6rem 3rem; padding-left: max(16px, 2rem); padding-right: max(16px, 2rem); min-width: 0; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.head p { color: var(--muted); margin-top: .2rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.card > .ch { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .85rem 1.1rem; border-bottom: 1px solid var(--line); }
+.card > .cb { padding: 1rem 1.1rem; }
+.kpi { padding: .9rem 1rem; } .kpi b { display: block; font-family: var(--display); font-size: 1.6rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.btn { border: 1px solid transparent; background: var(--accent); color: var(--accent-ink); border-radius: 10px; padding: .5rem .95rem; font-weight: 650; display: inline-flex; align-items: center; gap: .4rem; }
+.btn:hover { filter: brightness(1.07); }
+.btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.btn.sm { padding: .3rem .65rem; font-size: .8rem; border-radius: 8px; }
+.btn.danger { background: var(--bad-soft); color: var(--bad); }
+.link { border: 0; background: none; color: var(--accent); font-weight: 600; padding: 0; }
+.link.dim { color: var(--muted); font-weight: 500; }
+.pill { display: inline-flex; align-items: center; gap: .3rem; padding: .12rem .55rem; border-radius: 999px; font-size: .74rem; font-weight: 650; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.pill.good { background: var(--good-soft); color: var(--good); } .pill.warn { background: var(--warn-soft); color: var(--warn); } .pill.bad { background: var(--bad-soft); color: var(--bad); } .pill.info { background: var(--info-soft); color: var(--info); }
+.alert { display: flex; gap: .6rem; align-items: center; padding: .6rem .9rem; border-radius: 11px; font-size: .88rem; border: 0; width: 100%; text-align: left; }
+.alert.warn { background: var(--warn-soft); color: var(--warn); } .alert.bad { background: var(--bad-soft); color: var(--bad); } .alert.info { background: var(--info-soft); color: var(--info); } .alert.good { background: var(--good-soft); color: var(--good); }
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 650; padding: .5rem .7rem; border-bottom: 1px solid var(--line); }
+td { padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); }
+td.n, th.n { text-align: right; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.chip { border-radius: 999px; font-size: .74rem; padding: .1rem .5rem; font-weight: 600; }
+label.f { display: flex; flex-direction: column; gap: .25rem; font-size: .78rem; color: var(--muted); font-weight: 600; }
+.in { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: .5rem .7rem; font-size: .9rem; color: var(--ink); font-weight: 500; }
+textarea.in { resize: vertical; }
+.check { display: flex; gap: .55rem; align-items: flex-start; font-size: .88rem; }
+.check input { margin-top: .2rem; accent-color: var(--accent); }
+.formgrid { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.span2 { grid-column: 1 / -1; }
+.hero-tile { background: linear-gradient(140deg, #1d3a30, #2f5a4a 60%, #3f6f5e); color: #f1f7f3; border-radius: 20px; padding: 1.4rem 1.5rem; }
+.hero-tile .kp { background: rgba(255,255,255,.09); border-radius: 14px; padding: .75rem .9rem; border: 0; color: inherit; text-align: left; }
+.hero-tile .kp b { display: block; font-family: var(--display); font-size: 1.5rem; }
+.list > * + * { border-top: 1px solid var(--line); }
+.li { display: flex; gap: .7rem; align-items: center; padding: .6rem 0; flex-wrap: wrap; }
+.att { width: 22px; height: 22px; border-radius: 6px; display: inline-grid; place-items: center; font-size: .7rem; font-weight: 700; }
+.att.y { background: var(--good-soft); color: var(--good); } .att.n { background: var(--surface-2); color: var(--muted); } .att.e { color: var(--line); }
+.mark-btn { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--muted); font-size: 1.1rem; font-weight: 700; }
+.mark-btn.on-y { background: var(--good); color: #fff; } .mark-btn.on-n { background: var(--bad); color: #fff; }
+.netbar { border-radius: 12px; padding: .6rem .9rem; display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; font-weight: 600; font-size: .88rem; }
+.netbar.on { background: var(--good-soft); color: var(--good); } .netbar.off { background: var(--warn-soft); color: var(--warn); }
+.bubble { max-width: 78%; padding: .55rem .8rem; border-radius: 16px; background: var(--surface-2); font-size: .9rem; white-space: pre-line; overflow-wrap: anywhere; }
+.bubble.me { background: var(--accent); color: var(--accent-ink); margin-left: auto; border-bottom-right-radius: 5px; }
+.bubble.them { border-bottom-left-radius: 5px; }
+.chat { display: flex; flex-direction: column; gap: .45rem; max-height: 52vh; overflow-y: auto; padding: .4rem .1rem; }
+
+/* téléphone adhérent */
+.phone-stage { display: flex; justify-content: center; gap: 2rem; padding-block: 1.5rem 3rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); flex-wrap: wrap; }
+.phone { width: 390px; max-width: 100%; height: 780px; max-height: calc(100vh - 110px); background: var(--bg); border: 10px solid #111816; border-radius: 42px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); }
+.phone .ph-top { padding: .8rem 1rem .6rem; display: flex; align-items: center; gap: .5rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+.phone .ph-body { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .9rem; }
+.phone .tabs { display: flex; border-top: 1px solid var(--line); background: var(--surface); }
+.phone .tabs button { flex: 1; border: 0; background: none; padding: .55rem 0 .65rem; font-size: .7rem; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: .15rem; position: relative; }
+.phone .tabs button[aria-current="page"] { color: var(--accent); font-weight: 700; }
+.phone .tabs .n { position: absolute; top: 4px; left: 56%; background: #e0614f; color: #fff; border-radius: 999px; font-size: .62rem; padding: 0 .38rem; }
+.rsvp { display: flex; gap: .5rem; }
+.rsvp button { flex: 1; border: 0; border-radius: 12px; padding: .65rem; font-weight: 700; font-size: .9rem; }
+.rsvp .y { background: var(--good-soft); color: var(--good); } .rsvp .y[aria-pressed="true"] { background: var(--good); color: #fff; }
+.rsvp .no { background: var(--bad-soft); color: var(--bad); } .rsvp .no[aria-pressed="true"] { background: var(--bad); color: #fff; }
+.phone-notes { max-width: 340px; display: flex; flex-direction: column; gap: .8rem; padding-top: 1rem; }
+
+/* site public */
+.site { --site: #3f6f5e; --site-accent: #e8b86d; }
+.site-head { display: flex; align-items: center; gap: 1rem; padding-block: .9rem; padding-left: max(16px, 4vw); padding-right: max(16px, 4vw); flex-wrap: wrap; border-bottom: 1px solid var(--line); background: var(--surface); }
+.site-head nav { display: flex; gap: 1.1rem; margin-left: auto; flex-wrap: wrap; }
+.site-head nav button { border: 0; background: none; color: var(--muted); font-weight: 600; }
+.site-btn { border: 0; border-radius: 999px; padding: .7rem 1.3rem; font-weight: 700; background: var(--site); color: #fff; }
+.site-btn.light { background: #fff; color: var(--site); }
+.site-hero { background: radial-gradient(ellipse at 85% 0%, color-mix(in srgb, var(--site-accent) 50%, transparent), transparent 55%), linear-gradient(135deg, var(--site), color-mix(in srgb, var(--site) 55%, #0b1411)); color: #fff; }
+.site-hero .in-w { max-width: 1080px; margin: 0 auto; padding-block: 4.5rem 4rem; padding-left: max(16px, 4vw); padding-right: max(16px, 4vw); }
+.site-hero h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.05; max-width: 14ch; margin-top: .8rem; }
+.site-sec { max-width: 1080px; margin: 0 auto; padding-block: 3rem 0; padding-left: max(16px, 4vw); padding-right: max(16px, 4vw); }
+.site-sec h2 { font-size: 1.8rem; font-weight: 750; }
+.scard { background: var(--surface); border-radius: 22px; border: 1px solid var(--line); padding: 1.3rem; }
+.price { font-family: var(--display); font-size: 1.9rem; font-weight: 750; color: var(--site); }
+.opt { display: flex; gap: .7rem; align-items: flex-start; padding: .85rem 1rem; border: 2px solid var(--line); border-radius: 16px; cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--site); background: color-mix(in srgb, var(--site) 7%, var(--surface)); }
+.opt input { accent-color: var(--site); margin-top: .25rem; }
+
+/* fenêtre et toasts */
+.modal-bg { position: fixed; inset: 0; background: rgba(10,16,13,.55); z-index: 60; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+.modal { background: var(--surface); border-radius: 18px; width: min(680px, 100%); box-shadow: var(--shadow); }
+.paper { background: #fffdf9; color: #1d2320; border: 1px solid #e5e0d6; border-radius: 6px; padding: 1.6rem 1.8rem; font-size: .86rem; line-height: 1.55; }
+.paper h3 { font-size: 1.15rem; margin: .8rem 0 .4rem; }
+.paper table td, .paper table th { border-bottom: 1px solid #e8e3da; color: #1d2320; }
+.toasts { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: .5rem; z-index: 70; }
+.toast { background: var(--ink); color: var(--bg); padding: .65rem 1rem; border-radius: 12px; font-weight: 600; font-size: .86rem; box-shadow: var(--shadow); max-width: 340px; }
+@media (max-width: 820px) {
+  .app { grid-template-columns: 1fr; }
+  .side { flex-direction: row; overflow-x: auto; padding: .5rem; gap: 4px; }
+  .side .who, .side .sep { display: none; }
+  .side button { white-space: nowrap; flex: none; }
+  .main { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .phone { border-width: 0; border-radius: 0; height: calc(100vh - 120px); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div id="root"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================ utilitaires ============================ */
+const KEY = "souffle-harmonie-demo-v1";
+const DAY = 864e5;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const eur = (n) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(n || 0);
+const fmt = (d, o) => new Intl.DateTimeFormat("fr-FR", o).format(new Date(d));
+const longD = (d) => fmt(d, { weekday: "long", day: "numeric", month: "long" });
+const shortD = (d) => fmt(d, { day: "numeric", month: "short" });
+const dd = (d) => fmt(d, { day: "2-digit", month: "2-digit" });
+const fullD = (d) => fmt(d, { day: "numeric", month: "long", year: "numeric" });
+const iso = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+const uid = () => Math.random().toString(36).slice(2, 9);
+const TODAY = new Date(); TODAY.setHours(12, 0, 0, 0);
+const at = (dayIso, hm) => new Date(`${dayIso}T${hm}:00`);
+const SY = TODAY.getMonth() >= 7 ? TODAY.getFullYear() : TODAY.getFullYear() - 1;
+const SEASON = `${SY}-${SY + 1}`, PREV = `${SY - 1}-${SY}`;
+const METHODS = { CHEQUE: "Chèque", ESPECES: "Espèces", VIREMENT: "Virement", HELLOASSO: "HelloAsso (carte)", ANCV: "Chèques-Vacances ANCV", PASS_SPORT: "Pass'Sport" };
+const STATUS = { PREINSCRIPTION: ["Préinscription", "info"], EN_ATTENTE: ["En attente de paiement", "warn"], VALIDEE: ["Validée", "good"], ANNULEE: ["Annulée", ""] };
+const CATS = { "756": ["Cotisations des adhérents", "R"], "706": ["Prestations (cours extérieurs)", "R"], "7541": ["Dons", "R"], "74": ["Subventions", "R"], "7088": ["Manifestations (Téléthon…)", "R"], "758": ["Autres recettes", "R"], "604": ["Intervenants", "D"], "613": ["Locations de salles", "D"], "606": ["Petit matériel (tapis, briques)", "D"], "616": ["Assurances", "D"], "6281": ["Affiliation fédérale", "D"], "623": ["Communication", "D"], "627": ["Frais bancaires", "D"], "6238": ["Achats manifestations", "D"], "658": ["Autres dépenses", "D"] };
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.6.2 4.4 2 5 5.3"/>',
+  file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  euro: '<path d="M17 6.5A7 7 0 1 0 17 17.5"/><path d="M4 10h9M4 14h9"/>',
+  lotus: '<path d="M12 20c-4 0-8-2.5-9-7 3 .2 6 2 9 7zM12 20c4 0 8-2.5 9-7-3 .2-6 2-9 7zM12 20c-2.5-3-2.5-9 0-14 2.5 5 2.5 11 0 14z"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  check: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12.5 3 3 5-6.5"/>',
+  star: '<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  build: '<path d="M3 21h18M5 21V9l7-5 7 5v12M9.5 21v-6h5v6"/>',
+  folder: '<path d="M3 6.5h6.5l2 2.5H21V19H3z"/>',
+  book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  gift: '<rect x="3.5" y="9" width="17" height="11.5" rx="1"/><path d="M12 9v11.5M3.5 13h17M12 9c-1.5-4-6-4-5-1.2.6 1.6 5 1.2 5 1.2zm0 0c1.5-4 6-4 5-1.2-.6 1.6-5 1.2-5 1.2z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/>',
+};
+const ico = (n, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+function inWords(n) {
+  const u = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
+  const t = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante", "soixante", "quatre-vingt", "quatre-vingt"];
+  const lt100 = (x) => { if (x < 20) return u[x]; const d = Math.floor(x / 10), r = x % 10; if (d === 7 || d === 9) return `${t[d]}-${r === 1 && d === 7 ? "et-" : ""}${u[10 + r]}`; if (r === 0) return d === 8 ? "quatre-vingts" : t[d]; return `${t[d]}-${r === 1 && d !== 8 ? "et-" : ""}${u[r]}`; };
+  const lt1000 = (x) => { const c = Math.floor(x / 100), r = x % 100; return [c === 0 ? "" : c === 1 ? "cent" : `${u[c]} cent${r === 0 ? "s" : ""}`, r ? lt100(r) : ""].filter(Boolean).join(" "); };
+  const w = (x) => { if (x === 0) return "zéro"; const k = Math.floor(x / 1000), r = x % 1000; return [k === 0 ? "" : k === 1 ? "mille" : `${lt1000(k)} mille`, r ? lt1000(r) : ""].filter(Boolean).join(" "); };
+  const e = Math.floor(n), c = Math.round((n - e) * 100);
+  return `${w(e)} euro${e > 1 ? "s" : ""}${c ? ` et ${w(c)} centime${c > 1 ? "s" : ""}` : ""}`;
+}
+
+/* ============================ données de démonstration ============================ */
+function seed() {
+  const S = {
+    asso: { name: "Souffle & Harmonie", city: "Montreuil-sur-Loir", rna: "W491234567", siteColor: "#3f6f5e", siteAccent: "#e8b86d", heroTitle: "Respirez, bougez, partagez", heroText: "Hatha, vinyasa, yin et yoga doux : des cours pour tous les niveaux, le mercredi et le jeudi, dans une ambiance bienveillante.", family: 10, taxDeductible: true, president: "Marie Durand", treasurer: "Paul Lemoine" },
+    formulas: [
+      { id: "f0", label: "Adhésion annuelle (assurance comprise)", price: 20, kind: "ADHESION", desc: "Obligatoire pour tous." },
+      { id: "f1", label: "1 cours par semaine", price: 210, kind: "COTISATION", desc: "Environ 30 séances dans l'année." },
+      { id: "f2", label: "1 cours par semaine, tarif réduit", price: 170, kind: "COTISATION", desc: "Étudiants, demandeurs d'emploi." },
+      { id: "f3", label: "Cours illimités", price: 330, kind: "COTISATION", desc: "Tous les cours de la semaine." },
+      { id: "f4", label: "Carte 10 séances", price: 110, kind: "CARTE", desc: "Valable toute la saison." },
+    ],
+    groups: [
+      { id: "g1", name: "Hatha du mercredi", day: 3, start: "18:30", end: "19:45", place: "fac1", cap: 20, color: "#3f6f5e", level: "Tous niveaux", desc: "Postures tenues, respiration et relaxation finale." },
+      { id: "g2", name: "Vinyasa du mercredi", day: 3, start: "20:00", end: "21:15", place: "fac1", cap: 16, color: "#b5573b", level: "Intermédiaire", desc: "Enchaînements dynamiques sur le souffle." },
+      { id: "g3", name: "Yoga doux du jeudi matin", day: 4, start: "09:30", end: "10:45", place: "fac1", cap: 15, color: "#6b4f8a", level: "Seniors, reprise", desc: "Mouvements adaptés, chaise possible." },
+      { id: "g4", name: "Yin du jeudi soir", day: 4, start: "18:30", end: "19:45", place: "fac2", cap: 14, color: "#2f5d7c", level: "Tous niveaux", desc: "Postures longues au sol." },
+    ],
+    facilities: [
+      { id: "fac1", name: "Salle polyvalente", owner: "Mairie de Montreuil-sur-Loir", access: "Clé à l'accueil de la mairie. Tapis dans le placard du fond.", contact: "Service vie associative · 02 41 00 00 00", conv: { title: `Convention de mise à disposition ${SEASON}`, start: iso(new Date(SY, 8, 1)), end: iso(new Date(SY + 1, 6, 5)), fee: 0, slots: "Mercredi 18h-21h30, jeudi 9h-11h hors vacances" } },
+      { id: "fac2", name: "Dojo municipal", owner: "Communauté de communes", access: "Badge prêté par la mairie. Pieds nus sur les tatamis.", contact: "M. Garnier · 06 11 22 33 44", conv: { title: "Convention dojo", start: iso(new Date(SY - 1, 8, 1)), end: iso(new Date(+TODAY + 34 * DAY)), fee: 150, slots: "Jeudi 18h-20h" } },
+    ],
+    members: [], sessions: [], att: {}, rsvp: {}, channels: [], events: [], docs: [], entries: [], invoices: [], dons: [], news: [], outbox: [], read: { bureau: {}, prof: {}, julie: {} }, counter: { att: 140, fac: 0, don: 0 },
+  };
+  const F = ["Julie", "Camille", "Nathalie", "Sophie", "Isabelle", "Claire", "Marion", "Céline", "Hélène", "Anne", "Pauline", "Laure", "Valérie", "Christine", "Élodie", "Sandrine", "Thomas", "Nicolas", "Françoise", "Martine", "Brigitte", "Sylvie", "Agnès", "Patrick"];
+  const L = ["Martin", "Bernard", "Dubois", "Thomas", "Robert", "Richard", "Petit", "Durand", "Leroy", "Moreau", "Simon", "Laurent", "Lefebvre", "Michel", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Morel", "Girard", "André", "Mercier"];
+  const start = new Date(SY, 8, 12, 12);
+  F.forEach((first, i) => {
+    const m = { id: "m" + i, first, last: L[i].toUpperCase(), email: `${first.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")}.${L[i].toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")}@exemple.fr`, phone: `06 ${String(12 + i).padStart(2, "0")} 34 56 ${String(10 + i).padStart(2, "0")}`, city: i % 3 ? "Montreuil-sur-Loir" : "Seiches-sur-le-Loir", health: i % 6 === 5 ? null : iso(new Date(+start - (i % 4) * 30 * DAY)), imageOk: i % 4 !== 0, prev: i < 22 || i === 23, household: i === 4 || i === 16 ? "h1" : null, groups: [], wait: [], ms: null, online: false };
+    m.groups.push(["g1", "g2", "g3", "g4"][i % 4]);
+    if (i % 7 === 0) m.groups.push(["g1", "g2", "g3", "g4"][(i + 1) % 4]);
+    if (i < 22) {
+      const fs = ["f0", i % 7 === 0 ? "f3" : i % 5 === 0 ? "f2" : "f1"];
+      const total = fs.reduce((a, f) => a + S.formulas.find((x) => x.id === f).price, 0);
+      const status = i >= 21 ? "PREINSCRIPTION" : i >= 19 ? "EN_ATTENTE" : "VALIDEE";
+      m.ms = { season: SEASON, status, lines: fs, total, discount: i === 16 ? 21 : 0, source: i % 4 === 1 ? "SITE" : "BUREAU", payments: [], created: iso(new Date(+start + (i % 9) * DAY)) };
+      if (status === "VALIDEE") {
+        const due = total - m.ms.discount;
+        const meth = ["CHEQUE", "HELLOASSO", "ESPECES", "CHEQUE", "VIREMENT"][i % 5];
+        if (i % 5 === 0) {
+          const part = Math.floor((due / 3) * 100) / 100;
+          [new Date(SY, 9, 5), new Date(SY + 1, 0, 5), new Date(SY + 1, 3, 5)].forEach((d, k) => m.ms.payments.push({ id: uid(), label: `Échéance ${k + 1}/3`, amount: k === 2 ? Math.round((due - 2 * part) * 100) / 100 : part, method: "CHEQUE", ref: String(4520110 + i * 3 + k), due: iso(d), paid: d <= TODAY ? iso(d) : null, deposited: d <= TODAY && k === 0 ? iso(new Date(+d + 3 * DAY)) : null, num: d <= TODAY ? `ATT-${SY}-${String(S.counter.att++).padStart(4, "0")}` : null }));
+        } else {
+          if (i === 3) m.ms.payments.push({ id: uid(), label: "Pass'Sport", amount: 50, method: "PASS_SPORT", ref: "PS7K2M9Q4X", due: null, paid: null, deposited: null, num: null });
+          const paidOn = iso(new Date(+start + (i % 12) * DAY));
+          m.ms.payments.push({ id: uid(), label: "Adhésion", amount: due - (i === 3 ? 50 : 0), method: meth, ref: meth === "CHEQUE" ? String(7654300 + i) : null, due: null, paid: paidOn, deposited: meth === "CHEQUE" && i % 4 === 3 ? null : meth === "ESPECES" && i > 10 ? null : iso(new Date(+start + 18 * DAY)), num: `ATT-${SY}-${String(S.counter.att++).padStart(4, "0")}` });
+        }
+      }
+    }
+    S.members.push(m);
+  });
+  // séances : 8 semaines passées, 10 à venir
+  for (const g of S.groups) {
+    const d = new Date(TODAY); d.setDate(d.getDate() - 56);
+    while (d.getDay() !== g.day) d.setDate(d.getDate() + 1);
+    for (; d <= new Date(+TODAY + 70 * DAY); d.setDate(d.getDate() + 7)) S.sessions.push({ id: `${g.id}-${iso(d)}`, gid: g.id, day: iso(d), status: "PREVUE", note: "", repl: "" });
+  }
+  // une séance annulée (vacances), présences passées, réponses à venir
+  for (const s of S.sessions) {
+    const st = at(s.day, grp(s.gid, S).start);
+    const roster = S.members.filter((m) => m.groups.includes(s.gid) && m.ms && m.ms.status !== "PREINSCRIPTION");
+    if (st < TODAY) { S.att[s.id] = {}; roster.forEach((m, k) => { S.att[s.id][m.id] = (k + st.getDate()) % 5 !== 0; }); }
+    else if (+st - +TODAY < 9 * DAY) { S.rsvp[s.id] = {}; roster.forEach((m, k) => { if (m.id === "m0") return; if (k % 3 !== 2) S.rsvp[s.id][m.id] = k % 4 === 3 ? "NON" : "OUI"; }); }
+  }
+  const later = S.sessions.filter((s) => s.gid === "g3" && at(s.day, "09:30") > new Date(+TODAY + 20 * DAY))[0];
+  if (later) { later.status = "ANNULEE"; later.note = "Salle réquisitionnée par la mairie (élections)"; }
+  // messagerie
+  const now = Date.now();
+  S.channels = [
+    { id: "c0", name: "Annonces", kind: "ANNONCES", gid: null, msgs: [{ who: "Marie Durand", role: "bureau", text: "Bienvenue sur notre espace en ligne ! Indiquez si vous venez au prochain cours, discutez avec votre groupe et retrouvez vos attestations.", at: now - 9 * DAY, pin: true }] },
+    { id: "c1", name: "Hatha du mercredi", kind: "GROUP", gid: "g1", msgs: [
+      { who: "Claire Landon", role: "prof", text: "Bonsoir à toutes et à tous ! Mercredi on travaille les ouvertures de hanches : pensez à prendre un coussin.", at: now - 2 * DAY },
+      { who: "Julie Martin", role: "julie", text: "Super, merci Claire ! Je serai là.", at: now - 2 * DAY + 3600e3 },
+      { who: "Hélène Leroy", role: "membre", text: "Est-ce que quelqu'un peut me déposer ? Ma voiture est au garage.", at: now - DAY } ] },
+    { id: "c2", name: "Vinyasa du mercredi", kind: "GROUP", gid: "g2", msgs: [{ who: "Claire Landon", role: "prof", text: "Playlist de la séance de la semaine dernière : je la mets dans les documents.", at: now - 5 * DAY }] },
+    { id: "c3", name: "Yoga doux du jeudi matin", kind: "GROUP", gid: "g3", msgs: [] },
+    { id: "c4", name: "Yin du jeudi soir", kind: "GROUP", gid: "g4", msgs: [{ who: "Claire Landon", role: "prof", text: "Le dojo est chauffé à partir de jeudi, bonne nouvelle !", at: now - 3 * DAY }] },
+    { id: "c5", name: "Bénévoles Téléthon", kind: "CUSTOM", gid: null, msgs: [{ who: "Marie Durand", role: "bureau", text: "Qui peut tenir la buvette de 10 h à 11 h ?", at: now - 4 * DAY }, { who: "Camille Bernard", role: "membre", text: "Moi !", at: now - 4 * DAY + 7200e3 }] },
+  ];
+  S.events = [
+    { id: "e1", title: "Téléthon : yoga solidaire", day: iso(new Date(+TODAY + 8 * DAY)), start: "10:00", end: "12:00", place: "Salle polyvalente", price: 5, cap: 40, vols: 4, pub: true, open: true, desc: "Une heure de yoga ouverte à tous au profit de l'AFM-Téléthon. Participation libre (5 € conseillés), tapis prêtés. Nous cherchons des bénévoles pour la buvette.", regs: [{ id: uid(), name: "Julie Martin", seats: 2, vol: false, amount: 10, paid: 10 }, { id: uid(), name: "Camille Bernard", seats: 1, vol: true, amount: 0, paid: 0, note: "buvette" }, { id: uid(), name: "Jean Voisin", seats: 1, vol: false, amount: 5, paid: 0 }], money: [] },
+    { id: "e2", title: "Stage yoga nidra et bols chantants", day: iso(new Date(+TODAY + 57 * DAY)), start: "09:30", end: "12:30", place: "Dojo municipal", price: 25, cap: 16, vols: 0, pub: true, open: true, desc: "Un samedi matin pour découvrir le yoga nidra, accompagné de bols chantants.", regs: [], money: [] },
+    { id: "e3", title: "Assemblée générale", day: iso(new Date(+TODAY + 200 * DAY)), start: "19:00", end: "21:00", place: "Salle polyvalente", price: 0, cap: null, vols: 0, pub: false, open: false, desc: "Bilan de la saison, élection du bureau, pot de l'amitié.", regs: [], money: [] },
+  ];
+  S.docs = [
+    { id: uid(), title: "Statuts de l'association", cat: "Statuts et déclarations", vis: "ADHERENTS", date: "2019-06-01", exp: null },
+    { id: uid(), title: "Récépissé de déclaration en préfecture", cat: "Statuts et déclarations", vis: "BUREAU", date: "2019-06-20", exp: null },
+    { id: uid(), title: "Règlement intérieur", cat: "Règlement intérieur", vis: "PUBLIC", date: "2024-06-15", exp: null },
+    { id: uid(), title: `PV de l'assemblée générale de juin ${SY}`, cat: "Assemblées générales", vis: "ADHERENTS", date: iso(new Date(SY, 5, 18)), exp: null },
+    { id: uid(), title: `Attestation d'assurance RC ${SEASON}`, cat: "Assurances", vis: "BUREAU", date: iso(new Date(SY, 0, 1)), exp: iso(new Date(+TODAY + 34 * DAY)) },
+    { id: uid(), title: "Convention salle polyvalente", cat: "Conventions", vis: "BUREAU", date: iso(new Date(SY, 8, 1)), exp: iso(new Date(SY + 1, 6, 5)) },
+  ];
+  S.entries = [
+    { id: uid(), day: iso(new Date(SY, 8, 30)), label: "Facture intervenante, septembre", amount: -480, cat: "604", acct: "BANQUE", rec: false },
+    { id: uid(), day: iso(new Date(SY, 9, 31)), label: "Facture intervenante, octobre", amount: -360, cat: "604", acct: "BANQUE", rec: false },
+    { id: uid(), day: iso(new Date(SY, 8, 15)), label: "Assurance RC MAIF", amount: -95, cat: "616", acct: "BANQUE", rec: true },
+    { id: uid(), day: iso(new Date(SY, 9, 2)), label: "6 tapis et 12 briques", amount: -142.8, cat: "606", acct: "BANQUE", rec: true },
+    { id: uid(), day: iso(new Date(SY, 10, 5)), label: "Subvention municipale", amount: 300, cat: "74", acct: "BANQUE", rec: false },
+    { id: uid(), day: iso(new Date(SY, 9, 31)), label: "Frais de tenue de compte", amount: -6.5, cat: "627", acct: "BANQUE", rec: false },
+  ];
+  S.opening = { BANQUE: 2350, CAISSE: 85 };
+  S.news = [{ id: uid(), title: "C'est la rentrée !", body: "Les cours ont repris. Il reste quelques places dans le cours de yoga doux du jeudi matin : venez essayer !", day: iso(new Date(SY, 8, 2)) }];
+  return S;
+}
+function grp(id, s = S) { return s.groups.find((g) => g.id === id); }
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { S = seed(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+/* ============================ état de l'interface ============================ */
+const PERSONAS = { bureau: { name: "Marie Durand", role: "Présidente · bureau" }, prof: { name: "Claire Landon", role: "Intervenante yoga" }, julie: { name: "Julie Martin", role: "Adhérente" }, site: { name: "", role: "" } };
+const V = { persona: "bureau", page: "dash", param: null, q: "", filter: "saison", offline: !navigator.onLine, sid: null, chat: null, ptab: "home", spage: "home", sparam: null, modal: null, flash: null, checkout: null, invForm: false, syncing: false };
+
+/* ============================ règles métier ============================ */
+const mem = (id) => S.members.find((m) => m.id === id);
+const fname = (m) => `${m.first} ${m.last.charAt(0)}${m.last.slice(1).toLowerCase()}`;
+const formula = (id) => S.formulas.find((f) => f.id === id);
+const fac = (id) => S.facilities.find((f) => f.id === id);
+const sStart = (s) => at(s.day, grp(s.gid).start);
+const sEnd = (s) => at(s.day, grp(s.gid).end);
+const paidOf = (m) => (m.ms ? m.ms.payments.filter((p) => p.paid).reduce((a, p) => a + p.amount, 0) : 0);
+const promisedOf = (m) => (m.ms ? m.ms.payments.filter((p) => !p.paid && ["CHEQUE", "ANCV", "PASS_SPORT"].includes(p.method)).reduce((a, p) => a + p.amount, 0) : 0);
+const dueOf = (m) => (m.ms ? m.ms.total - m.ms.discount : 0);
+function refresh(m) {
+  if (!m.ms || ["ANNULEE", "PREINSCRIPTION"].includes(m.ms.status)) return;
+  m.ms.status = paidOf(m) + promisedOf(m) >= dueOf(m) - 0.01 ? "VALIDEE" : "EN_ATTENTE";
+}
+const roster = (gid) => S.members.filter((m) => m.groups.includes(gid) && m.ms && m.ms.status !== "ANNULEE").sort((a, b) => a.last.localeCompare(b.last));
+const nextSession = (gid) => S.sessions.filter((s) => s.gid === gid && sEnd(s) >= TODAY && s.status === "PREVUE").sort((a, b) => sStart(a) - sStart(b))[0];
+const myGroups = () => (V.persona === "prof" ? S.groups : S.groups);
+const healthOk = (m) => m.health && new Date(m.health) > new Date(+TODAY - 3 * 365 * DAY);
+const recNum = () => `ATT-${SY}-${String(S.counter.att++).padStart(4, "0")}`;
+function addPayment(m, p) {
+  const pay = { id: uid(), label: p.label || "Adhésion", amount: Math.round(p.amount * 100) / 100, method: p.method, ref: p.ref || null, due: p.due || null, paid: p.paid ? iso(TODAY) : null, deposited: null, num: p.paid ? recNum() : null };
+  m.ms.payments.push(pay); refresh(m); return pay;
+}
+// écritures de trésorerie : saisies à la main + règlements encaissés (automatiques)
+function ledger() {
+  const auto = [];
+  for (const m of S.members) if (m.ms) for (const p of m.ms.payments) if (p.paid) auto.push({ id: "p" + p.id, day: p.paid, label: `${p.label} · ${fname(m)}`, amount: p.amount, cat: "756", acct: p.method === "ESPECES" ? "CAISSE" : "BANQUE", rec: !!p.deposited || ["HELLOASSO", "VIREMENT"].includes(p.method), auto: true });
+  for (const e of S.events) { for (const r of e.regs) if (r.paid) auto.push({ id: "r" + r.id, day: e.day > iso(TODAY) ? iso(TODAY) : e.day, label: `${e.title} · ${r.name}`, amount: r.paid, cat: "7088", acct: "CAISSE", rec: false, auto: true }); for (const x of e.money) auto.push({ ...x, auto: true }); }
+  return [...S.entries, ...auto].sort((a, b) => b.day.localeCompare(a.day));
+}
+function unread(persona) { return S.channels.filter((c) => canSee(c, persona)).reduce((a, c) => a + Math.max(0, c.msgs.filter((x) => x.role !== persona).length - (S.read[persona][c.id] || 0)), 0); }
+function canSee(c, persona) { if (persona === "bureau" || persona === "prof") return c.kind !== "CUSTOM" || persona === "bureau" || true; const j = mem("m0"); return c.kind === "ANNONCES" || (c.gid && j.groups.includes(c.gid)) || c.id === "c5"; }
+function markRead(c, persona) { S.read[persona][c.id] = c.msgs.filter((x) => x.role !== persona).length; }
+
+/* ============================ rendu ============================ */
+const root = document.getElementById("root");
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.getElementById("toasts").appendChild(t); setTimeout(() => t.remove(), 3200); }
+function render() {
+  const ae = document.activeElement, fid = ae && ae.id, sel = ae && ae.selectionStart;
+  root.innerHTML = topbar() + (V.persona === "julie" ? phoneView() : V.persona === "site" ? siteView() : backOffice()) + (V.modal ? `<div class="modal-bg" data-a="closeModal"><div class="modal" role="dialog" aria-modal="true" data-stop="1">${V.modal}</div></div>` : "");
+  if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch {} } }
+  const chat = document.querySelector(".chat"); if (chat) chat.scrollTop = chat.scrollHeight;
+  save();
+}
+function topbar() {
+  const b = (p, l) => `<button aria-pressed="${V.persona === p}" data-a="persona|${p}">${l}</button>`;
+  return `<header class="topbar"><div class="brand"><span class="mark">SH</span>${esc(S.asso.name)}</div><span class="demo-tag">Maquette</span>
+  <div class="seg" role="group" aria-label="Voir en tant que">${b("bureau", "Bureau")}${b("prof", "Intervenante")}${b("julie", "Adhérente")}${b("site", "Site public")}</div>
+  <span class="grow"></span><button class="link dim small" data-a="reset">Réinitialiser la démo</button></header>`;
+}
+
+/* ---------------- back-office ---------------- */
+function backOffice() {
+  const prof = V.persona === "prof";
+  const pend = S.members.filter((m) => m.ms && ["EN_ATTENTE", "PREINSCRIPTION"].includes(m.ms.status)).length;
+  const n = unread(V.persona);
+  const items = prof
+    ? [["dash", "home", "Accueil"], ["cours", "lotus", "Mes cours"], ["seances", "cal", "Séances"], ["pointage", "check", "Pointage"], ["messages", "chat", "Messages", n], ["adherents", "users", "Mes adhérents"]]
+    : [["dash", "home", "Tableau de bord"], ["adherents", "users", "Adhérents"], ["adhesions", "file", "Adhésions", pend], ["paiements", "euro", "Paiements"], ["cours", "lotus", "Cours et groupes"], ["seances", "cal", "Séances"], ["pointage", "check", "Pointage"], ["evenements", "star", "Événements"], ["messages", "chat", "Messages", n], ["installations", "build", "Installations"], ["documents", "folder", "Documents"], "sep", ["compta", "book", "Comptabilité"], ["factures", "receipt", "Devis et factures"], ["dons", "gift", "Reçus de dons"], ["site", "globe", "Site internet"], ["reglages", "cog", "Réglages"]];
+  const cur = ["adherent"].includes(V.page) ? "adherents" : V.page === "groupe" ? "cours" : V.page === "evenement" ? "evenements" : V.page === "canal" ? "messages" : V.page;
+  const nav = items.map((it) => it === "sep" ? `<div class="sep"></div>` : `<button data-a="go|${it[0]}" ${cur === it[0] ? 'aria-current="page"' : ""}>${ico(it[1])}${it[2]}${it[3] ? `<span class="badge-n">${it[3]}</span>` : ""}</button>`).join("");
+  const page = (PAGES[V.page] || PAGES.dash)();
+  return `<div class="app"><nav class="side" aria-label="Menu"><div class="who"><b style="color:#fff">${PERSONAS[V.persona].name}</b><br>${PERSONAS[V.persona].role}</div>${nav}</nav><main class="main">${page}</main></div>`;
+}
+const head = (t, sub, actions = "") => `<div class="head"><div><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ""}</div><div class="row">${actions}</div></div>`;
+const card = (title, body, actions = "") => `<section class="card">${title ? `<div class="ch"><h2>${title}</h2><div class="row">${actions}</div></div>` : ""}<div class="cb">${body}</div></section>`;
+const pillSt = (st) => `<span class="pill ${STATUS[st][1]}">${STATUS[st][0]}</span>`;
+const back = (page, label) => `<button class="link dim small" data-a="go|${page}">← ${label}</button>`;
+
+const PAGES = {
+  dash() {
+    if (V.persona === "prof") return profDash();
+    const valid = S.members.filter((m) => m.ms?.status === "VALIDEE").length;
+    const pend = S.members.filter((m) => m.ms && ["EN_ATTENTE", "PREINSCRIPTION"].includes(m.ms.status)).length;
+    const cash = S.members.reduce((a, m) => a + paidOf(m), 0);
+    const toDep = S.members.flatMap((m) => m.ms?.payments || []).filter((p) => ["CHEQUE", "ESPECES", "ANCV"].includes(p.method) && p.paid && !p.deposited).length;
+    const noHealth = S.members.filter((m) => m.ms && m.ms.status !== "ANNULEE" && !healthOk(m)).length;
+    const dojo = fac("fac2").conv; const assu = S.docs.find((d) => d.cat === "Assurances");
+    const online = S.members.filter((m) => m.online);
+    const next = S.sessions.filter((s) => sStart(s) >= new Date(+TODAY - 6 * 3600e3) && sStart(s) < new Date(+TODAY + 8 * DAY)).sort((a, b) => sStart(a) - sStart(b)).slice(0, 6);
+    return `<div class="stack">
+      <div class="hero-tile"><div class="small" style="opacity:.75">${longD(TODAY)}</div><h1 style="margin:.2rem 0 .1rem">Bonjour Marie</h1><p style="opacity:.8">Saison ${SEASON} · ${S.members.filter((m) => m.ms).length} adhésions enregistrées</p>
+        <div class="grid g4" style="margin-top:1rem">
+          <button class="kp" data-a="go|adherents"><b>${valid}</b><span class="small">adhérents validés</span></button>
+          <button class="kp" data-a="go|adhesions"><b>${pend}</b><span class="small">adhésions à finaliser</span></button>
+          <button class="kp" data-a="go|paiements"><b>${eur(cash)}</b><span class="small">encaissé cette saison</span></button>
+          <button class="kp" data-a="go|pointage"><b>${ico("check", "ico")} </b><span class="small">pointer une séance</span></button>
+        </div></div>
+      ${online.length ? `<button class="alert good" data-a="open|${online[online.length - 1].id}">Nouvelle adhésion en ligne : ${online.map((m) => fname(m)).join(", ")} →</button>` : ""}
+      <div class="stack-s">
+        ${new Date(dojo.end) < new Date(+TODAY + 60 * DAY) ? `<button class="alert warn" data-a="go|installations">Convention « Dojo municipal » : fin le ${longD(dojo.end)}. Demandez son renouvellement à la mairie →</button>` : ""}
+        ${assu && assu.exp ? `<button class="alert warn" data-a="go|documents">Attestation d'assurance : échéance le ${longD(assu.exp)} →</button>` : ""}
+        ${toDep ? `<button class="alert info" data-a="go|paiements">${toDep} chèque(s) et espèces à remettre en banque →</button>` : ""}
+        ${noHealth ? `<button class="alert warn" data-a="filter|sante">${noHealth} adhérent(s) sans certificat ou attestation de santé →</button>` : ""}
+      </div>
+      <div class="grid g2">
+        ${card("Prochaines séances", `<div class="list">${next.map(sessionLine).join("") || '<p class="muted">Aucune séance cette semaine.</p>'}</div>`, `<button class="link small" data-a="go|seances">Planning →</button>`)}
+        ${card("Événements à venir", `<div class="list">${S.events.filter((e) => e.day >= iso(TODAY)).map((e) => `<div class="li"><button class="link" data-a="event|${e.id}">${esc(e.title)}</button><span class="grow"></span><span class="small muted">${shortD(e.day)}</span><span class="pill">${e.regs.filter((r) => !r.vol).reduce((a, r) => a + r.seats, 0)} inscrits</span></div>`).join("")}</div>`, `<button class="link small" data-a="go|evenements">Tous →</button>`)}
+      </div></div>`;
+  },
+  adherents() {
+    const prof = V.persona === "prof";
+    let list = S.members.slice();
+    if (V.filter === "saison") list = list.filter((m) => m.ms && m.ms.status !== "ANNULEE");
+    if (V.filter === "relancer") list = list.filter((m) => m.prev && !m.ms);
+    if (V.filter === "sante") list = list.filter((m) => m.ms && !healthOk(m));
+    if (V.q) { const q = V.q.toLowerCase(); list = list.filter((m) => `${m.first} ${m.last} ${m.email} ${m.city}`.toLowerCase().includes(q)); }
+    list.sort((a, b) => a.last.localeCompare(b.last));
+    const tab = (k, l) => `<button aria-pressed="${V.filter === k}" data-a="filter|${k}">${l}</button>`;
+    return head(prof ? "Mes adhérents" : "Adhérents", `${list.length} fiche(s) · saison ${SEASON}`, prof ? "" : `<button class="btn ghost" data-a="exportCsv">Export Excel</button><button class="btn" data-a="newMember">+ Nouvel adhérent</button>`) +
+      `<div class="row" style="margin-bottom:.9rem"><input id="q" class="in" style="max-width:300px" placeholder="Rechercher un nom, une ville…" value="${esc(V.q)}" data-in="q"><div class="seg">${tab("saison", "Saison en cours")}${tab("tous", "Tous")}${prof ? "" : tab("relancer", "À relancer")}${tab("sante", "Certificat manquant")}</div></div>` +
+      `<section class="card tbl-wrap"><table><thead><tr><th>Nom</th><th>Contact</th><th>Cours</th><th>Adhésion</th><th>Santé</th></tr></thead><tbody>${list.map((m) => `<tr class="click" data-a="open|${m.id}"><td><b>${esc(m.last)}</b> ${esc(m.first)}</td><td class="small">${esc(m.email)}<br><span class="muted">${esc(m.phone)}</span></td><td>${m.groups.map((g) => `<span class="chip" style="background:color-mix(in srgb, ${grp(g).color} 16%, transparent);color:${grp(g).color}">${esc(grp(g).name)}</span>`).join(" ")}${m.wait.map((g) => `<span class="pill warn">attente ${esc(grp(g).name)}</span>`).join(" ")}</td><td>${m.ms ? pillSt(m.ms.status) : '<span class="pill">non réinscrit</span>'}</td><td class="small">${healthOk(m) ? `<span style="color:var(--good)">${shortD(m.health)}</span>` : '<span style="color:var(--bad)">manquant</span>'}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">Aucun adhérent.</td></tr>'}</tbody></table></section>`;
+  },
+  adherent() {
+    const m = mem(V.param); if (!m) return PAGES.adherents();
+    const prof = V.persona === "prof";
+    const att = Object.entries(S.att).filter(([, a]) => m.id in a);
+    const pres = att.filter(([, a]) => a[m.id]).length;
+    const msBlock = m.ms ? `<div class="stack-s"><div class="row"><b>Saison ${m.ms.season}</b>${pillSt(m.ms.status)}<span class="small muted">via ${m.ms.source === "SITE" ? "le site" : m.ms.source === "RENOUVELLEMENT" ? "la réinscription" : "le bureau"}</span><span class="grow"></span><span class="num">payé <b>${eur(paidOf(m))}</b> / ${eur(dueOf(m))}</span></div>
+      <div class="small muted">${m.ms.lines.map((f) => `${esc(formula(f).label)} (${eur(formula(f).price)})`).join(" + ")}${m.ms.discount ? ` − remise ${eur(m.ms.discount)}` : ""}</div>
+      ${m.ms.payments.length ? `<div class="tbl-wrap"><table><tbody>${m.ms.payments.map((p) => `<tr><td>${esc(p.label)}</td><td class="small">${METHODS[p.method]}${p.ref ? ` n° ${esc(p.ref)}` : ""}</td><td class="n">${eur(p.amount)}</td><td class="small">${p.paid ? `<span style="color:var(--good)">reçu le ${shortD(p.paid)}${p.deposited ? " · en banque" : ""}</span>` : `<span style="color:var(--warn)">${p.due ? `à encaisser le ${shortD(p.due)}` : "en attente"}</span>`}</td><td class="n">${prof ? "" : !p.paid ? `<button class="btn sm ghost" data-a="paid|${m.id}|${p.id}">Reçu</button>` : `<button class="link small" data-a="attest|${m.id}|${p.id}">Attestation</button>`}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${prof ? "" : `<div class="row">${paidOf(m) + promisedOf(m) < dueOf(m) - 0.01 ? `<button class="btn sm" data-a="payForm|${m.id}">+ Enregistrer un règlement</button>` : ""}${m.ms.status !== "VALIDEE" ? `<button class="btn sm ghost" data-a="forceValid|${m.id}">Valider sans règlement</button>` : ""}<button class="btn sm ghost" data-a="attestMs|${m.id}">Attestation d'adhésion</button></div>`}</div>`
+      : prof ? '<p class="muted">Pas d\'adhésion cette saison.</p>' : `<div class="stack-s"><p class="muted">Pas encore d'adhésion pour ${SEASON}.</p><div><button class="btn" data-a="msForm|${m.id}">+ Créer l'adhésion ${SEASON}</button></div></div>`;
+    return `<div class="stack">${back("adherents", "Adhérents")}${head(`${esc(m.first)} ${esc(m.last)}`, `${esc(m.city)}${m.household ? " · même foyer : " + S.members.filter((x) => x.household === m.household && x.id !== m.id).map(fname).join(", ") : ""}`)}
+      <div class="grid g4">
+        <div class="card kpi"><span class="small muted">Adhésion ${SEASON}</span><div style="margin-top:.35rem">${m.ms ? pillSt(m.ms.status) : '<span class="pill bad">non adhérent</span>'}</div></div>
+        <div class="card kpi"><span class="small muted">Présences (8 semaines)</span><b>${pres}<span class="small muted"> / ${att.length}</span></b></div>
+        <div class="card kpi"><span class="small muted">Document santé</span><div style="margin-top:.35rem;color:${healthOk(m) ? "var(--good)" : "var(--bad)"};font-weight:650">${m.health ? fullD(m.health) : "manquant"}</div>${prof ? "" : `<button class="link small" data-a="healthOk|${m.id}">Marquer reçu aujourd'hui</button>`}</div>
+        <div class="card kpi"><span class="small muted">Contact</span><div class="small" style="margin-top:.35rem">${esc(m.phone)}<br>${esc(m.email)}</div></div>
+      </div>
+      ${card("Adhésion et règlements", msBlock)}
+      ${card("Cours", `<div class="list">${m.groups.map((g) => `<div class="li"><span class="dot" style="background:${grp(g).color}"></span><button class="link" data-a="group|${g}">${esc(grp(g).name)}</button><span class="small muted">${["", "", "", "mercredi", "jeudi"][grp(g).day]} ${grp(g).start}</span><span class="grow"></span>${prof ? "" : `<button class="link dim small" data-a="unenroll|${m.id}|${g}">retirer</button>`}</div>`).join("")}</div>${prof ? "" : `<div class="row" style="margin-top:.6rem"><select id="enr-${m.id}" class="in" style="max-width:260px">${S.groups.filter((g) => !m.groups.includes(g.id)).map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select><button class="btn sm ghost" data-a="enroll|${m.id}">Inscrire</button></div>`}`)}
+      <div class="small muted">Droit à l'image : ${m.imageOk ? "accordé" : "refusé"} · consentement RGPD recueilli · personne à prévenir : conjoint, 06 00 00 00 00</div></div>`;
+  },
+  adhesions() {
+    const list = S.members.filter((m) => m.ms).sort((a, b) => (b.ms.created || "").localeCompare(a.ms.created || ""));
+    const c = (st) => list.filter((m) => m.ms.status === st).length;
+    const prevCount = S.members.filter((m) => m.prev).length, renewed = S.members.filter((m) => m.prev && m.ms && m.ms.status !== "ANNULEE").length;
+    const toRenew = S.members.filter((m) => m.prev && !m.ms).length;
+    return head("Adhésions", `Saison ${SEASON}`) + `<div class="stack"><div class="grid g4">
+      <div class="card kpi"><span class="small muted">Validées</span><b>${c("VALIDEE")}</b></div>
+      <div class="card kpi"><span class="small muted">En attente / préinscrits</span><b>${c("EN_ATTENTE")} <span class="muted">/ ${c("PREINSCRIPTION")}</span></b></div>
+      <div class="card kpi"><span class="small muted">Encaissé / attendu</span><b>${eur(list.reduce((a, m) => a + paidOf(m), 0))}</b><span class="small muted">sur ${eur(list.reduce((a, m) => a + dueOf(m), 0))}</span></div>
+      <div class="card kpi"><span class="small muted">Réinscription</span><b>${Math.round((renewed / prevCount) * 100)} %</b><span class="small muted">${renewed} sur ${prevCount} de ${PREV}</span></div></div>
+      ${card("Campagne de réinscription", `<p class="muted" style="margin-bottom:.8rem">Pour chaque adhérent de ${PREV} pas encore réinscrit : une préinscription au même tarif, sa place gardée dans son cours, et un lien personnel par e-mail pour confirmer et payer.</p><div class="row"><button class="btn" data-a="renew" ${toRenew ? "" : "disabled"}>Lancer les préinscriptions (${toRenew})</button><button class="btn ghost" data-a="remind">Relancer préinscrits et impayés</button></div>`)}
+      <section class="card tbl-wrap"><table><thead><tr><th>Adhérent</th><th>Formule</th><th>Statut</th><th class="n">Payé / dû</th><th>Origine</th></tr></thead><tbody>${list.map((m) => `<tr class="click" data-a="open|${m.id}"><td><b>${esc(m.last)}</b> ${esc(m.first)}</td><td class="small">${m.ms.lines.map((f) => esc(formula(f).label)).join(" + ")}</td><td>${pillSt(m.ms.status)}</td><td class="n">${eur(paidOf(m))} / ${eur(dueOf(m))}</td><td class="small muted">${{ SITE: "en ligne", BUREAU: "bureau", RENOUVELLEMENT: "réinscription" }[m.ms.source]}</td></tr>`).join("")}</tbody></table></section></div>`;
+  },
+  paiements() {
+    const all = S.members.flatMap((m) => (m.ms ? m.ms.payments.map((p) => ({ p, m })) : []));
+    const dep = all.filter(({ p }) => ["CHEQUE", "ESPECES", "ANCV"].includes(p.method) && !p.deposited && (p.paid || (p.due && new Date(p.due) <= new Date(+TODAY + 7 * DAY))));
+    const pass = all.filter(({ p }) => p.method === "PASS_SPORT");
+    const up = all.filter(({ p }) => !p.paid && p.due && new Date(p.due) > new Date(+TODAY + 7 * DAY)).sort((a, b) => a.p.due.localeCompare(b.p.due));
+    const by = {}; all.filter(({ p }) => p.paid).forEach(({ p }) => (by[p.method] = (by[p.method] || 0) + p.amount));
+    return head("Paiements", "Remises en banque, échéances, Pass'Sport.") + `<div class="stack"><div class="grid g4">${Object.entries(by).map(([k, v]) => `<div class="card kpi"><span class="small muted">${METHODS[k]}</span><b>${eur(v)}</b></div>`).join("")}</div>
+      ${card(`Bordereau de remise en banque (${dep.length})`, dep.length ? `<form data-f="deposit"><div class="tbl-wrap"><table><thead><tr><th></th><th>Moyen</th><th>Adhérent</th><th>N°</th><th>Encaissement</th><th class="n">Montant</th></tr></thead><tbody>${dep.map(({ p, m }) => `<tr><td><input type="checkbox" name="pid" value="${p.id}" ${!p.due || new Date(p.due) <= TODAY ? "checked" : ""} aria-label="Remettre"></td><td>${METHODS[p.method]}</td><td>${esc(fname(m))}</td><td class="small">${esc(p.ref || "")}</td><td class="small">${p.due ? shortD(p.due) : "dès que possible"}</td><td class="n">${eur(p.amount)}</td></tr>`).join("")}</tbody></table></div><div class="row" style="margin-top:.8rem"><button class="btn">Marquer les lignes cochées comme remises en banque</button></div></form>` : '<p class="muted">Rien à remettre en banque.</p>')}
+      ${card("Pass'Sport à réclamer", pass.length ? `<p class="small muted" style="margin-bottom:.5rem">À déclarer sur Le Compte Asso avec le code du jeune. Marquez « remboursé » à réception.</p><div class="list">${pass.map(({ p, m }) => `<div class="li"><span class="grow">${esc(fname(m))}</span><code class="small">${esc(p.ref)}</code><span class="num">${eur(p.amount)}</span>${p.paid ? '<span class="pill good">remboursé</span>' : `<button class="btn sm ghost" data-a="paid|${m.id}|${p.id}">Remboursé</button>`}</div>`).join("")}</div>` : '<p class="muted">Aucun.</p>')}
+      ${card("Échéances à venir", `<div class="list">${up.map(({ p, m }) => `<div class="li"><span class="small muted" style="width:90px">${shortD(p.due)}</span><span class="grow">${esc(fname(m))}</span><span class="small muted">${METHODS[p.method]} ${esc(p.ref || "")}</span><span class="num">${eur(p.amount)}</span></div>`).join("") || '<p class="muted">Aucune.</p>'}</div>`)}</div>`;
+  },
+  cours() {
+    const days = [3, 4];
+    return head(V.persona === "prof" ? "Mes cours" : "Cours et groupes", "Créneaux hebdomadaires : les séances de la saison sont créées automatiquement, hors vacances.") +
+      days.map((d) => `<h3 class="muted" style="text-transform:uppercase;letter-spacing:.08em;font-size:.75rem;margin:1rem 0 .5rem">${d === 3 ? "Mercredi" : "Jeudi"}</h3><div class="grid g2">${S.groups.filter((g) => g.day === d).map((g) => {
+        const r = roster(g.id).filter((m) => m.ms.status !== "PREINSCRIPTION"), past = S.sessions.filter((s) => s.gid === g.id && S.att[s.id]);
+        const avg = past.length ? past.reduce((a, s) => a + Object.values(S.att[s.id]).filter(Boolean).length, 0) / past.length : 0;
+        const ns = nextSession(g.id), yes = ns && S.rsvp[ns.id] ? Object.values(S.rsvp[ns.id]).filter((x) => x === "OUI").length : 0;
+        return `<button class="card" style="text-align:left;padding:1rem;border-left:5px solid ${g.color}" data-a="group|${g.id}"><div class="row"><b class="grow">${esc(g.name)}</b><span class="num muted">${g.start} – ${g.end}</span></div><div class="small muted">${esc(g.level)} · ${esc(fac(g.place).name)}</div><div class="row small" style="margin-top:.6rem"><span class="pill ${r.length >= g.cap ? "bad" : ""}">${r.length} / ${g.cap} inscrits</span><span class="pill good">${yes} viennent au prochain cours</span><span class="pill">${avg.toFixed(1)} présents en moyenne</span>${S.members.some((m) => m.wait.includes(g.id)) ? `<span class="pill warn">liste d'attente</span>` : ""}</div></button>`;
+      }).join("")}</div>`).join("");
+  },
+  groupe() {
+    const g = grp(V.param); const r = roster(g.id); const ns = nextSession(g.id);
+    const past = S.sessions.filter((s) => s.gid === g.id && sStart(s) < TODAY && s.status === "PREVUE").slice(-8);
+    const rv = ns ? S.rsvp[ns.id] || {} : {};
+    const rate = (m) => { const t = past.filter((s) => S.att[s.id] && m.id in S.att[s.id]); return t.length ? Math.round((t.filter((s) => S.att[s.id][m.id]).length / t.length) * 100) : null; };
+    const ch = S.channels.find((c) => c.gid === g.id);
+    return `<div class="stack">${back("cours", "Cours")}${head(esc(g.name), `${g.day === 3 ? "Mercredi" : "Jeudi"} ${g.start}–${g.end} · ${esc(fac(g.place).name)} · avec Claire Landon`, `${ns ? `<button class="btn" data-a="pointSession|${ns.id}">Pointer la prochaine séance</button>` : ""}${ch ? `<button class="btn ghost" data-a="canal|${ch.id}">Discussion du groupe</button>` : ""}`)}
+      ${ns ? card(`Prochaine séance : ${longD(sStart(ns))} à ${g.start}`, `<div class="row" style="gap:1.6rem"><div><b class="num" style="font-size:1.6rem;color:var(--good)">${Object.values(rv).filter((x) => x === "OUI").length}</b> viennent</div><div><b class="num" style="font-size:1.6rem;color:var(--bad)">${Object.values(rv).filter((x) => x === "NON").length}</b> absents</div><div><b class="num" style="font-size:1.6rem;color:var(--muted)">${r.length - Object.keys(rv).length}</b> sans réponse</div></div><div class="row small" style="margin-top:.7rem">${r.map((m) => `<span class="pill ${rv[m.id] === "OUI" ? "good" : rv[m.id] === "NON" ? "bad" : ""}">${esc(fname(m))}</span>`).join("")}</div>`) : ""}
+      ${card(`Inscrits (${r.length} / ${g.cap}) et assiduité`, `<div class="tbl-wrap"><table><thead><tr><th>Adhérent</th><th>Assiduité</th>${past.map((s) => `<th class="n">${dd(s.day)}</th>`).join("")}</tr></thead><tbody>${r.map((m) => { const x = rate(m); return `<tr class="click" data-a="open|${m.id}"><td>${esc(fname(m))}${m.ms.status === "PREINSCRIPTION" ? ' <span class="pill info">place réservée</span>' : ""}</td><td class="num" style="color:${x != null && x < 50 ? "var(--warn)" : "inherit"}">${x == null ? "—" : x + " %"}</td>${past.map((s) => { const a = S.att[s.id]?.[m.id]; return `<td class="n"><span class="att ${a === true ? "y" : a === false ? "n" : "e"}">${a === true ? "✓" : a === false ? "–" : "·"}</span></td>`; }).join("")}</tr>`; }).join("")}</tbody></table></div>
+        ${S.members.filter((m) => m.wait.includes(g.id)).length ? `<p class="small" style="margin-top:.6rem;color:var(--warn)">Liste d'attente : ${S.members.filter((m) => m.wait.includes(g.id)).map(fname).join(", ")}</p>` : ""}
+        <div class="row" style="margin-top:.8rem"><button class="btn sm ghost" data-a="emargement|${g.id}">Feuille d'émargement</button></div>`)}</div>`;
+  },
+  seances() {
+    const from = new Date(TODAY); from.setDate(from.getDate() - ((from.getDay() + 6) % 7));
+    const days = Array.from({ length: 14 }, (_, i) => iso(new Date(+from + i * DAY)));
+    return head("Séances", `Deux semaines à partir du ${longD(from)}`) + `<div class="stack">${days.map((d) => {
+      const list = S.sessions.filter((s) => s.day === d).sort((a, b) => sStart(a) - sStart(b)); const ev = S.events.filter((e) => e.day === d);
+      if (!list.length && !ev.length) return "";
+      return `<div><h3 class="muted" style="font-size:.8rem;text-transform:capitalize;margin-bottom:.4rem">${longD(d)}</h3><div class="stack-s">${ev.map((e) => `<button class="card" style="text-align:left;padding:.7rem 1rem;border-left:5px solid var(--warn)" data-a="event|${e.id}"><b>${esc(e.title)}</b> <span class="small muted">${e.start} · ${esc(e.place)}</span></button>`).join("")}${list.map((s) => {
+        const g = grp(s.gid), c = s.status === "ANNULEE", past = sEnd(s) < TODAY, rv = S.rsvp[s.id] || {};
+        return `<div class="card" style="padding:.7rem 1rem;border-left:5px solid ${g.color};${c ? "opacity:.6" : ""}"><div class="row"><b class="num">${g.start}</b><b style="${c ? "text-decoration:line-through" : ""}">${esc(g.name)}</b><span class="small muted">${esc(fac(g.place).name)}${s.repl ? ` · remplacée par ${esc(s.repl)}` : ""}</span>${c ? `<span class="pill bad">annulée${s.note ? " : " + esc(s.note) : ""}</span>` : ""}<span class="grow"></span><span class="small muted">${past ? `${Object.values(S.att[s.id] || {}).filter(Boolean).length} présents` : `${Object.values(rv).filter((x) => x === "OUI").length} oui · ${Object.values(rv).filter((x) => x === "NON").length} non`}</span>${!c ? `<button class="btn sm ghost" data-a="pointSession|${s.id}">Pointer</button>` : ""}${!past ? (c ? `<button class="btn sm ghost" data-a="restore|${s.id}">Rétablir</button>` : `<button class="btn sm danger" data-a="cancelForm|${s.id}">Annuler</button>`) : ""}</div></div>`;
+      }).join("")}</div></div>`;
+    }).join("")}</div>`;
+  },
+  pointage() {
+    const window_ = S.sessions.filter((s) => s.status === "PREVUE" && Math.abs(sStart(s) - TODAY) < 8 * DAY).sort((a, b) => sStart(a) - sStart(b));
+    if (!V.sid || !window_.some((s) => s.id === V.sid)) V.sid = window_.slice().sort((a, b) => Math.abs(sStart(a) - TODAY) - Math.abs(sStart(b) - TODAY))[0]?.id;
+    const s = S.sessions.find((x) => x.id === V.sid); if (!s) return head("Pointage", "Aucune séance cette semaine.");
+    const g = grp(s.gid), r = roster(g.id), rv = S.rsvp[s.id] || {};
+    const state = (mid) => { const o = [...S.outbox].reverse().find((x) => x.sid === s.id && x.mid === mid); return o ? o.present : S.att[s.id]?.[mid]; };
+    const presents = r.filter((m) => state(m.id) === true).length;
+    return `<div class="stack" style="max-width:640px">${head("Pointage", "Fonctionne sans réseau : les pointages restent sur le téléphone et partent dès que la connexion revient.")}
+      <div class="netbar ${V.offline ? "off" : "on"}"><span>${V.offline ? "Hors ligne : pointages gardés sur l'appareil" : V.syncing ? "Envoi en cours…" : "En ligne"}</span><span class="grow"></span><span>${S.outbox.length ? `${S.outbox.length} à envoyer` : "tout est envoyé"}</span><button class="btn sm ghost" data-a="toggleNet">${V.offline ? "Rétablir le réseau" : "Simuler une coupure"}</button></div>
+      <select id="sess" class="in" data-ch="sid">${window_.map((x) => `<option value="${x.id}" ${x.id === s.id ? "selected" : ""}>${longD(sStart(x))} ${grp(x.gid).start} · ${esc(grp(x.gid).name)}</option>`).join("")}</select>
+      <div class="row"><span class="dot" style="background:${g.color}"></span><b class="grow">${esc(g.name)}</b><span style="font-family:var(--display);font-size:1.7rem;font-weight:700;color:var(--good)" class="num">${presents}</span><span class="muted">/ ${r.length}</span></div>
+      <div class="row"><button class="btn sm ghost" data-a="markYes|${s.id}">Pointer ceux qui ont dit oui</button><button class="btn sm ghost" data-a="markRest|${s.id}">Les autres absents</button></div>
+      <section class="card"><div class="cb list" style="padding-block:.2rem">${r.map((m) => { const st = state(m.id); return `<div class="li"><div class="grow"><b>${esc(fname(m))}</b><div class="small muted">${rv[m.id] === "OUI" ? "a dit oui" : rv[m.id] === "NON" ? "a prévenu de son absence" : "pas de réponse"}${!healthOk(m) ? " · certificat manquant" : ""}</div></div><button class="mark-btn ${st === false ? "on-n" : ""}" aria-label="Absent" data-a="mark|${s.id}|${m.id}|0">✕</button><button class="mark-btn ${st === true ? "on-y" : ""}" aria-label="Présent" data-a="mark|${s.id}|${m.id}|1">✓</button></div>`; }).join("")}</div></section></div>`;
+  },
+  evenements() {
+    return head("Événements", "Téléthon, stages, portes ouvertes, AG : inscriptions, bénévoles et recettes.", `<button class="btn" data-a="newEvent">+ Nouvel événement</button>`) + `<div class="stack-s">${S.events.slice().sort((a, b) => a.day.localeCompare(b.day)).map((e) => { const seats = e.regs.filter((r) => !r.vol).reduce((a, r) => a + r.seats, 0), vols = e.regs.filter((r) => r.vol).length; return `<button class="card row" style="padding:1rem;text-align:left" data-a="event|${e.id}"><div style="width:58px;text-align:center;background:var(--accent-soft);color:var(--accent);border-radius:12px;padding:.35rem 0"><b style="font-family:var(--display);font-size:1.3rem;display:block">${fmt(e.day, { day: "numeric" })}</b><span class="tiny" style="text-transform:uppercase">${fmt(e.day, { month: "short" })}</span></div><div class="grow"><b>${esc(e.title)}</b><div class="small muted">${longD(e.day)} · ${e.start} · ${esc(e.place)}</div></div><span class="pill info">${seats}${e.cap ? " / " + e.cap : ""} participants</span>${e.vols ? `<span class="pill ${vols >= e.vols ? "good" : "warn"}">${vols} / ${e.vols} bénévoles</span>` : ""}${e.pub ? "" : '<span class="pill">interne</span>'}</button>`; }).join("")}</div>`;
+  },
+  evenement() {
+    const e = S.events.find((x) => x.id === V.param);
+    const parts = e.regs.filter((r) => !r.vol), vols = e.regs.filter((r) => r.vol);
+    const inc = e.regs.reduce((a, r) => a + r.paid, 0) + e.money.filter((x) => x.amount > 0).reduce((a, x) => a + x.amount, 0), out = e.money.filter((x) => x.amount < 0).reduce((a, x) => a + x.amount, 0);
+    const line = (r) => `<div class="li"><b>${esc(r.name)}</b>${r.seats > 1 ? `<span class="small">× ${r.seats}</span>` : ""}${r.note ? `<span class="small muted">« ${esc(r.note)} »</span>` : ""}<span class="grow"></span>${r.amount ? (r.paid >= r.amount ? `<span class="pill good">payé ${eur(r.paid)}</span>` : `<span class="pill warn">reste ${eur(r.amount - r.paid)}</span><button class="btn sm ghost" data-a="regPaid|${e.id}|${r.id}">Encaisser</button>`) : ""}</div>`;
+    return `<div class="stack">${back("evenements", "Événements")}${head(esc(e.title), `${longD(e.day)} · ${e.start}–${e.end} · ${esc(e.place)}`, e.pub ? `<button class="btn ghost" data-a="sitePageEvent|${e.id}">Voir la page publique</button>` : "")}
+      <div class="grid g4"><div class="card kpi"><span class="small muted">Participants</span><b>${parts.reduce((a, r) => a + r.seats, 0)}${e.cap ? `<span class="small muted"> / ${e.cap}</span>` : ""}</b></div><div class="card kpi"><span class="small muted">Bénévoles</span><b>${vols.length}<span class="small muted"> / ${e.vols}</span></b></div><div class="card kpi"><span class="small muted">Recettes</span><b style="color:var(--good)">${eur(inc)}</b></div><div class="card kpi"><span class="small muted">Résultat</span><b>${eur(inc + out)}</b></div></div>
+      <div class="grid g2">${card(`Participants (${parts.length})`, `<div class="list">${parts.map(line).join("") || '<p class="muted">Aucun inscrit.</p>'}</div>`)}${card(`Bénévoles (${vols.length})`, `<div class="list">${vols.map(line).join("") || '<p class="muted">Aucun bénévole.</p>'}</div>`)}</div>
+      ${card("Inscrire quelqu'un", `<form data-f="addReg" data-id="${e.id}" class="formgrid"><label class="f">Nom<input id="rg-name" name="name" class="in" required></label><label class="f">Places<input id="rg-seats" name="seats" type="number" min="1" value="1" class="in"></label><label class="f">Payé (€)<input id="rg-paid" name="paid" inputmode="decimal" class="in" placeholder="0"></label><label class="check" style="align-self:end"><input type="checkbox" name="vol"> Bénévole</label><div><button class="btn">Inscrire</button></div></form>`)}
+      ${card("Recettes et dépenses", `<div class="list" style="margin-bottom:.7rem">${e.money.map((x) => `<div class="li"><span class="grow">${esc(x.label)}</span><span class="num" style="color:${x.amount < 0 ? "var(--bad)" : "var(--good)"}">${eur(x.amount)}</span></div>`).join("")}</div><form data-f="evMoney" data-id="${e.id}" class="formgrid"><label class="f">Libellé<input id="em-l" name="label" class="in" placeholder="Buvette, tombola, urne…" required></label><label class="f">Montant (€)<input id="em-a" name="amount" inputmode="decimal" class="in" required></label><label class="check" style="align-self:end"><input type="checkbox" name="exp"> C'est une dépense</label><div><button class="btn">Ajouter</button></div></form><p class="small muted" style="margin-top:.6rem">Téléthon : saisissez le reversement à l'AFM en dépense pour un solde à zéro.</p>`)}</div>`;
+  },
+  messages() {
+    const chans = S.channels.filter((c) => canSee(c, V.persona));
+    return head("Messages", "Un fil par cours, des groupes sur mesure, un fil d'annonces.", V.persona === "bureau" ? `<button class="btn" data-a="newChannel">+ Nouveau groupe</button>` : "") + `<section class="card"><div class="cb list" style="padding-block:.2rem">${chans.map((c) => { const n = Math.max(0, c.msgs.filter((x) => x.role !== V.persona).length - (S.read[V.persona][c.id] || 0)); const last = c.msgs[c.msgs.length - 1]; return `<button class="li" style="width:100%;border:0;background:none;text-align:left" data-a="canal|${c.id}"><span class="dot" style="width:34px;height:34px;display:grid;place-items:center;background:${c.gid ? `color-mix(in srgb, ${grp(c.gid).color} 18%, transparent)` : "var(--surface-2)"};color:${c.gid ? grp(c.gid).color : "var(--muted)"}">${ico(c.kind === "ANNONCES" ? "star" : c.gid ? "lotus" : "chat", "ico")}</span><div class="grow"><b>${esc(c.name)}</b><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last ? `${esc(last.who.split(" ")[0])} : ${esc(last.text)}` : "Aucun message"}</div></div>${n ? `<span class="pill bad">${n}</span>` : ""}</button>`; }).join("")}</div></section>`;
+  },
+  canal() { const c = S.channels.find((x) => x.id === V.param); markRead(c, V.persona); return `<div class="stack" style="max-width:720px">${back("messages", "Messages")}${chatView(c, V.persona)}</div>`; },
+  installations() {
+    return head("Installations", "Salles, accès, contacts et conventions de mise à disposition.") + `<div class="grid g2">${S.facilities.map((f) => { const end = new Date(f.conv.end); const st = end < TODAY ? ["bad", "expirée"] : end < new Date(+TODAY + 60 * DAY) ? ["warn", "à renouveler"] : ["good", "en cours"]; return card(esc(f.name), `<div class="stack-s"><div class="small muted">${esc(f.owner)} · ${esc(f.contact)}</div><div class="small"><b>Accès :</b> ${esc(f.access)}</div><div class="card" style="padding:.75rem;background:var(--surface-2);border:0"><div class="row"><b class="grow">${esc(f.conv.title)}</b><span class="pill ${st[0]}">${st[1]}</span></div><div class="small muted">du ${shortD(f.conv.start)} au ${fullD(f.conv.end)} · ${f.conv.fee ? `redevance ${eur(f.conv.fee)}` : "gratuite"}</div><div class="small">Créneaux : ${esc(f.conv.slots)}</div></div><div class="small">Cours : ${S.groups.filter((g) => g.place === f.id).map((g) => esc(g.name)).join(", ")}</div>${st[0] !== "good" ? `<div><button class="btn sm" data-a="renewConv|${f.id}">Enregistrer la convention renouvelée</button></div>` : ""}</div>`); }).join("")}</div>`;
+  },
+  documents() {
+    const VIS = { BUREAU: "Bureau", INTERVENANTS: "Intervenants", ADHERENTS: "Adhérents", PUBLIC: "Public" };
+    const checks = [["Statuts à jour", "Statuts et déclarations"], ["Récépissé de déclaration", "Statuts et déclarations"], ["Règlement intérieur", "Règlement intérieur"], ["PV de la dernière AG", "Assemblées générales"], ["Assurance responsabilité civile", "Assurances"], ["Conventions des salles", "Conventions"], ["Comptes annuels approuvés", "Rapports"], ["Contrôle d'honorabilité des intervenants", "Honorabilité"]];
+    const cats = [...new Set(S.docs.map((d) => d.cat))];
+    return head("Documents", "Registre administratif : qui peut voir quoi, et les dates d'échéance.", `<button class="btn ghost" data-a="kitAG">Kit assemblée générale</button><button class="btn" data-a="newDoc">+ Ajouter</button>`) + `<div class="stack">${card("Conformité : pièces à tenir à jour", `<div class="grid g2" style="gap:.35rem">${checks.map(([l, c]) => { const ok = S.docs.some((d) => d.cat === c && (!d.exp || new Date(d.exp) > TODAY)); return `<div class="row small"><span class="att ${ok ? "y" : "n"}">${ok ? "✓" : ""}</span>${l}</div>`; }).join("")}</div>`)}
+      ${cats.map((c) => card(esc(c), `<div class="list">${S.docs.filter((d) => d.cat === c).map((d) => `<div class="li"><b class="grow">${esc(d.title)}</b><span class="small muted">${shortD(d.date)}</span>${d.exp ? `<span class="pill ${new Date(d.exp) < new Date(+TODAY + 60 * DAY) ? "warn" : ""}">échéance ${shortD(d.exp)}</span>` : ""}<button class="pill" style="border:0" data-a="vis|${d.id}" title="Changer la visibilité">${VIS[d.vis]}</button></div>`).join("")}</div>`)).join("")}</div>`;
+  },
+  compta() {
+    const all = ledger();
+    const bal = (a) => S.opening[a] + all.filter((e) => e.acct === a).reduce((x, e) => x + e.amount, 0);
+    const byCat = {}; all.forEach((e) => (byCat[e.cat] = (byCat[e.cat] || 0) + e.amount));
+    const R = Object.entries(byCat).filter(([k]) => CATS[k]?.[1] === "R"), D = Object.entries(byCat).filter(([k]) => CATS[k]?.[1] === "D");
+    const tR = R.reduce((a, [, v]) => a + v, 0), tD = -D.reduce((a, [, v]) => a + v, 0);
+    const toClass = S.entries.filter((e) => e.toClass);
+    const opts = (sel) => Object.entries(CATS).map(([k, [l, t]]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${t === "R" ? "+" : "−"} ${k} · ${l}</option>`).join("");
+    return head("Comptabilité", "Recettes et dépenses au plan comptable associatif. Les règlements des adhérents s'inscrivent tout seuls.", `<button class="btn ghost" data-a="exportCsv">Export pour l'expert-comptable</button>`) + `<div class="stack"><div class="grid g4">
+      <div class="card kpi"><span class="small muted">Solde banque</span><b>${eur(bal("BANQUE"))}</b></div><div class="card kpi"><span class="small muted">Solde caisse</span><b>${eur(bal("CAISSE"))}</b></div>
+      <div class="card kpi"><span class="small muted">Recettes / dépenses</span><b style="font-size:1.15rem"><span style="color:var(--good)">${eur(tR)}</span> / <span style="color:var(--bad)">${eur(tD)}</span></b></div>
+      <div class="card kpi"><span class="small muted">Résultat ${SEASON}</span><b style="color:${tR - tD < 0 ? "var(--bad)" : "var(--good)"}">${eur(tR - tD)}</b></div></div>
+      <div class="grid g2">${card("Saisir une dépense ou une recette", `<form data-f="entry" class="formgrid"><label class="f">Date<input id="en-d" name="day" type="date" value="${iso(TODAY)}" class="in"></label><label class="f">Montant (€)<input id="en-a" name="amount" inputmode="decimal" class="in" required></label><label class="f span2">Libellé<input id="en-l" name="label" class="in" placeholder="Facture intervenante novembre" required></label><label class="f span2">Catégorie<select id="en-c" name="cat" class="in">${opts("604")}</select></label><label class="f">Compte<select name="acct" class="in"><option value="BANQUE">Banque</option><option value="CAISSE">Caisse</option></select></label><label class="f">Justificatif (photo)<input type="file" accept="image/*,application/pdf" class="in"></label><div><button class="btn">Enregistrer</button></div></form>`)}
+        ${card("Relevé bancaire", `<p class="muted" style="margin-bottom:.7rem">Exportez le relevé en CSV depuis la banque en ligne puis importez-le : les opérations sont rapprochées des écritures, les autres sont créées « à classer ».</p><div class="row"><button class="btn" data-a="importBank" ${S.bankDone ? "disabled" : ""}>${S.bankDone ? "Relevé importé" : "Importer un relevé d'exemple"}</button></div><p class="small muted" style="margin-top:.6rem">${all.filter((e) => e.acct === "BANQUE" && !e.rec).length} écriture(s) bancaire(s) non rapprochée(s).</p>`)}</div>
+      ${toClass.length ? card(`À classer (${toClass.length})`, `<div class="list">${toClass.map((e) => `<div class="li"><span class="small muted" style="width:80px">${shortD(e.day)}</span><span class="grow">${esc(e.label)}</span><span class="num" style="color:${e.amount < 0 ? "var(--bad)" : "var(--good)"}">${eur(e.amount)}</span><select class="in" style="max-width:260px" data-ch="cat|${e.id}" aria-label="Catégorie">${opts(e.cat)}</select></div>`).join("")}</div>`) : ""}
+      ${card("Compte de résultat", `<div class="grid g2"><div><h3 style="color:var(--bad);margin-bottom:.4rem">Dépenses</h3>${D.map(([k, v]) => `<div class="row small"><span class="grow">${k} · ${CATS[k][0]}</span><span class="num">${eur(-v)}</span></div>`).join("")}<div class="row" style="border-top:1px solid var(--line);margin-top:.4rem;padding-top:.3rem"><b class="grow">Total</b><b class="num">${eur(tD)}</b></div></div><div><h3 style="color:var(--good);margin-bottom:.4rem">Recettes</h3>${R.map(([k, v]) => `<div class="row small"><span class="grow">${k} · ${CATS[k][0]}</span><span class="num">${eur(v)}</span></div>`).join("")}<div class="row" style="border-top:1px solid var(--line);margin-top:.4rem;padding-top:.3rem"><b class="grow">Total</b><b class="num">${eur(tR)}</b></div></div></div>`)}
+      ${card(`Journal (${all.length})`, `<div class="tbl-wrap"><table><tbody>${all.slice(0, 40).map((e) => `<tr><td class="small muted">${shortD(e.day)}</td><td>${esc(e.label)}<div class="tiny muted">${e.cat} · ${CATS[e.cat]?.[0] || ""}${e.auto ? " · automatique" : ""}</div></td><td class="small muted">${e.acct === "CAISSE" ? "caisse" : "banque"}</td><td class="n" style="color:${e.amount < 0 ? "var(--bad)" : "var(--good)"}">${eur(e.amount)}</td><td class="small" title="Rapprochée avec le relevé">${e.acct === "BANQUE" ? (e.rec ? "rapprochée" : "") : ""}</td></tr>`).join("")}</tbody></table></div>`)}</div>`;
+  },
+  factures() {
+    const ST = { BROUILLON: ["Brouillon", ""], EMISE: ["Émise", "info"], PAYEE: ["Payée", "good"] };
+    return head("Devis et factures", "Pour les prestations de l'association : cours en entreprise, centre social, école…", `<button class="btn" data-a="invForm">+ Nouveau devis ou facture</button>`) + `<div class="stack">${V.invForm ? card("Nouveau document", `<form data-f="invoice" class="formgrid"><label class="f">Type<select name="kind" class="in"><option value="FACTURE">Facture</option><option value="DEVIS">Devis</option></select></label><label class="f">Client<input id="iv-c" name="client" class="in" value="Centre social Les Tilleuls" required></label><label class="f span2">Objet<input id="iv-o" name="label" class="in" value="Séances de yoga pour les seniors, cycle d'automne" required></label><label class="f span2">Désignation<input id="iv-l" name="l0" class="in" value="Séance de yoga d'une heure"></label><label class="f">Quantité<input id="iv-q" name="q0" class="in" value="6"></label><label class="f">Prix unitaire (€)<input id="iv-p" name="p0" class="in" value="45"></label><div><button class="btn">Créer le brouillon</button></div></form>`) : ""}
+      <section class="card tbl-wrap"><table><thead><tr><th>N°</th><th>Client / objet</th><th class="n">Montant</th><th>Statut</th><th></th></tr></thead><tbody>${S.invoices.map((i) => `<tr><td><b>${i.num || "brouillon"}</b></td><td>${esc(i.client)}<div class="small muted">${esc(i.label)}</div></td><td class="n">${eur(i.total)}</td><td><span class="pill ${ST[i.status][1]}">${ST[i.status][0]}</span></td><td class="n"><div class="row" style="justify-content:flex-end"><button class="link small" data-a="invView|${i.id}">Aperçu</button>${i.status === "BROUILLON" ? `<button class="btn sm" data-a="invIssue|${i.id}">Émettre</button>` : i.status === "EMISE" && i.kind === "FACTURE" ? `<button class="btn sm ghost" data-a="invPaid|${i.id}">Payée</button>` : ""}</div></td></tr>`).join("") || '<tr><td colspan="5" class="muted">Aucun document. Créez-en un pour voir la numérotation et les mentions légales.</td></tr>'}</tbody></table></section></div>`;
+  },
+  dons() {
+    return head("Reçus de dons", "Reçus fiscaux Cerfa 11580 : dons et abandons de frais des bénévoles.") + `<div class="stack"><div class="grid g4"><div class="card kpi"><span class="small muted">Reçus ${TODAY.getFullYear()}</span><b>${S.dons.length}</b></div><div class="card kpi"><span class="small muted">Montant total</span><b>${eur(S.dons.reduce((a, d) => a + d.amount, 0))}</b></div><div class="card kpi small muted">À déclarer chaque année aux impôts : montant total et nombre de reçus (art. 222 bis du CGI).</div></div>
+      ${card("Nouveau reçu", `<form data-f="don" class="formgrid"><label class="f">Donateur<input id="dn-n" name="name" class="in" value="Bernard Leclerc" required></label><label class="f">Montant (€)<input id="dn-a" name="amount" class="in" value="80" required></label><label class="f span2">Adresse<input id="dn-ad" name="addr" class="in" value="4 rue du Moulin, 49140 Montreuil-sur-Loir"></label><label class="f">Nature<select name="nature" class="in"><option value="Numéraire">Numéraire</option><option value="Abandon de frais (bénévole)">Abandon de frais (bénévole)</option></select></label><label class="f">Mode<select name="mode" class="in"><option>Chèque</option><option>Virement, carte</option><option>Espèces</option></select></label><div><button class="btn">Créer le reçu</button></div></form>`)}
+      ${card("Reçus émis", `<div class="list">${S.dons.map((d) => `<div class="li"><code class="small">${d.num}</code><span class="grow">${esc(d.name)}</span><span class="num">${eur(d.amount)}</span><button class="link small" data-a="donView|${d.num}">Aperçu</button></div>`).join("") || '<p class="muted">Aucun reçu.</p>'}</div>`)}</div>`;
+  },
+  site() {
+    return head("Site internet", "Le mini-site public : accueil, cours, tarifs, agenda, adhésion en ligne.", `<button class="btn" data-a="persona|site">Voir le site</button>`) + `<div class="stack">${card("Apparence", `<form data-f="siteCfg" class="formgrid"><label class="f">Couleur principale<input name="siteColor" type="color" value="${S.asso.siteColor}" class="in" style="height:42px;padding:3px"></label><label class="f">Couleur d'accent<input name="siteAccent" type="color" value="${S.asso.siteAccent}" class="in" style="height:42px;padding:3px"></label><label class="f span2">Grand titre<input id="sc-t" name="heroTitle" value="${esc(S.asso.heroTitle)}" class="in"></label><label class="f span2">Texte d'accueil<textarea id="sc-x" name="heroText" rows="2" class="in">${esc(S.asso.heroText)}</textarea></label><div class="row span2">${[["#3f6f5e", "#e8b86d", "Sauge"], ["#6b4f8a", "#f0b8c8", "Lavande"], ["#b5573b", "#f2c48d", "Terracotta"], ["#2f5d7c", "#9fd3c7", "Océan"]].map(([a, b, l]) => `<button type="button" class="pill" style="border:0" data-a="theme|${a}|${b}"><span class="dot" style="background:${a}"></span><span class="dot" style="background:${b}"></span>${l}</button>`).join("")}</div><div><button class="btn">Enregistrer</button></div></form>`)}
+      ${card("Actualités", `<div class="list" style="margin-bottom:.7rem">${S.news.map((n) => `<div class="li"><span class="small muted">${shortD(n.day)}</span><b class="grow">${esc(n.title)}</b></div>`).join("")}</div><form data-f="news" class="formgrid"><label class="f span2">Titre<input id="nw-t" name="title" class="in" required></label><label class="f span2">Texte<textarea id="nw-b" name="body" rows="2" class="in" required></textarea></label><div><button class="btn">Publier</button></div></form>`)}</div>`;
+  },
+  reglages() {
+    return head("Réglages", "Fiche de l'association, saison, tarifs, comptes.") + `<div class="stack">${card("Association", `<div class="formgrid"><label class="f">Nom<input class="in" value="${esc(S.asso.name)}" readonly></label><label class="f">RNA<input class="in" value="${S.asso.rna}" readonly></label><label class="f">Présidente<input class="in" value="${S.asso.president}" readonly></label><label class="f">Trésorier<input class="in" value="${S.asso.treasurer}" readonly></label></div><p class="small muted" style="margin-top:.6rem">Dans l'application, un bouton remplit la fiche depuis le répertoire national des associations à partir du numéro RNA ou SIREN.</p>`)}
+      ${card(`Tarifs ${SEASON}`, `<form data-f="prices"><div class="list">${S.formulas.map((f) => `<div class="li"><span class="grow">${esc(f.label)}</span><input name="${f.id}" value="${f.price}" class="in num" style="width:90px" aria-label="Prix"> €</div>`).join("")}</div><div class="row" style="margin-top:.7rem"><label class="f" style="flex-direction:row;align-items:center;gap:.5rem">Remise famille dès le 2e membre <input name="family" value="${S.asso.family}" class="in" style="width:70px"> %</label><span class="grow"></span><button class="btn">Enregistrer</button></div></form>`)}
+      ${card("Bureau et intervenants", `<div class="list"><div class="li"><b class="grow">Marie Durand</b><span class="pill info">Bureau · Présidente</span></div><div class="li"><b class="grow">Paul Lemoine</b><span class="pill info">Bureau · Trésorier</span></div><div class="li"><b class="grow">Claire Landon</b><span class="pill good">Intervenante</span></div></div>`)}</div>`;
+  },
+};
+function sessionLine(s) {
+  const g = grp(s.gid), rv = S.rsvp[s.id] || {}, c = s.status === "ANNULEE";
+  return `<div class="li" style="${c ? "opacity:.55" : ""}"><span class="dot" style="background:${g.color};height:28px;width:5px;border-radius:3px"></span><div class="grow"><b>${esc(g.name)}${c ? " (annulée)" : ""}</b><div class="small muted" style="text-transform:capitalize">${longD(sStart(s))} · ${g.start}</div></div><span class="small"><span style="color:var(--good)">${Object.values(rv).filter((x) => x === "OUI").length} oui</span> · <span style="color:var(--bad)">${Object.values(rv).filter((x) => x === "NON").length} non</span><span class="muted"> / ${roster(g.id).length}</span></span>${c ? "" : `<button class="btn sm ghost" data-a="pointSession|${s.id}">${S.att[s.id] ? "Pointé" : "Pointer"}</button>`}</div>`;
+}
+function profDash() {
+  const next = S.sessions.filter((s) => sEnd(s) >= TODAY && sStart(s) < new Date(+TODAY + 8 * DAY)).sort((a, b) => sStart(a) - sStart(b));
+  return `<div class="stack"><div class="hero-tile"><div class="small" style="opacity:.75">${longD(TODAY)}</div><h1 style="margin:.2rem 0">Bonjour Claire</h1><p style="opacity:.8">${S.groups.length} cours · ${S.groups.reduce((a, g) => a + roster(g.id).length, 0)} élèves inscrits</p><div class="row" style="margin-top:1rem"><button class="btn" style="background:#fff;color:#1d3a30" data-a="go|pointage">Pointer une séance</button><button class="btn ghost" style="background:rgba(255,255,255,.12);color:#fff;border-color:transparent" data-a="go|messages">Messages${unread("prof") ? ` (${unread("prof")})` : ""}</button></div></div>
+    ${card("Mes séances de la semaine", `<div class="list">${next.map(sessionLine).join("")}</div>`)}
+    ${next[0] ? card(`Qui vient au prochain cours ? ${esc(grp(next[0].gid).name)}`, (() => { const rv = S.rsvp[next[0].id] || {}; return `<div class="row small">${roster(next[0].gid).map((m) => `<span class="pill ${rv[m.id] === "OUI" ? "good" : rv[m.id] === "NON" ? "bad" : ""}">${esc(fname(m))}</span>`).join("")}</div><p class="small muted" style="margin-top:.6rem">Vert : vient · rouge : absent · gris : pas encore répondu. La veille, un rappel part automatiquement à ceux qui n'ont pas répondu.</p>`; })()) : ""}</div>`;
+}
+function chatView(c, persona) {
+  const me = persona === "julie" ? "julie" : persona;
+  const canPost = c.kind !== "ANNONCES" || persona !== "julie";
+  const ns = c.gid ? nextSession(c.gid) : null;
+  const rv = ns ? S.rsvp[ns.id] || {} : {};
+  const julieIn = persona === "julie" && c.gid && mem("m0").groups.includes(c.gid);
+  return `<div class="stack-s"><div class="row"><h2 class="grow">${esc(c.name)}</h2><span class="small muted">${c.kind === "ANNONCES" ? "fil officiel" : c.gid ? `${roster(c.gid).length + 1} membres` : "groupe"}</span></div>
+    ${ns ? `<div class="card" style="padding:.75rem .9rem"><div class="small"><b style="text-transform:capitalize">Prochain cours : ${longD(sStart(ns))} à ${grp(c.gid).start}</b><div class="muted">${Object.values(rv).filter((x) => x === "OUI").length} viennent · ${Object.values(rv).filter((x) => x === "NON").length} absents</div></div>${julieIn ? `<div class="rsvp" style="margin-top:.6rem">${rsvpBtns(ns.id)}</div>` : ""}</div>` : ""}
+    ${c.msgs.filter((x) => x.pin).map((x) => `<div class="alert warn small">Épinglé : ${esc(x.text)}</div>`).join("")}
+    <div class="chat">${c.msgs.map((x) => { const mine = x.role === me; return `<div class="bubble ${mine ? "me" : "them"}">${mine ? "" : `<div class="tiny" style="font-weight:700;color:${x.role === "prof" || x.role === "bureau" ? "var(--good)" : "var(--muted)"}">${esc(x.who)}${x.role === "prof" ? " · intervenante" : x.role === "bureau" ? " · bureau" : ""}</div>`}${esc(x.text)}<div class="tiny" style="opacity:.6;margin-top:.15rem">${fmt(x.at, { weekday: "short", hour: "2-digit", minute: "2-digit" })}</div></div>`; }).join("") || '<p class="muted small" style="text-align:center;padding:1rem">Pas encore de message.</p>'}</div>
+    ${canPost ? `<form data-f="post" data-id="${c.id}" class="row"><input id="post-${c.id}" name="text" class="in grow" placeholder="Votre message…" autocomplete="off" required><button class="btn">Envoyer</button></form>` : '<p class="small muted" style="text-align:center">Fil d\'annonces : seuls le bureau et les intervenants publient.</p>'}</div>`;
+}
+function rsvpBtns(sid) { const a = S.rsvp[sid]?.m0; return `<button class="y" aria-pressed="${a === "OUI"}" data-a="rsvp|${sid}|OUI">Je viens</button><button class="no" aria-pressed="${a === "NON"}" data-a="rsvp|${sid}|NON">Absente</button>`; }
+
+/* ---------------- espace adhérent (téléphone) ---------------- */
+function phoneView() {
+  const j = mem("m0"); const n = unread("julie");
+  const tab = (k, i, l, badge) => `<button data-a="ptab|${k}" ${V.ptab === k ? 'aria-current="page"' : ""}>${ico(i, "ico")}<span>${l}</span>${badge ? `<span class="n">${badge}</span>` : ""}</button>`;
+  let body = "";
+  if (V.ptab === "home") {
+    const ss = S.sessions.filter((s) => j.groups.includes(s.gid) && sEnd(s) >= TODAY).sort((a, b) => sStart(a) - sStart(b)).slice(0, 5);
+    const pres = Object.values(S.att).filter((a) => a.m0).length;
+    const rest = dueOf(j) - paidOf(j) - promisedOf(j);
+    body = `<div><h1 style="font-size:1.45rem">Bonjour Julie</h1><p class="small muted">${pres} séances cette saison · merci pour votre fidélité !</p></div>
+      ${j.ms ? `<button class="alert ${j.ms.status === "VALIDEE" ? "good" : "warn"} small" data-a="ptab|docs">Adhésion ${SEASON} : ${STATUS[j.ms.status][0].toLowerCase()}${rest > 0.01 ? ` · reste ${eur(rest)}` : promisedOf(j) ? " · chèques remis" : ""}</button>` : ""}
+      <h3 class="muted tiny" style="text-transform:uppercase;letter-spacing:.08em">Mes prochains cours</h3>
+      ${ss.map((s) => { const g = grp(s.gid), c = s.status === "ANNULEE"; return `<div class="card" style="padding:.85rem;border-left:5px solid ${g.color};${c ? "opacity:.65" : ""}"><div class="row"><b class="grow">${esc(g.name)}</b><span class="small muted" style="text-transform:capitalize">${fmt(sStart(s), { weekday: "short", day: "numeric", month: "short" })} · ${g.start}</span></div>${s.repl ? `<div class="small" style="color:var(--warn)">Cours assuré par ${esc(s.repl)}</div>` : ""}${c ? `<div class="small" style="color:var(--bad);font-weight:650;margin-top:.4rem">Séance annulée${s.note ? " : " + esc(s.note) : ""}</div>` : `<div class="rsvp" style="margin-top:.6rem">${rsvpBtns(s.id)}</div>`}</div>`; }).join("")}
+      <h3 class="muted tiny" style="text-transform:uppercase;letter-spacing:.08em">Annonces</h3>
+      ${S.channels[0].msgs.slice(-2).map((x) => `<button class="card small" style="padding:.75rem;text-align:left" data-a="pchat|c0">${esc(x.text)}</button>`).join("")}
+      <h3 class="muted tiny" style="text-transform:uppercase;letter-spacing:.08em">Événements</h3>
+      ${S.events.filter((e) => e.pub && e.day >= iso(TODAY)).map((e) => { const reg = e.regs.some((r) => r.name === "Julie Martin"); return `<div class="card row" style="padding:.75rem"><div class="grow"><b class="small">${esc(e.title)}</b><div class="tiny muted">${longD(e.day)} · ${e.start}</div></div>${reg ? '<span class="pill good">inscrite</span>' : `<button class="btn sm" data-a="julieReg|${e.id}">S'inscrire</button>`}</div>`; }).join("")}`;
+  } else if (V.ptab === "msg") {
+    if (V.chat) { const c = S.channels.find((x) => x.id === V.chat); markRead(c, "julie"); body = `<button class="link dim small" data-a="pchat|">← Messages</button>${chatView(c, "julie")}`; }
+    else body = `<h1 style="font-size:1.35rem">Messages</h1><div class="card"><div class="cb list" style="padding-block:.1rem">${S.channels.filter((c) => canSee(c, "julie")).map((c) => { const k = Math.max(0, c.msgs.filter((x) => x.role !== "julie").length - (S.read.julie[c.id] || 0)); const l = c.msgs[c.msgs.length - 1]; return `<button class="li" style="width:100%;border:0;background:none;text-align:left" data-a="pchat|${c.id}"><div class="grow"><b class="small">${esc(c.name)}</b><div class="tiny muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px">${l ? esc(l.who.split(" ")[0] + " : " + l.text) : "Aucun message"}</div></div>${k ? `<span class="pill bad">${k}</span>` : ""}</button>`; }).join("")}</div></div>`;
+  } else if (V.ptab === "docs") {
+    body = `<h1 style="font-size:1.35rem">Documents</h1><div class="card"><div class="ch"><h3>Mes attestations</h3></div><div class="cb list" style="padding-block:.1rem"><button class="li link" style="width:100%" data-a="attestMs|m0">Attestation d'adhésion ${SEASON}</button>${j.ms.payments.filter((p) => p.paid).map((p) => `<button class="li link small" style="width:100%;font-weight:500" data-a="attest|m0|${p.id}">Attestation de paiement · ${eur(p.amount)} · ${shortD(p.paid)}</button>`).join("")}</div></div>
+      <div class="card"><div class="ch"><h3>Mon adhésion</h3>${pillSt(j.ms.status)}</div><div class="cb small">${j.ms.payments.map((p) => `<div class="row"><span class="grow">${esc(p.label)} · ${METHODS[p.method]}</span><span class="num">${eur(p.amount)}</span><span class="${p.paid ? "" : "muted"}">${p.paid ? "encaissé" : `le ${shortD(p.due)}`}</span></div>`).join("")}</div></div>
+      <div class="card"><div class="ch"><h3>Documents de l'association</h3></div><div class="cb list" style="padding-block:.1rem">${S.docs.filter((d) => ["ADHERENTS", "PUBLIC"].includes(d.vis)).map((d) => `<div class="li small"><span class="grow">${esc(d.title)}</span><span class="muted tiny">${shortD(d.date)}</span></div>`).join("")}</div></div>`;
+  } else {
+    body = `<h1 style="font-size:1.35rem">Julie Martin</h1><div class="card"><div class="cb stack-s"><label class="f">Téléphone<input class="in" value="${esc(j.phone)}" readonly></label><label class="f">Personne à prévenir<input class="in" value="Conjoint · 06 00 00 00 00" readonly></label><div class="small">Santé : ${j.health ? `attestation du ${fullD(j.health)}` : "aucun document"}</div><label class="check"><input type="checkbox" ${j.imageOk ? "checked" : ""} data-ch="image"> J'autorise les photos où j'apparais</label></div></div><div class="card"><div class="cb stack-s small"><b>Mes données</b><p class="muted">Téléchargement de toutes mes données ou demande d'effacement (RGPD).</p><div class="row"><button class="btn sm ghost" data-a="rgpd">Télécharger</button><button class="btn sm ghost" data-a="rgpd">Demander l'effacement</button></div></div></div>`;
+  }
+  return `<div class="phone-stage"><div class="phone" aria-label="Espace adhérent sur téléphone"><div class="ph-top"><span class="mark" style="width:26px;height:26px;font-size:.66rem">SH</span><b class="small">${esc(S.asso.name)}</b></div><div class="ph-body">${body}</div><nav class="tabs">${tab("home", "home", "Accueil")}${tab("msg", "chat", "Messages", n)}${tab("docs", "folder", "Documents")}${tab("me", "user", "Profil")}</nav></div>
+    <aside class="phone-notes"><h2>L'espace de Julie</h2><p class="muted">Ce que voit une adhérente sur son téléphone. L'espace s'installe sur l'écran d'accueil comme une appli.</p><div class="card" style="padding:.9rem"><b class="small">À essayer</b><ul class="small muted" style="margin:.4rem 0 0;padding-left:1.1rem;display:flex;flex-direction:column;gap:.3rem"><li>Répondez « Je viens » ou « Absente » à un cours, puis passez en <b>Intervenante</b> : la réponse apparaît dans « Qui vient au prochain cours ».</li><li>Écrivez dans la discussion du Hatha : le bureau et Claire voient le message non lu.</li><li>Inscrivez-vous au Téléthon depuis l'accueil.</li></ul></div></aside></div>`;
+}
+
+/* ---------------- site public ---------------- */
+function siteView() {
+  const a = S.asso;
+  const nav = `<header class="site-head"><button class="brand" style="border:0;background:none" data-a="spage|home"><span class="mark" style="background:var(--site)">SH</span>${esc(a.name)}</button><nav><button data-a="spage|home|cours">Cours</button><button data-a="spage|home|tarifs">Tarifs</button><button data-a="spage|home|agenda">Agenda</button></nav><button class="site-btn" style="padding:.55rem 1.1rem" data-a="spage|join">Adhérer</button></header>`;
+  let body = "";
+  if (V.spage === "join") body = joinPage();
+  else if (V.spage === "merci") body = `<div class="site-sec" style="text-align:center;padding-block:4rem"><h1 style="font-size:2.4rem">Merci et bienvenue !</h1><p style="margin-top:.8rem;font-size:1.05rem">${V.flash || "Votre adhésion est enregistrée."}</p><p class="muted" style="margin-top:.4rem">Un e-mail récapitulatif est parti, avec le lien pour suivre l'adhésion.</p><div class="row" style="justify-content:center;margin-top:1.6rem"><button class="site-btn" data-a="persona|bureau">Voir l'adhésion côté bureau</button><button class="btn ghost" data-a="spage|home">Retour au site</button></div></div>`;
+  else if (V.spage === "checkout") { const m = mem(V.checkout); body = `<div class="site-sec" style="max-width:520px"><div class="scard stack"><div class="row"><b style="font-family:var(--display);font-size:1.2rem;color:#2e4ad1">HelloAsso</b><span class="demo-tag">Paiement simulé</span></div><p>Adhésion ${SEASON} · ${esc(fname(m))}</p><div class="price" style="color:#2e4ad1">${eur(dueOf(m))}</div><label class="f">Numéro de carte<input class="in" value="4242 4242 4242 4242" readonly></label><p class="small muted">HelloAsso est gratuit pour l'association ; une contribution volontaire est proposée au payeur. Dans l'application, le paiement est vérifié auprès de HelloAsso avant de valider l'adhésion.</p><button class="site-btn" style="background:#2e4ad1" data-a="payHA">Payer ${eur(dueOf(m))}</button></div></div>`; }
+  else if (V.spage === "event") body = eventPublic(S.events.find((e) => e.id === V.sparam));
+  else body = siteHome();
+  return `<div class="site" style="--site:${a.siteColor};--site-accent:${a.siteAccent}">${nav}${body}<footer style="margin-top:4rem;background:var(--nav);color:var(--nav-ink)"><div class="site-sec grid g2" style="padding-block:2.2rem"><div><b style="color:#fff;font-family:var(--display);font-size:1.1rem">${esc(a.name)}</b><p class="small" style="opacity:.75;margin-top:.3rem">Association loi 1901 · ${a.rna} · ${a.city}</p></div><div class="small" style="opacity:.8">contact@souffle-harmonie.fr · 06 12 34 56 78<br>Mentions légales et données personnelles</div></div></footer></div>`;
+}
+function siteHome() {
+  const a = S.asso;
+  return `<section class="site-hero"><div class="in-w"><p class="small" style="letter-spacing:.25em;text-transform:uppercase;opacity:.8">${esc(a.name)}</p><h1>${esc(a.heroTitle)}</h1><p style="max-width:52ch;margin-top:1rem;font-size:1.08rem;opacity:.92">${esc(a.heroText)}</p><div class="row" style="margin-top:1.6rem"><button class="site-btn light" data-a="spage|join">J'adhère en ligne</button><button class="btn ghost" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5);border-radius:999px;padding:.7rem 1.2rem" data-a="spage|home|cours">Voir les cours</button></div></div></section>
+    <section class="site-sec" id="cours"><h2>Nos cours · saison ${SEASON}</h2><p class="muted" style="margin-top:.3rem">Un cours d'essai est offert : venez avec une tenue confortable, nous prêtons les tapis.</p><div class="grid g2" style="margin-top:1.3rem">${[3, 4].map((d) => `<div class="scard"><h3 style="color:var(--site);font-size:1.2rem">${d === 3 ? "Mercredi" : "Jeudi"}</h3><div class="stack" style="margin-top:.9rem">${S.groups.filter((g) => g.day === d).map((g) => { const full = roster(g.id).filter((m) => m.ms.status !== "PREINSCRIPTION").length >= g.cap; return `<div style="border-left:4px solid ${g.color};padding-left:.8rem"><div class="row"><b class="grow">${esc(g.name)}</b><span class="num muted small">${g.start} – ${g.end}</span></div><div class="small muted">${esc(g.level)} · avec Claire · ${esc(fac(g.place).name)}</div><div class="small">${esc(g.desc)}</div>${full ? '<span class="pill bad" style="margin-top:.3rem">complet · liste d\'attente</span>' : ""}</div>`; }).join("")}</div></div>`).join("")}</div></section>
+    <section class="site-sec" id="tarifs"><h2>Tarifs</h2><div class="grid g4" style="margin-top:1.3rem">${S.formulas.map((f) => `<div class="scard"><div class="small muted">${f.kind === "ADHESION" ? "Adhésion" : f.kind === "CARTE" ? "Carte" : "Cotisation"}</div><b>${esc(f.label)}</b><div class="price" style="margin-top:.4rem">${eur(f.price)}</div><div class="small muted">${esc(f.desc)}</div></div>`).join("")}</div><p class="small muted" style="margin-top:.8rem">Paiement en ligne, par chèque (en 1 à 3 fois), espèces, Chèques-Vacances. Pass'Sport accepté. Remise famille de ${a.family} % dès le 2e membre du foyer.</p></section>
+    <section class="site-sec grid g2" id="agenda"><div><h2>Agenda</h2><div class="stack-s" style="margin-top:1rem">${S.events.filter((e) => e.pub && e.day >= iso(TODAY)).map((e) => `<button class="scard row" style="text-align:left;padding:.9rem" data-a="spage|event|${e.id}"><div style="width:56px;text-align:center;background:var(--site);color:#fff;border-radius:14px;padding:.35rem 0"><b style="font-family:var(--display);font-size:1.25rem;display:block">${fmt(e.day, { day: "numeric" })}</b><span class="tiny" style="text-transform:uppercase">${fmt(e.day, { month: "short" })}</span></div><div class="grow"><b>${esc(e.title)}</b><div class="small muted">${longD(e.day)} · ${e.start} · ${esc(e.place)}</div></div></button>`).join("")}</div></div><div><h2>Actualités</h2><div class="stack-s" style="margin-top:1rem">${S.news.slice().reverse().map((n) => `<article class="scard"><div class="tiny muted">${longD(n.day)}</div><b>${esc(n.title)}</b><p class="small" style="margin-top:.3rem">${esc(n.body)}</p></article>`).join("")}</div></div></section>
+    <section class="site-sec"><div class="scard row" style="background:color-mix(in srgb, var(--site-accent) 20%, var(--surface));padding:1.6rem"><div class="grow"><h2 style="font-size:1.4rem">Envie de nous rejoindre ?</h2><p class="muted">L'adhésion se fait en ligne en trois minutes.</p></div><button class="site-btn" data-a="spage|join">J'adhère</button></div></section>`;
+}
+function joinPage() {
+  return `<div class="site-sec" style="max-width:760px"><h1 style="font-size:2.2rem">Adhésion ${SEASON}</h1><p class="muted" style="margin-top:.3rem">Trois minutes, et c'est fait. Les champs sont préremplis pour la démonstration.</p>
+  <form data-f="join" class="stack" style="margin-top:1.4rem">
+    <section class="scard stack-s"><h3>1 · Vos coordonnées</h3><div class="formgrid"><label class="f">Prénom<input id="j-f" name="first" class="in" value="Léa" required></label><label class="f">Nom<input id="j-l" name="last" class="in" value="Nouvelle" required></label><label class="f">E-mail<input id="j-e" name="email" type="email" class="in" value="lea.nouvelle@exemple.fr" required></label><label class="f">Téléphone<input id="j-p" name="phone" class="in" value="06 11 22 33 44"></label><label class="f">Ville<input id="j-c" name="city" class="in" value="Montreuil-sur-Loir"></label><label class="f">Personne à prévenir<input id="j-u" name="urg" class="in" value="Tom, 06 55 44 33 22"></label></div></section>
+    <section class="scard stack-s"><h3>2 · Formule et cours</h3><div class="grid g2" style="gap:.5rem">${S.formulas.map((f) => `<label class="opt"><input type="checkbox" name="f" value="${f.id}" data-live="join" ${f.id === "f0" || f.id === "f1" ? "checked" : ""}><span class="grow"><b>${esc(f.label)}</b><span class="small muted" style="display:block">${esc(f.desc)}</span></span><b style="color:var(--site)">${eur(f.price)}</b></label>`).join("")}</div><div class="grid g2" style="gap:.4rem;margin-top:.4rem">${S.groups.map((g, i) => { const full = roster(g.id).filter((m) => m.ms.status !== "PREINSCRIPTION").length >= g.cap; return `<label class="check"><input type="checkbox" name="g" value="${g.id}" ${i === 2 ? "checked" : ""}><span><b>${esc(g.name)}</b> · ${g.day === 3 ? "mer." : "jeu."} ${g.start}${full ? ' <span class="pill warn">liste d\'attente</span>' : ""}</span></label>`; }).join("")}</div></section>
+    <section class="scard stack-s"><h3>3 · Santé et engagements</h3><label class="check"><input type="checkbox" name="health" checked> J'atteste avoir rempli le questionnaire de santé et répondu non à toutes les questions (sinon je fournirai un certificat médical).</label><label class="check"><input type="checkbox" required checked> Je m'engage à respecter le règlement intérieur.</label><label class="check"><input type="checkbox" name="img" checked> J'autorise les photos où j'apparais.</label><label class="check"><input type="checkbox" required checked> J'accepte l'utilisation de mes données pour la gestion de mon adhésion.</label></section>
+    <section class="scard stack-s"><h3>4 · Règlement</h3><div class="row" style="background:var(--surface-2);border-radius:14px;padding:.9rem 1.1rem"><span class="grow">Total</span><b id="join-total" class="price">${eur(230)}</b></div><div class="grid g2" style="gap:.5rem"><label class="opt"><input type="radio" name="pay" value="HA" checked><span><b>Carte bancaire en ligne</b><span class="small muted" style="display:block">Via HelloAsso, sans frais pour l'association.</span></span></label><label class="opt"><input type="radio" name="pay" value="SP"><span><b>Au premier cours</b><span class="small muted" style="display:block">Chèque(s), espèces, ANCV, Pass'Sport.</span></span></label></div><button class="site-btn" style="padding:1rem;font-size:1.05rem">Valider mon adhésion</button></section>
+  </form></div>`;
+}
+function eventPublic(e) {
+  const seats = e.regs.filter((r) => !r.vol).reduce((a, r) => a + r.seats, 0);
+  return `<div class="site-sec" style="max-width:760px"><button class="link dim small" data-a="spage|home|agenda">← Agenda</button><h1 style="font-size:2.3rem;margin-top:.6rem">${esc(e.title)}</h1><p class="muted" style="text-transform:capitalize;margin-top:.3rem">${longD(e.day)} · ${e.start} – ${e.end} · ${esc(e.place)}</p><div class="row" style="margin-top:.7rem"><span class="pill">${e.price ? eur(e.price) + " / personne" : "Gratuit"}</span>${e.cap ? `<span class="pill">${e.cap - seats} places restantes</span>` : ""}${e.vols ? `<span class="pill warn">${e.regs.filter((r) => r.vol).length} / ${e.vols} bénévoles</span>` : ""}</div><p style="margin-top:1.2rem;font-size:1.02rem;line-height:1.65">${esc(e.desc)}</p>
+    ${V.flash ? `<div class="alert good" style="margin-top:1.2rem">${V.flash}</div>` : `<form data-f="pubReg" data-id="${e.id}" class="scard formgrid" style="margin-top:1.4rem"><label class="f">Nom et prénom<input id="pr-n" name="name" class="in" value="Marc Voisin" required></label><label class="f">E-mail<input id="pr-e" name="email" class="in" value="marc@exemple.fr" required></label><label class="f">Places<input id="pr-s" name="seats" type="number" min="1" value="1" class="in"></label><label class="check" style="align-self:end"><input type="checkbox" name="vol"> Je donne un coup de main</label><div><button class="site-btn">Je m'inscris</button></div></form>`}</div>`;
+}
+
+/* ============================ actions ============================ */
+const A = {
+  persona(p) { V.persona = p; V.page = "dash"; V.param = null; V.spage = "home"; V.flash = null; V.chat = null; render(); scrollTo(0, 0); },
+  go(p) { V.page = p; V.param = null; V.invForm = false; render(); scrollTo(0, 0); },
+  open(id) { V.page = "adherent"; V.param = id; render(); scrollTo(0, 0); },
+  group(id) { V.page = "groupe"; V.param = id; render(); scrollTo(0, 0); },
+  event(id) { V.page = "evenement"; V.param = id; render(); scrollTo(0, 0); },
+  canal(id) { V.page = "canal"; V.param = id; render(); },
+  filter(k) { V.filter = k; V.page = "adherents"; render(); },
+  reset() { V.modal = `<div class="cb stack" style="padding:1.3rem"><h2>Réinitialiser la démo ?</h2><p class="muted">Toutes vos saisies sur cet appareil seront remplacées par les données d'exemple.</p><div class="row"><button class="btn danger" data-a="resetYes">Réinitialiser</button><button class="btn ghost" data-a="closeModal">Annuler</button></div></div>`; render(); },
+  resetYes() { S = seed(); V.modal = null; V.page = "dash"; render(); toast("Démo réinitialisée"); },
+  closeModal() { V.modal = null; render(); },
+  paid(mid, pid) { const m = mem(mid), p = m.ms.payments.find((x) => x.id === pid); p.paid = iso(TODAY); p.num = recNum(); refresh(m); render(); toast(p.method === "PASS_SPORT" ? "Pass'Sport remboursé : écriture ajoutée" : "Règlement reçu : écriture comptable créée"); },
+  forceValid(mid) { const m = mem(mid); m.ms.status = "VALIDEE"; render(); toast("Adhésion validée (exonération)"); },
+  healthOk(mid) { mem(mid).health = iso(TODAY); render(); toast("Document de santé enregistré"); },
+  enroll(mid) { const m = mem(mid), sel = document.getElementById("enr-" + mid); if (!sel || !sel.value) return; const g = grp(sel.value); if (roster(g.id).length >= g.cap) { m.wait.push(g.id); toast("Cours complet : inscrite en liste d'attente"); } else { m.groups.push(g.id); toast(`Inscrit(e) à ${g.name} et ajouté(e) à sa discussion`); } render(); },
+  unenroll(mid, gid) { const m = mem(mid); m.groups = m.groups.filter((g) => g !== gid); render(); toast("Retiré(e) du cours"); },
+  payForm(mid) { const m = mem(mid); const rest = Math.max(0, dueOf(m) - paidOf(m) - promisedOf(m)); V.modal = `<form data-f="pay" data-id="${mid}" class="cb stack" style="padding:1.3rem"><h2>Règlement · ${esc(fname(m))}</h2><div class="formgrid"><label class="f">Moyen<select name="method" class="in">${["CHEQUE", "ESPECES", "VIREMENT", "ANCV"].map((k) => `<option value="${k}">${METHODS[k]}</option>`).join("")}</select></label><label class="f">Montant total (€)<input id="pf-a" name="amount" class="in" value="${rest.toFixed(2)}"></label><label class="f">En combien de fois<select name="count" class="in"><option value="1">1 fois</option><option value="3">3 fois (oct., janv., avril)</option></select></label><label class="f">N° de chèque<input id="pf-r" name="ref" class="in"></label></div><label class="check"><input type="checkbox" name="pass"> Pass'Sport (50 € déduits, remboursés via Le Compte Asso)</label><p class="small muted">Plusieurs chèques : l'adhésion est validée dès la remise, chaque chèque est encaissé à sa date.</p><div class="row"><button class="btn">Enregistrer</button><button type="button" class="btn ghost" data-a="closeModal">Annuler</button></div></form>`; render(); },
+  msForm(mid) { const m = mem(mid); V.modal = `<form data-f="ms" data-id="${mid}" class="cb stack" style="padding:1.3rem"><h2>Adhésion ${SEASON} · ${esc(fname(m))}</h2><div class="stack-s">${S.formulas.map((f) => `<label class="check"><input type="checkbox" name="f" value="${f.id}" ${f.id === "f0" || f.id === "f1" ? "checked" : ""}> <span class="grow">${esc(f.label)}</span> <b>${eur(f.price)}</b></label>`).join("")}</div>${m.household ? `<label class="check"><input type="checkbox" name="fam" checked> Remise famille (${S.asso.family} %)</label>` : ""}<div class="formgrid"><label class="f">Moyen de paiement<select name="method" class="in"><option value="">Régler plus tard</option>${["CHEQUE", "ESPECES", "VIREMENT", "ANCV"].map((k) => `<option value="${k}">${METHODS[k]}</option>`).join("")}</select></label><label class="f">En combien de fois<select name="count" class="in"><option value="1">1 fois</option><option value="3">3 fois</option></select></label></div><div class="row"><button class="btn">Enregistrer l'adhésion</button><button type="button" class="btn ghost" data-a="closeModal">Annuler</button></div></form>`; render(); },
+  newMember() { V.modal = `<form data-f="newMember" class="cb stack" style="padding:1.3rem"><h2>Nouvel adhérent</h2><div class="formgrid"><label class="f">Prénom<input id="nm-f" name="first" class="in" required></label><label class="f">Nom<input id="nm-l" name="last" class="in" required></label><label class="f">E-mail<input id="nm-e" name="email" type="email" class="in"></label><label class="f">Téléphone<input id="nm-p" name="phone" class="in"></label><label class="f">Ville<input id="nm-c" name="city" class="in"></label></div><div class="row"><button class="btn">Créer la fiche</button><button type="button" class="btn ghost" data-a="closeModal">Annuler</button></div></form>`; render(); },
+  attest(mid, pid) { const m = mem(mid), p = m.ms.payments.find((x) => x.id === pid); V.modal = paper("Attestation de paiement", `<p class="small" style="color:#6b6b6b">N° ${p.num}</p><p style="margin-top:.8rem">Je soussigné, ${S.asso.treasurer}, trésorier de l'association ${esc(S.asso.name)}, atteste avoir reçu de <b>${esc(m.first)} ${esc(m.last)}</b> la somme de <b>${eur(p.amount)}</b> au titre de l'adhésion et de la cotisation pour la saison ${SEASON}.</p><table style="margin-top:.8rem"><tbody><tr><td>Date du règlement</td><td>${fullD(p.paid)}</td></tr><tr><td>Moyen de paiement</td><td>${METHODS[p.method]}${p.ref ? ` (n° ${p.ref})` : ""}</td></tr></tbody></table><p class="small" style="margin-top:.8rem;color:#6b6b6b">À présenter au comité d'entreprise, à la mutuelle ou à l'employeur. Ce n'est pas un reçu fiscal.</p><p style="margin-top:1.4rem;text-align:right">Fait à ${S.asso.city}, le ${fullD(TODAY)}</p>`); render(); },
+  attestMs(mid) { const m = mem(mid); V.modal = paper("Attestation d'adhésion", `<p>L'association ${esc(S.asso.name)} atteste que <b>${esc(m.first)} ${esc(m.last)}</b> est adhérent(e) pour la saison ${SEASON} et suit : ${m.groups.map((g) => esc(grp(g).name)).join(", ")}.</p><table style="margin-top:.8rem"><tbody>${m.ms.lines.map((f) => `<tr><td>${esc(formula(f).label)}</td><td style="text-align:right">${eur(formula(f).price)}</td></tr>`).join("")}${m.ms.discount ? `<tr><td>Remise</td><td style="text-align:right">${eur(-m.ms.discount)}</td></tr>` : ""}<tr><td><b>Total</b></td><td style="text-align:right"><b>${eur(dueOf(m))}</b></td></tr></tbody></table><p style="margin-top:1.4rem;text-align:right">Fait à ${S.asso.city}, le ${fullD(TODAY)}</p>`); render(); },
+  emargement(gid) { const g = grp(gid), ss = S.sessions.filter((s) => s.gid === gid && sStart(s) >= TODAY && s.status === "PREVUE").slice(0, 6); V.modal = paper(`Émargement · ${esc(g.name)}`, `<p class="small" style="color:#6b6b6b">En secours sans téléphone. ${g.day === 3 ? "Mercredi" : "Jeudi"} ${g.start}–${g.end}</p><div class="tbl-wrap"><table style="margin-top:.6rem"><thead><tr><th>Adhérent</th>${ss.map((s) => `<th>${dd(s.day)}</th>`).join("")}</tr></thead><tbody>${roster(gid).map((m) => `<tr><td>${esc(m.last)} ${esc(m.first)}</td>${ss.map(() => "<td></td>").join("")}</tr>`).join("")}</tbody></table></div>`); render(); },
+  kitAG() { const voters = S.members.filter((m) => m.ms?.status === "VALIDEE").length; V.modal = paper("Kit assemblée générale", `<p>Généré en un PDF dans l'application :</p><ul><li><b>Convocation</b> avec ordre du jour (rapport moral, rapport d'activité, comptes et quitus, cotisations, élection du bureau, questions diverses) et <b>pouvoir</b> détachable.</li><li><b>Feuille d'émargement</b> des ${voters} membres à jour de cotisation.</li><li><b>Rapport financier</b> tiré de la comptabilité : recettes, dépenses, résultat, soldes.</li><li><b>Trame de procès-verbal</b> avec les résolutions à compléter.</li></ul><p class="small" style="color:#6b6b6b">Rappel : un changement de dirigeants ou de statuts se déclare dans les 3 mois sur Le Compte Asso.</p>`); render(); },
+  renew() { let n = 0; for (const m of S.members.filter((x) => x.prev && !x.ms)) { m.ms = { season: SEASON, status: "PREINSCRIPTION", lines: ["f0", "f1"], total: 230, discount: 0, source: "RENOUVELLEMENT", payments: [], created: iso(TODAY) }; n++; } render(); toast(`${n} préinscription(s) créée(s), e-mails envoyés avec le lien personnel`); },
+  remind() { toast(`${S.members.filter((m) => m.ms && ["PREINSCRIPTION", "EN_ATTENTE"].includes(m.ms.status)).length} relance(s) envoyée(s) par e-mail`); },
+  pointSession(sid) { V.sid = sid; V.page = "pointage"; render(); scrollTo(0, 0); },
+  mark(sid, mid, v) {
+    const present = v === "1";
+    if (V.offline) { S.outbox = S.outbox.filter((x) => !(x.sid === sid && x.mid === mid)); S.outbox.push({ sid, mid, present }); }
+    else { S.att[sid] = S.att[sid] || {}; S.att[sid][mid] = present; }
+    render();
+  },
+  markYes(sid) { const rv = S.rsvp[sid] || {}; roster(sid.split("-")[0]).forEach((m) => { if (rv[m.id] === "OUI") A.mark(sid, m.id, "1"); }); },
+  markRest(sid) { const s = S.sessions.find((x) => x.id === sid); roster(s.gid).forEach((m) => { const local = S.outbox.find((x) => x.sid === sid && x.mid === m.id); if (!local && !(S.att[sid] && m.id in S.att[sid])) A.mark(sid, m.id, "0"); }); },
+  toggleNet() {
+    V.offline = !V.offline;
+    if (!V.offline && S.outbox.length) sync(); else { render(); toast(V.offline ? "Réseau coupé : les pointages restent sur l'appareil" : "En ligne"); }
+  },
+  cancelForm(sid) { V.modal = `<form data-f="cancel" data-id="${sid}" class="cb stack" style="padding:1.3rem"><h2>Annuler la séance</h2><p class="muted">${esc(grp(sid.split("-")[0]).name)}, ${longD(S.sessions.find((s) => s.id === sid).day)}</p><label class="f">Motif<input id="cf-r" name="reason" class="in" value="Intervenante malade" required></label><label class="f">Remplaçante (laisser vide si annulée)<input id="cf-x" name="repl" class="in"></label><p class="small muted">Les inscrits sont prévenus : notification, message dans la discussion du cours et e-mail.</p><div class="row"><button class="btn danger">Confirmer</button><button type="button" class="btn ghost" data-a="closeModal">Retour</button></div></form>`; render(); },
+  restore(sid) { const s = S.sessions.find((x) => x.id === sid); s.status = "PREVUE"; s.note = ""; render(); toast("Séance rétablie"); },
+  regPaid(eid, rid) { const r = S.events.find((e) => e.id === eid).regs.find((x) => x.id === rid); r.paid = r.amount; render(); toast("Encaissé"); },
+  newEvent() { V.modal = `<form data-f="newEvent" class="cb stack" style="padding:1.3rem"><h2>Nouvel événement</h2><div class="formgrid"><label class="f span2">Titre<input id="ne-t" name="title" class="in" value="Portes ouvertes de printemps" required></label><label class="f">Date<input name="day" type="date" class="in" value="${iso(new Date(+TODAY + 90 * DAY))}"></label><label class="f">Heure<input name="start" type="time" class="in" value="10:00"></label><label class="f">Lieu<input id="ne-p" name="place" class="in" value="Salle polyvalente"></label><label class="f">Tarif (€)<input id="ne-x" name="price" class="in" value="0"></label><label class="f">Bénévoles recherchés<input id="ne-v" name="vols" class="in" value="2"></label></div><label class="check"><input type="checkbox" name="ann" checked> Annoncer à tous (fil Annonces et notification)</label><div class="row"><button class="btn">Créer</button><button type="button" class="btn ghost" data-a="closeModal">Annuler</button></div></form>`; render(); },
+  sitePageEvent(id) { V.persona = "site"; V.spage = "event"; V.sparam = id; V.flash = null; render(); scrollTo(0, 0); },
+  newChannel() { V.modal = `<form data-f="newChannel" class="cb stack" style="padding:1.3rem"><h2>Nouveau groupe de discussion</h2><label class="f">Nom<input id="nc-n" name="name" class="in" value="Mercredi + jeudi (tous les cours de Claire)" required></label><div class="stack-s">${S.groups.map((g) => `<label class="check"><input type="checkbox" name="g" value="${g.id}" checked> Inscrits de ${esc(g.name)}</label>`).join("")}<label class="check"><input type="checkbox" name="adm"> Seuls le bureau et les intervenants écrivent</label></div><div class="row"><button class="btn">Créer</button><button type="button" class="btn ghost" data-a="closeModal">Annuler</button></div></form>`; render(); },
+  renewConv(fid) { const f = fac(fid); f.conv = { ...f.conv, title: `Convention dojo ${SEASON}`, start: iso(TODAY), end: iso(new Date(SY + 1, 6, 5)) }; render(); toast("Convention renouvelée : rappel programmé 2 mois avant la fin"); },
+  vis(id) { const order = ["BUREAU", "INTERVENANTS", "ADHERENTS", "PUBLIC"]; const d = S.docs.find((x) => x.id === id); d.vis = order[(order.indexOf(d.vis) + 1) % 4]; render(); },
+  newDoc() { V.modal = `<form data-f="newDoc" class="cb stack" style="padding:1.3rem"><h2>Ajouter un document</h2><div class="formgrid"><label class="f span2">Titre<input id="nd-t" name="title" class="in" value="Attestation d'honorabilité · Claire Landon" required></label><label class="f">Catégorie<select name="cat" class="in">${["Statuts et déclarations", "Règlement intérieur", "Assemblées générales", "Assurances", "Conventions", "Rapports", "Honorabilité"].map((c) => `<option ${c === "Honorabilité" ? "selected" : ""}>${c}</option>`).join("")}</select></label><label class="f">Visible par<select name="vis" class="in"><option value="BUREAU">Bureau</option><option value="ADHERENTS">Adhérents</option><option value="PUBLIC">Public</option></select></label><label class="f">Échéance<input name="exp" type="date" class="in"></label><label class="f">Fichier<input type="file" class="in"></label></div><div class="row"><button class="btn">Ajouter</button><button type="button" class="btn ghost" data-a="closeModal">Annuler</button></div></form>`; render(); },
+  importBank() {
+    let n = 0; for (const e of S.entries) if (!e.rec && e.acct === "BANQUE") { e.rec = true; n++; }
+    S.entries.push({ id: uid(), day: iso(new Date(+TODAY - 15 * DAY)), label: "PRLV FREE MOBILE", amount: -9.99, cat: "658", acct: "BANQUE", rec: true, toClass: true }, { id: uid(), day: iso(new Date(+TODAY - 6 * DAY)), label: "VIR CE TECHNICENTRE PARTICIPATION", amount: 120, cat: "758", acct: "BANQUE", rec: true, toClass: true });
+    S.bankDone = true; render(); toast(`${n + 2} opérations lues : ${n} rapprochées, 2 à classer`);
+  },
+  exportCsv() { toast("Dans l'application, le fichier CSV (Excel) se télécharge"); },
+  invForm() { V.invForm = !V.invForm; render(); },
+  invIssue(id) { const i = S.invoices.find((x) => x.id === id); i.status = "EMISE"; i.num = `${i.kind === "DEVIS" ? "DEV" : "FAC"}-${TODAY.getFullYear()}-${String(++S.counter.fac).padStart(4, "0")}`; i.issued = iso(TODAY); render(); toast(`Émise sous le n° ${i.num} : elle n'est plus modifiable`); },
+  invPaid(id) { const i = S.invoices.find((x) => x.id === id); i.status = "PAYEE"; S.entries.push({ id: uid(), day: iso(TODAY), label: `Facture ${i.num} · ${i.client}`, amount: i.total, cat: "706", acct: "BANQUE", rec: false }); render(); toast("Paiement enregistré en comptabilité (706)"); },
+  invView(id) { const i = S.invoices.find((x) => x.id === id); V.modal = paper(`${i.kind === "DEVIS" ? "Devis" : "Facture"} ${i.num || "(brouillon)"}`, `<table><tbody><tr><td>Date</td><td>${fullD(i.issued || TODAY)}</td></tr><tr><td>Client</td><td>${esc(i.client)}</td></tr><tr><td>Objet</td><td>${esc(i.label)}</td></tr></tbody></table><table style="margin-top:.8rem"><thead><tr><th>Désignation</th><th>Qté</th><th>P.U.</th><th>Total</th></tr></thead><tbody>${i.lines.map((l) => `<tr><td>${esc(l.label)}</td><td>${l.q}</td><td>${eur(l.p)}</td><td>${eur(l.q * l.p)}</td></tr>`).join("")}<tr><td colspan="3"><b>Total net à payer</b></td><td><b>${eur(i.total)}</b></td></tr></tbody></table><p style="margin-top:.8rem"><b>TVA non applicable, article 261-7-1° b du CGI.</b></p><p class="small" style="color:#6b6b6b;margin-top:.4rem">Règlement par virement ou chèque à l'ordre de ${esc(S.asso.name)}. Pas d'escompte. Clients professionnels : pénalités de retard au taux de 3 fois le taux d'intérêt légal et indemnité forfaitaire de 40 € (art. L441-10 du code de commerce).</p><p class="small" style="color:#6b6b6b;margin-top:.6rem">${esc(S.asso.name)} · association loi 1901 · RNA ${S.asso.rna}</p>`); render(); },
+  donView(num) { const d = S.dons.find((x) => x.num === num); V.modal = paper("Reçu au titre des dons à certains organismes d'intérêt général", `<p class="small" style="color:#6b6b6b">Articles 200, 238 bis et 978 du CGI · modèle Cerfa n° 11580*05 · reçu n° ${d.num}</p><h3>Bénéficiaire</h3><p>${esc(S.asso.name)} · ${S.asso.city} · RNA ${S.asso.rna}<br>Association loi 1901 d'intérêt général à caractère sportif et éducatif.</p><h3>Donateur</h3><p>${esc(d.name)}<br>${esc(d.addr)}</p><p style="margin-top:.8rem">Le bénéficiaire reconnaît avoir reçu au titre des dons ouvrant droit à réduction d'impôt la somme de <b>${eur(d.amount)}</b>, soit <i>${inWords(d.amount)}</i>.</p><table style="margin-top:.6rem"><tbody><tr><td>Date du don</td><td>${fullD(d.day)}</td></tr><tr><td>Nature</td><td>${esc(d.nature)}</td></tr><tr><td>Mode de versement</td><td>${esc(d.mode)}</td></tr><tr><td>Forme</td><td>Don manuel</td></tr></tbody></table><p class="small" style="margin-top:.8rem">Réduction d'impôt pour un particulier : 66 % du montant, soit ${eur(d.amount * 0.66)}.</p><p style="margin-top:1.2rem;text-align:right">Le ${fullD(TODAY)}, ${S.asso.treasurer}, trésorier</p>`); render(); },
+  theme(a, b) { S.asso.siteColor = a; S.asso.siteAccent = b; render(); toast("Couleurs du site mises à jour"); },
+  ptab(k) { V.ptab = k; V.chat = null; render(); },
+  pchat(id) { V.ptab = "msg"; V.chat = id || null; render(); },
+  rsvp(sid, ans) { S.rsvp[sid] = S.rsvp[sid] || {}; S.rsvp[sid].m0 = ans; render(); toast(ans === "OUI" ? "C'est noté, à bientôt sur le tapis !" : "Merci d'avoir prévenu"); },
+  julieReg(eid) { S.events.find((e) => e.id === eid).regs.push({ id: uid(), name: "Julie Martin", seats: 1, vol: false, amount: S.events.find((e) => e.id === eid).price, paid: 0 }); render(); toast("Inscription enregistrée"); },
+  rgpd() { toast("Dans l'application : fichier de données ou demande transmise au bureau"); },
+  spage(p, x, y) { V.spage = p; V.flash = null; if (p === "event") V.sparam = x; render(); if (p === "home" && x) { const el = document.getElementById(x); if (el) el.scrollIntoView({ behavior: "smooth" }); } else scrollTo(0, 0); },
+  payHA() { const m = mem(V.checkout); addPayment(m, { label: "Adhésion en ligne", amount: dueOf(m), method: "HELLOASSO", paid: true }); V.flash = "Paiement confirmé : votre adhésion est <b>validée</b>."; V.spage = "merci"; render(); scrollTo(0, 0); },
+};
+function sync() {
+  V.syncing = true; render();
+  setTimeout(() => { const n = S.outbox.length; for (const o of S.outbox) { S.att[o.sid] = S.att[o.sid] || {}; S.att[o.sid][o.mid] = o.present; } S.outbox = []; V.syncing = false; render(); toast(`Réseau revenu : ${n} pointage(s) envoyé(s)`); }, 900);
+}
+function paper(title, body) { return `<div class="cb" style="padding:1.2rem"><div class="row" style="margin-bottom:.8rem"><span class="small muted grow">Aperçu du document PDF</span><button class="btn sm ghost" data-a="closeModal">Fermer</button></div><div class="paper"><div style="display:flex;justify-content:space-between;gap:1rem;border-bottom:2px solid ${S.asso.siteColor};padding-bottom:.6rem;margin-bottom:.8rem"><b style="color:${S.asso.siteColor};font-family:var(--display);font-size:1.05rem">${esc(S.asso.name)}</b><span class="small" style="color:#6b6b6b;text-align:right">12 place de la Mairie, ${S.asso.city}<br>RNA ${S.asso.rna}</span></div><h3 style="margin-top:0">${title}</h3>${body}</div></div>`; }
+
+/* ============================ formulaires ============================ */
+const num = (v) => Number(String(v || "0").replace(",", ".")) || 0;
+const F = {
+  deposit(fd) { const ids = fd.getAll("pid"); if (!ids.length) return toast("Cochez au moins une ligne"); for (const m of S.members) if (m.ms) for (const p of m.ms.payments) if (ids.includes(p.id)) { p.deposited = iso(TODAY); if (!p.paid) { p.paid = iso(TODAY); p.num = recNum(); } refresh(m); } render(); toast(`${ids.length} règlement(s) remis en banque`); },
+  pay(fd, f) {
+    const m = mem(f.dataset.id); let amount = num(fd.get("amount")); const method = fd.get("method"), count = Number(fd.get("count")), ref = fd.get("ref");
+    if (fd.get("pass")) { addPayment(m, { label: "Pass'Sport", amount: 50, method: "PASS_SPORT", ref: "PS" + uid().toUpperCase() }); amount -= 50; }
+    if (amount > 0) { if (count === 3) { const part = Math.floor((amount / 3) * 100) / 100; [0, 1, 2].forEach((k) => addPayment(m, { label: `Échéance ${k + 1}/3`, amount: k === 2 ? amount - 2 * part : part, method, ref: ref ? String(Number(ref) + k) : null, due: iso(new Date(+TODAY + k * 91 * DAY)), paid: k === 0 })); } else addPayment(m, { amount, method, ref, paid: true }); }
+    V.modal = null; render(); toast(`Règlement enregistré : adhésion ${STATUS[m.ms.status][0].toLowerCase()}`);
+  },
+  ms(fd, f) {
+    const m = mem(f.dataset.id); const lines = fd.getAll("f"); if (!lines.length) return toast("Cochez au moins un tarif");
+    const total = lines.reduce((a, x) => a + formula(x).price, 0); const disc = fd.get("fam") ? Math.round(total * S.asso.family) / 100 : 0;
+    m.ms = { season: SEASON, status: "EN_ATTENTE", lines, total, discount: disc, source: "BUREAU", payments: [], created: iso(TODAY) };
+    const method = fd.get("method"); if (method) { const due = total - disc; if (fd.get("count") === "3") { const part = Math.floor((due / 3) * 100) / 100; [0, 1, 2].forEach((k) => addPayment(m, { label: `Échéance ${k + 1}/3`, amount: k === 2 ? due - 2 * part : part, method, due: iso(new Date(+TODAY + k * 91 * DAY)), paid: k === 0 })); } else addPayment(m, { amount: due, method, paid: true }); }
+    refresh(m); V.modal = null; render(); toast(`Adhésion créée : ${STATUS[m.ms.status][0].toLowerCase()}`);
+  },
+  newMember(fd) { const m = { id: "m" + uid(), first: fd.get("first"), last: String(fd.get("last")).toUpperCase(), email: fd.get("email") || "", phone: fd.get("phone") || "", city: fd.get("city") || "", health: null, imageOk: true, prev: false, household: null, groups: [], wait: [], ms: null }; S.members.push(m); V.modal = null; V.page = "adherent"; V.param = m.id; render(); toast("Fiche créée"); },
+  cancel(fd, f) { const s = S.sessions.find((x) => x.id === f.dataset.id); const repl = fd.get("repl"); const g = grp(s.gid); const c = S.channels.find((x) => x.gid === g.id); if (repl) { s.repl = repl; c?.msgs.push({ who: PERSONAS[V.persona].name, role: V.persona, text: `Séance du ${longD(s.day)} assurée par ${repl}.`, at: Date.now() }); } else { s.status = "ANNULEE"; s.note = fd.get("reason"); c?.msgs.push({ who: PERSONAS[V.persona].name, role: V.persona, text: `Séance du ${longD(s.day)} annulée : ${fd.get("reason")}.`, at: Date.now() }); } V.modal = null; render(); toast(repl ? "Remplacement enregistré, inscrits prévenus" : "Séance annulée, inscrits prévenus"); },
+  addReg(fd, f) { const e = S.events.find((x) => x.id === f.dataset.id); const vol = !!fd.get("vol"); const seats = vol ? 1 : Math.max(1, num(fd.get("seats"))); e.regs.push({ id: uid(), name: fd.get("name"), seats, vol, amount: vol ? 0 : e.price * seats, paid: num(fd.get("paid")) }); render(); toast("Inscription ajoutée"); },
+  evMoney(fd, f) { const e = S.events.find((x) => x.id === f.dataset.id); const a = Math.abs(num(fd.get("amount"))); const exp = !!fd.get("exp"); e.money.push({ id: uid(), day: iso(TODAY), label: `${e.title} · ${fd.get("label")}`, amount: exp ? -a : a, cat: exp ? "6238" : "7088", acct: "CAISSE", rec: false }); render(); toast("Ajouté à la comptabilité"); },
+  post(fd, f) { const c = S.channels.find((x) => x.id === f.dataset.id); const t = String(fd.get("text") || "").trim(); if (!t) return; const p = V.persona === "julie" ? "julie" : V.persona; c.msgs.push({ who: PERSONAS[p].name, role: p, text: t, at: Date.now() }); markRead(c, p); render(); toast("Envoyé : les membres du fil reçoivent une notification"); },
+  newEvent(fd) { const e = { id: "e" + uid(), title: fd.get("title"), day: fd.get("day"), start: fd.get("start"), end: "12:00", place: fd.get("place"), price: num(fd.get("price")), cap: null, vols: num(fd.get("vols")), pub: true, open: true, desc: "Ouvert à tous : venez découvrir le yoga en famille.", regs: [], money: [] }; S.events.push(e); if (fd.get("ann")) S.channels[0].msgs.push({ who: "Marie Durand", role: "bureau", text: `Nouvel événement : ${e.title}, le ${longD(e.day)}. Inscriptions dans votre espace.`, at: Date.now() }); V.modal = null; V.page = "evenement"; V.param = e.id; render(); toast("Événement créé et annoncé"); },
+  newChannel(fd) { S.channels.push({ id: "c" + uid(), name: fd.get("name"), kind: "CUSTOM", gid: null, msgs: [] }); V.modal = null; V.page = "messages"; render(); toast("Groupe créé : les inscrits des cours cochés y sont ajoutés"); },
+  newDoc(fd) { S.docs.push({ id: uid(), title: fd.get("title"), cat: fd.get("cat"), vis: fd.get("vis"), date: iso(TODAY), exp: fd.get("exp") || null }); V.modal = null; render(); toast("Document ajouté"); },
+  entry(fd) { const cat = fd.get("cat"); const a = Math.abs(num(fd.get("amount"))); S.entries.push({ id: uid(), day: fd.get("day"), label: fd.get("label"), amount: CATS[cat][1] === "D" ? -a : a, cat, acct: fd.get("acct"), rec: false }); render(); toast("Écriture enregistrée"); },
+  invoice(fd) { const q = num(fd.get("q0")), p = num(fd.get("p0")); S.invoices.unshift({ id: uid(), kind: fd.get("kind"), num: null, status: "BROUILLON", client: fd.get("client"), label: fd.get("label"), lines: [{ label: fd.get("l0"), q, p }], total: q * p }); V.invForm = false; render(); toast("Brouillon créé : émettez-le pour lui donner son numéro"); },
+  don(fd) { const d = { num: `DON-${TODAY.getFullYear()}-${String(++S.counter.don).padStart(4, "0")}`, name: fd.get("name"), addr: fd.get("addr"), amount: num(fd.get("amount")), nature: fd.get("nature"), mode: fd.get("mode"), day: iso(TODAY) }; S.dons.unshift(d); S.entries.push({ id: uid(), day: d.day, label: `Don · ${d.name}`, amount: d.amount, cat: "7541", acct: "BANQUE", rec: false }); render(); A.donView(d.num); toast(`Reçu ${d.num} créé et envoyé par e-mail`); },
+  siteCfg(fd) { for (const k of ["siteColor", "siteAccent", "heroTitle", "heroText"]) S.asso[k] = fd.get(k); render(); toast("Site mis à jour"); },
+  news(fd) { S.news.push({ id: uid(), title: fd.get("title"), body: fd.get("body"), day: iso(TODAY) }); render(); toast("Actualité publiée sur le site"); },
+  prices(fd) { S.formulas.forEach((f) => (f.price = num(fd.get(f.id)))); S.asso.family = num(fd.get("family")); render(); toast("Tarifs enregistrés"); },
+  join(fd) {
+    const lines = fd.getAll("f"); if (!lines.length) return toast("Choisissez au moins une formule");
+    const total = lines.reduce((a, x) => a + formula(x).price, 0);
+    const m = { id: "m" + uid(), first: fd.get("first"), last: String(fd.get("last")).toUpperCase(), email: fd.get("email"), phone: fd.get("phone"), city: fd.get("city"), health: fd.get("health") ? iso(TODAY) : null, imageOk: !!fd.get("img"), prev: false, household: null, groups: [], wait: [], online: true, ms: { season: SEASON, status: "EN_ATTENTE", lines, total, discount: 0, source: "SITE", payments: [], created: iso(TODAY) } };
+    for (const g of fd.getAll("g")) { if (roster(g).filter((x) => x.ms.status !== "PREINSCRIPTION").length >= grp(g).cap) m.wait.push(g); else m.groups.push(g); }
+    S.members.push(m);
+    if (fd.get("pay") === "HA") { V.checkout = m.id; V.spage = "checkout"; } else { V.flash = "Votre adhésion est enregistrée. Il reste à régler au premier cours."; V.spage = "merci"; }
+    render(); scrollTo(0, 0);
+  },
+  pubReg(fd, f) { const e = S.events.find((x) => x.id === f.dataset.id); const vol = !!fd.get("vol"); const seats = vol ? 1 : Math.max(1, num(fd.get("seats"))); e.regs.push({ id: uid(), name: fd.get("name"), seats, vol, amount: vol ? 0 : e.price * seats, paid: 0 }); V.flash = vol ? "Merci pour votre aide ! Le bureau revient vers vous pour l'organisation." : "Inscription enregistrée, à bientôt !"; render(); },
+};
+
+/* ============================ écouteurs ============================ */
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-a]"); if (!t) return;
+  if (t.classList.contains("modal-bg") && e.target !== t) return;
+  const [a, ...args] = t.dataset.a.split("|");
+  if (A[a]) { e.preventDefault(); A[a](...args); }
+});
+document.addEventListener("submit", (e) => { const f = e.target.closest("form[data-f]"); if (!f) return; e.preventDefault(); F[f.dataset.f]?.(new FormData(f), f); });
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset.in === "q") { V.q = t.value; render(); }
+  if (t.dataset.live === "join") { const f = t.form; const total = new FormData(f).getAll("f").reduce((a, x) => a + formula(x).price, 0); const el = document.getElementById("join-total"); if (el) el.textContent = eur(total); }
+});
+document.addEventListener("change", (e) => {
+  const t = e.target; const ch = t.dataset.ch; if (!ch) return;
+  const [k, id] = ch.split("|");
+  if (k === "sid") { V.sid = t.value; render(); }
+  if (k === "cat") { const en = S.entries.find((x) => x.id === id); en.cat = t.value; en.toClass = false; render(); toast("Classée"); }
+  if (k === "image") { mem("m0").imageOk = t.checked; save(); toast("Préférence enregistrée"); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && V.modal) { V.modal = null; render(); } });
+addEventListener("offline", () => { V.offline = true; render(); });
+addEventListener("online", () => { V.offline = false; if (S.outbox.length) sync(); else render(); });
+render();
+</script>
