@@ -1,0 +1,490 @@
+// Gestion d'association sportive (loi 1901) : adhérents, adhésions, cours, séances, présences,
+// événements, messagerie, documents, comptabilité simplifiée, mini-site.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------- comptes et sécurité
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String
+  passwordHash   String?   // vide tant que l'adhérent n'a pas activé son compte
+  role           String    @default("ADHERENT") // ADMIN (bureau) | INTERVENANT | ADHERENT
+  boardRole      String?   // Président, Trésorier, Secrétaire…
+  active         Boolean   @default(true)
+  phone          String?
+  memberId       String?   @unique
+  member         Member?   @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  inviteToken    String?   // lien d'activation du compte
+  inviteExpires  DateTime?
+  sessionVersion Int       @default(0)
+  totpSecret     String?
+  totpEnabled    Boolean   @default(false)
+  recoveryCodes  String?
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  groupsLed      Group[]   @relation("Intervenant")
+  notifications  Notification[]
+  loginEvents    LoginEvent[]
+  messages       Message[]
+  channelMembers ChannelMember[]
+
+  @@index([inviteToken])
+}
+
+model LoginEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email     String
+  ip        String?
+  userAgent String?
+  success   Boolean
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+// ---------------------------------------------------------------- adhérents et adhésions
+
+model Season {
+  id          String       @id @default(cuid())
+  label       String       // 2026-2027
+  start       DateTime
+  end         DateTime
+  current     Boolean      @default(false)
+  openOnline  Boolean      @default(true)  // adhésions en ligne ouvertes
+  preOpen     Boolean      @default(false) // préinscriptions (renouvellement) ouvertes
+  formulas    Formula[]
+  memberships Membership[]
+  groups      Group[]
+  closures    Closure[]
+  createdAt   DateTime     @default(now())
+}
+
+model Member {
+  id              String       @id @default(cuid())
+  firstName       String
+  lastName        String
+  email           String?
+  phone           String?
+  birthDate       DateTime?
+  gender          String?
+  address         String?
+  postalCode      String?
+  city            String?
+  emergencyName   String?
+  emergencyPhone  String?
+  guardianName    String?      // responsable légal (mineur)
+  guardianPhone   String?
+  householdId     String?      // même foyer (tarif famille)
+  imageConsent    Boolean      @default(false)
+  rgpdConsentAt   DateTime?
+  healthDocAt     DateTime?    // certificat médical ou attestation questionnaire de santé
+  healthDocUrl    String?
+  notes           String?
+  tags            String       @default("")
+  archived        Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  user            User?
+  memberships     Membership[]
+  enrollments     Enrollment[]
+  rsvps           Rsvp[]
+  attendances     Attendance[]
+  payments        Payment[]
+
+  @@index([lastName, firstName])
+  @@index([email])
+}
+
+model Formula {
+  id          String   @id @default(cuid())
+  seasonId    String
+  season      Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  label       String
+  description String?
+  kind        String   @default("COTISATION") // ADHESION | COTISATION | CARTE | AUTRE
+  price       Float
+  reduced     Boolean  @default(false)  // tarif réduit (étudiant, demandeur d'emploi…)
+  groupIds    String   @default("")     // groupes inclus (vide = au choix)
+  maxGroups   Int      @default(1)
+  publicVisible Boolean @default(true)
+  position    Int      @default(0)
+  active      Boolean  @default(true)
+}
+
+model Membership {
+  id          String    @id @default(cuid())
+  memberId    String
+  member      Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  seasonId    String
+  season      Season    @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  status      String    @default("EN_ATTENTE") // PREINSCRIPTION | EN_ATTENTE | VALIDEE | ANNULEE
+  lines       String    @default("[]") // JSON [{ formulaId, label, price }]
+  total       Float     @default(0)
+  discount    Float     @default(0)
+  source      String    @default("BUREAU") // BUREAU | SITE | HELLOASSO | RENOUVELLEMENT
+  externalRef String?   // identifiant HelloAsso
+  token       String?   // lien de préinscription / paiement envoyé à l'adhérent
+  notes       String?
+  validatedAt DateTime?
+  createdAt   DateTime  @default(now())
+  payments    Payment[]
+
+  @@index([seasonId, status])
+  @@index([memberId])
+  @@index([externalRef])
+  @@index([token])
+}
+
+model Payment {
+  id              String      @id @default(cuid())
+  membershipId    String?
+  membership      Membership? @relation(fields: [membershipId], references: [id], onDelete: SetNull)
+  registrationId  String?
+  registration    EventRegistration? @relation(fields: [registrationId], references: [id], onDelete: SetNull)
+  memberId        String?
+  member          Member?     @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  label           String
+  amount          Float
+  method          String      // CB | HELLOASSO | ESPECES | CHEQUE | VIREMENT | CHEQUES_VACANCES | PASS_SPORT | AUTRE
+  reference       String?     // n° de chèque, banque, n° de transaction
+  dueDate         DateTime?   // échéance (paiement en plusieurs fois, chèque à encaisser plus tard)
+  paidAt          DateTime?   // reçu
+  depositedAt     DateTime?   // chèque / espèces remis en banque
+  token           String?     // lien de paiement en ligne
+  stripeSessionId String?
+  externalRef     String?     // HelloAsso
+  receiptNumber   String?     // attestation de paiement
+  createdAt       DateTime    @default(now())
+
+  @@index([paidAt])
+  @@index([token])
+  @@index([membershipId])
+}
+
+// ---------------------------------------------------------------- lieux, cours, séances
+
+model Facility {
+  id           String      @id @default(cuid())
+  name         String
+  address      String?
+  city         String?
+  owner        String?     // Mairie de …
+  contactName  String?
+  contactPhone String?
+  contactEmail String?
+  access       String?     // code, clés, horaires d'ouverture
+  capacity     Int?
+  notes        String?
+  active       Boolean     @default(true)
+  groups       Group[]
+  agreements   Agreement[]
+  createdAt    DateTime    @default(now())
+}
+
+/// Convention de mise à disposition (mairie, école, gymnase)
+model Agreement {
+  id         String   @id @default(cuid())
+  facilityId String
+  facility   Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  title      String
+  startDate  DateTime
+  endDate    DateTime?
+  slots      String?  // créneaux accordés
+  fee        Float?   // redevance
+  fileUrl    String?
+  notes      String?
+  createdAt  DateTime @default(now())
+}
+
+model Group {
+  id            String       @id @default(cuid())
+  seasonId      String
+  season        Season       @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  name          String       // Yoga du mercredi soir
+  activity      String       @default("Yoga")
+  level         String?
+  description   String?
+  intervenantId String?
+  intervenant   User?        @relation("Intervenant", fields: [intervenantId], references: [id], onDelete: SetNull)
+  facilityId    String?
+  facility      Facility?    @relation(fields: [facilityId], references: [id], onDelete: SetNull)
+  weekday       Int          // 1 = lundi … 7 = dimanche
+  startTime     String       // 18:30
+  endTime       String
+  capacity      Int?
+  color         String       @default("#3b82f6")
+  publicVisible Boolean      @default(true)
+  active        Boolean      @default(true)
+  enrollments   Enrollment[]
+  sessions      Session[]
+  channel       Channel?
+  createdAt     DateTime     @default(now())
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  groupId   String
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  status    String   @default("ACTIF") // ACTIF | ATTENTE (liste d'attente) | ESSAI | ARRETE
+  createdAt DateTime @default(now())
+
+  @@unique([memberId, groupId])
+}
+
+model Closure {
+  id       String   @id @default(cuid())
+  seasonId String
+  season   Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  label    String   // Vacances de Noël
+  start    DateTime
+  end      DateTime
+}
+
+model Session {
+  id          String       @id @default(cuid())
+  groupId     String?
+  group       Group?       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  eventId     String?
+  event       Event?       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  start       DateTime
+  end         DateTime
+  status      String       @default("PREVUE") // PREVUE | ANNULEE
+  note        String?
+  facilityId  String?
+  replacement String?      // intervenant remplaçant
+  rsvps       Rsvp[]
+  attendances Attendance[]
+  createdAt   DateTime     @default(now())
+
+  @@index([start])
+  @@index([groupId, start])
+}
+
+/// Réponse « je viens / je ne viens pas » d'un adhérent à la prochaine séance
+model Rsvp {
+  id        String   @id @default(cuid())
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  answer    String   // OUI | NON
+  updatedAt DateTime @updatedAt
+
+  @@unique([sessionId, memberId])
+}
+
+/// Pointage de présence (peut être saisi hors ligne et synchronisé ensuite)
+model Attendance {
+  id        String   @id @default(cuid())
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  present   Boolean
+  markedBy  String?
+  markedAt  DateTime @default(now())
+
+  @@unique([sessionId, memberId])
+}
+
+// ---------------------------------------------------------------- événements
+
+model Event {
+  id            String              @id @default(cuid())
+  title         String              // Téléthon 2026
+  description   String?
+  start         DateTime
+  end           DateTime
+  location      String?
+  price         Float               @default(0)
+  capacity      Int?
+  publicVisible Boolean             @default(true)
+  openRegistration Boolean          @default(true)
+  volunteersNeeded Int              @default(0)
+  imageUrl      String?
+  registrations EventRegistration[]
+  sessions      Session[]
+  createdAt     DateTime            @default(now())
+}
+
+model EventRegistration {
+  id        String    @id @default(cuid())
+  eventId   String
+  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  memberId  String?
+  name      String
+  email     String?
+  phone     String?
+  seats     Int       @default(1)
+  volunteer Boolean   @default(false)
+  amount    Float     @default(0)
+  note      String?
+  createdAt DateTime  @default(now())
+  payments  Payment[]
+
+  @@index([eventId])
+}
+
+// ---------------------------------------------------------------- messagerie
+
+model Channel {
+  id          String          @id @default(cuid())
+  name        String
+  kind        String          @default("CUSTOM") // GROUP (cours) | CUSTOM | ANNONCES
+  groupId     String?         @unique
+  group       Group?          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  adminsOnly  Boolean         @default(false) // seuls bureau/intervenants publient
+  description String?
+  members     ChannelMember[]
+  messages    Message[]
+  createdAt   DateTime        @default(now())
+}
+
+model ChannelMember {
+  channelId  String
+  channel    Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt DateTime @default(now())
+  muted      Boolean  @default(false)
+
+  @@id([channelId, userId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  channelId String
+  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([channelId, createdAt])
+}
+
+// ---------------------------------------------------------------- documents, comptabilité, facturation
+
+model Document {
+  id         String    @id @default(cuid())
+  title      String
+  category   String    @default("AUTRE") // STATUTS | REGLEMENT | AG | CA | CONVENTION | ASSURANCE | SUBVENTION | BANQUE | RAPPORT | AUTRE
+  date       DateTime  @default(now())
+  expiresAt  DateTime?
+  fileUrl    String?
+  visibility String    @default("BUREAU") // BUREAU | INTERVENANTS | ADHERENTS | PUBLIC
+  notes      String?
+  createdAt  DateTime  @default(now())
+}
+
+/// Journal des recettes et dépenses (comptabilité de trésorerie simplifiée)
+model Entry {
+  id         String   @id @default(cuid())
+  date       DateTime
+  label      String
+  amount     Float    // positif = recette, négatif = dépense
+  category   String   // compte du plan comptable associatif simplifié
+  account    String   @default("BANQUE") // BANQUE | CAISSE
+  method     String?
+  reference  String?
+  paymentId  String?  @unique
+  invoiceId  String?
+  receiptUrl String?
+  reconciled Boolean  @default(false)
+  seasonId   String?
+  createdAt  DateTime @default(now())
+
+  @@index([date])
+}
+
+model Invoice {
+  id         String    @id @default(cuid())
+  kind       String    @default("FACTURE") // DEVIS | FACTURE | AVOIR
+  number     String?   @unique
+  status     String    @default("BROUILLON") // BROUILLON | EMISE | PAYEE | ACCEPTE | REFUSE | ANNULEE
+  clientName String
+  clientAddress String?
+  clientEmail String?
+  label      String
+  lines      String    // JSON [{ label, quantity, unitPrice }]
+  total      Float
+  issueDate  DateTime?
+  dueDate    DateTime?
+  paidAt     DateTime?
+  notes      String?
+  createdAt  DateTime  @default(now())
+}
+
+/// Reçu fiscal de don (art. 200 / 238 bis du CGI)
+model DonationReceipt {
+  id        String   @id @default(cuid())
+  number    String   @unique
+  donorName String
+  donorAddress String?
+  amount    Float
+  date      DateTime
+  method    String   // ESPECES | CHEQUE | VIREMENT | CB
+  nature    String   @default("NUMERAIRE") // NUMERAIRE | NATURE | ABANDON_FRAIS
+  email     String?
+  createdAt DateTime @default(now())
+}
+
+// ---------------------------------------------------------------- mini-site
+
+model Page {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  body      String   @default("")
+  position  Int      @default(0)
+  published Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}
+
+model News {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  imageUrl  String?
+  published Boolean  @default(true)
+  date      DateTime @default(now())
+}
