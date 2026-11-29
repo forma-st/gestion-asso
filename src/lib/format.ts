@@ -43,6 +43,7 @@ export const PAYMENT_METHODS: Record<string, string> = {
   ESPECES: "Espèces",
   CHEQUE: "Chèque",
   VIREMENT: "Virement",
+  PRELEVEMENT: "Prélèvement SEPA",
   CHEQUES_VACANCES: "Chèques-Vacances / Coupon Sport ANCV",
   PASS_SPORT: "Pass'Sport",
   AUTRE: "Autre",

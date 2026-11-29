@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-const TABS = [["/espace", "🏠", "Accueil"], ["/espace/messages", "💬", "Messages"], ["/espace/documents", "📁", "Documents"], ["/espace/profil", "👤", "Profil"]] as const;
+const TABS = [["/espace", "🏠", "Accueil"], ["/espace/agenda", "📅", "Agenda"], ["/espace/messages", "💬", "Messages"], ["/espace/documents", "📁", "Documents"], ["/espace/profil", "👤", "Profil"]] as const;
 
 export function EspaceTabs({ unread }: { unread: number }) {
   const path = usePathname();

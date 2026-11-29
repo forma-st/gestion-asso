@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { baseUrl } from "@/lib/urls";
 import { db } from "@/lib/db";
 import { currentSeason, getAsso } from "@/lib/association";
 import { eur, longDate, time, WEEKDAYS } from "@/lib/format";
@@ -84,6 +85,7 @@ export default async function Home() {
             ))}
             {!events.length && <p className="text-[#6b7570]">Pas d&apos;événement prévu pour le moment.</p>}
           </div>
+          {a.agendaPublic && <p className="mt-4 text-sm text-[#6b7570]">📅 <a href={`${baseUrl().replace(/^https?:/, "webcal:")}/api/agenda/public.ics`} className="underline">Ajouter les cours et événements à mon agenda</a> (téléphone, Google Agenda, Outlook : mis à jour automatiquement).</p>}
         </div>
         <div>
           <h2 className="text-3xl font-semibold">Actualités</h2>

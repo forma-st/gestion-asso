@@ -18,6 +18,7 @@ export function EventFields({ e }: { e?: Event | null }) {
       <label className="sm:col-span-3"><span className="label">Image (lien)</span><input name="imageUrl" defaultValue={e?.imageUrl ?? ""} className="input" /></label>
       <label className="sm:col-span-4"><span className="label">Description</span><textarea name="description" rows={4} defaultValue={e?.description ?? ""} className="input" /></label>
       <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="publicVisible" defaultChecked={e?.publicVisible ?? true} /> Visible sur le site public</label>
+      <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="membersVisible" defaultChecked={e?.membersVisible ?? true} /> Dans l&apos;agenda des adhérents (décochez pour une réunion interne du bureau)</label>
       <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="openRegistration" defaultChecked={e?.openRegistration ?? true} /> Inscriptions en ligne ouvertes</label>
       {!e && <label className="flex items-center gap-2 text-sm sm:col-span-4"><input type="checkbox" name="announce" defaultChecked /> Annoncer à tous les membres (notification + canal Annonces)</label>}
     </div>

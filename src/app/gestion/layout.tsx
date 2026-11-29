@@ -25,7 +25,12 @@ export default async function GestionLayout({ children }: { children: React.Reac
     { href: "/gestion/documents", label: "Documents", emoji: "📁" },
     ...(admin ? [
       { href: "/gestion/compta", label: "Comptabilité", emoji: "📒" },
+      { href: "/gestion/banque", label: "Banque", emoji: "🏦" },
       { href: "/gestion/factures", label: "Devis et factures", emoji: "🧾" },
+      { href: "/gestion/facturation", label: "Facturation mensuelle", emoji: "🔁" },
+      { href: "/gestion/clients", label: "Clients", emoji: "🏢" },
+      { href: "/gestion/statistiques", label: "Statistiques", emoji: "📊" },
+      { href: "/gestion/benevolat", label: "Bénévolat", emoji: "🤝" },
       { href: "/gestion/dons", label: "Reçus de dons", emoji: "🎁" },
       { href: "/gestion/site", label: "Site internet", emoji: "🌐" },
       { href: "/gestion/reglages", label: "Réglages", emoji: "⚙️" },

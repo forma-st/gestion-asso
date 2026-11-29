@@ -29,6 +29,9 @@ model User {
   totpEnabled    Boolean   @default(false)
   recoveryCodes  String?
   lastLoginAt    DateTime?
+  calendarToken  String?   // flux d'agenda personnel (.ics)
+  iban           String?   // virements aux intervenants (remboursements, prestations)
+  bic            String?
   createdAt      DateTime  @default(now())
   groupsLed      Group[]   @relation("Intervenant")
   notifications  Notification[]
@@ -37,6 +40,7 @@ model User {
   channelMembers ChannelMember[]
 
   @@index([inviteToken])
+  @@index([calendarToken])
 }
 
 model LoginEvent {
@@ -126,6 +130,10 @@ model Member {
   rsvps           Rsvp[]
   attendances     Attendance[]
   payments        Payment[]
+  mandates        SepaMandate[]
+  contracts       BillingContract[]
+  invoices        Invoice[]
+  volunteering    VolunteerHours[]
 
   @@index([lastName, firstName])
   @@index([email])
@@ -190,9 +198,18 @@ model Payment {
   stripeSessionId String?
   externalRef     String?     // HelloAsso
   receiptNumber   String?     // attestation de paiement
+  invoiceId       String?     // facture réglée par ce paiement (facturation mensuelle)
+  invoice         Invoice?    @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  mandateId       String?     // prélèvement SEPA : mandat utilisé
+  mandate         SepaMandate? @relation(fields: [mandateId], references: [id], onDelete: SetNull)
+  batchId         String?     // remise de prélèvements
+  batch           BankBatch?  @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  rejectedAt      DateTime?   // prélèvement rejeté / contesté
+  rejectReason    String?
   createdAt       DateTime    @default(now())
 
   @@index([paidAt])
+  @@index([batchId])
   @@index([token])
   @@index([membershipId])
 }
@@ -254,6 +271,7 @@ model Group {
   enrollments   Enrollment[]
   sessions      Session[]
   channel       Channel?
+  contracts     BillingContract[]
   createdAt     DateTime     @default(now())
 }
 
@@ -337,11 +355,13 @@ model Event {
   price         Float               @default(0)
   capacity      Int?
   publicVisible Boolean             @default(true)
+  membersVisible Boolean            @default(true) // affiché dans l'agenda des adhérents (faux = réunion interne du bureau)
   openRegistration Boolean          @default(true)
   volunteersNeeded Int              @default(0)
   imageUrl      String?
   registrations EventRegistration[]
   sessions      Session[]
+  volunteering  VolunteerHours[]
   createdAt     DateTime            @default(now())
 }
 
@@ -441,9 +461,23 @@ model Invoice {
   kind       String    @default("FACTURE") // DEVIS | FACTURE | AVOIR
   number     String?   @unique
   status     String    @default("BROUILLON") // BROUILLON | EMISE | PAYEE | ACCEPTE | REFUSE | ANNULEE
+  clientId   String?
+  client     Client?   @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  memberId   String?   // facture adressée à un adhérent (cours au mois)
+  member     Member?   @relation(fields: [memberId], references: [id], onDelete: SetNull)
   clientName String
   clientAddress String?
   clientEmail String?
+  // facture électronique (réforme 2026-2027) et Chorus Pro : copie figée des données du client à l'émission
+  clientKind       String?  // PARTICULIER | ENTREPRISE | ASSOCIATION | PUBLIC
+  clientSiren      String?
+  clientSiret      String?
+  clientPostalCode String?
+  clientCity       String?
+  serviceCode      String?  // Chorus Pro : code service du destinataire
+  engagementNumber String?  // n° d'engagement / bon de commande
+  deliveryAddress  String?  // si différente de l'adresse du client
+  operationNature  String   @default("SERVICES") // SERVICES | BIENS | MIXTE
   label      String
   lines      String    // JSON [{ label, quantity, unitPrice }]
   total      Float
@@ -451,7 +485,148 @@ model Invoice {
   dueDate    DateTime?
   paidAt     DateTime?
   notes      String?
+  contractId String?
+  contract   BillingContract? @relation(fields: [contractId], references: [id], onDelete: SetNull)
+  period     String?   // AAAA-MM facturé (facturation récurrente)
+  paymentMethod String? // VIREMENT | PRELEVEMENT | CHEQUE
+  transmission  String  @default("AUCUNE") // AUCUNE | EMAIL | CHORUS | PA
+  transmittedAt DateTime?
+  transmissionRef String?
+  remindedAt DateTime?  // dernière relance
+  payments   Payment[]
   createdAt  DateTime  @default(now())
+
+  @@index([contractId, period])
+}
+
+/// Client facturé : mairie, centre social, école, entreprise, particulier
+model Client {
+  id               String   @id @default(cuid())
+  name             String
+  kind             String   @default("ENTREPRISE") // PARTICULIER | ENTREPRISE | ASSOCIATION | PUBLIC
+  siren            String?
+  siret            String?
+  address          String?
+  postalCode       String?
+  city             String?
+  email            String?
+  phone            String?
+  contactName      String?
+  serviceCode      String?  // Chorus Pro
+  engagementNumber String?
+  notes            String?
+  active           Boolean  @default(true)
+  invoices         Invoice[]
+  contracts        BillingContract[]
+  mandates         SepaMandate[]
+  createdAt        DateTime @default(now())
+}
+
+/// Facturation récurrente : un cours régulier facturé chaque mois (au client ou à l'adhérent)
+model BillingContract {
+  id               String    @id @default(cuid())
+  label            String
+  clientId         String?
+  client           Client?   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  memberId         String?
+  member           Member?   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  groupId          String?
+  group            Group?    @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  mode             String    @default("SEANCE") // SEANCE (séances tenues) | PRESENCE (présences pointées) | FORFAIT (montant fixe)
+  unitPrice        Float
+  startDate        DateTime
+  endDate          DateTime?
+  billingDay       Int       @default(1) // jour du mois où la facture du mois écoulé est établie
+  autoIssue        Boolean   @default(true)  // émise automatiquement (sinon brouillon à vérifier)
+  autoSend         Boolean   @default(false) // envoyée par e-mail dès l'émission
+  paymentMethod    String    @default("VIREMENT") // VIREMENT | PRELEVEMENT | CHEQUE
+  paymentTermsDays Int       @default(30)
+  category         String    @default("706")
+  notes            String?
+  active           Boolean   @default(true)
+  invoices         Invoice[]
+  createdAt        DateTime  @default(now())
+}
+
+/// Mandat de prélèvement SEPA (Core) signé par un adhérent ou un client
+model SepaMandate {
+  id          String    @id @default(cuid())
+  rum         String    @unique // référence unique du mandat
+  memberId    String?
+  member      Member?   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  clientId    String?
+  client      Client?   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  debtorName  String
+  iban        String
+  bic         String?
+  signedAt    DateTime
+  recurrent   Boolean   @default(true)
+  status      String    @default("ACTIF") // ACTIF | REVOQUE
+  firstDoneAt DateTime? // premier prélèvement exécuté (séquence FRST puis RCUR)
+  notes       String?
+  payments    Payment[]
+  createdAt   DateTime  @default(now())
+}
+
+/// Remise de prélèvements (pain.008) ou de virements groupés (pain.001) à déposer dans la banque en ligne
+model BankBatch {
+  id            String    @id @default(cuid())
+  kind          String    // DEBIT | TRANSFER
+  msgId         String    @unique
+  executionDate DateTime
+  status        String    @default("PREPAREE") // PREPAREE | EXECUTEE | ANNULEE
+  total         Float
+  count         Int
+  format        String
+  executedAt    DateTime?
+  payments      Payment[]
+  transfers     BankTransfer[]
+  createdAt     DateTime  @default(now())
+}
+
+/// Virement à émettre (intervenant, remboursement de frais, fournisseur)
+model BankTransfer {
+  id          String     @id @default(cuid())
+  beneficiary String
+  iban        String
+  bic         String?
+  amount      Float
+  label       String     // motif (communiqué au bénéficiaire)
+  category    String     @default("604")
+  status      String     @default("A_PAYER") // A_PAYER | PREPARE | PAYE | ANNULE
+  userId      String?
+  batchId     String?
+  batch       BankBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  entryId     String?
+  createdAt   DateTime   @default(now())
+}
+
+/// Budget prévisionnel par saison et par compte
+model BudgetLine {
+  id       String @id @default(cuid())
+  seasonId String
+  category String
+  amount   Float  // positif = recette, négatif = dépense
+  notes    String?
+
+  @@unique([seasonId, category])
+}
+
+/// Heures de bénévolat (valorisation : comptes 86 / 87, dossiers de subvention)
+model VolunteerHours {
+  id        String   @id @default(cuid())
+  name      String
+  memberId  String?
+  member    Member?  @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  eventId   String?
+  event     Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  date      DateTime
+  hours     Float
+  activity  String   @default("ANIMATION") // GOUVERNANCE | ANIMATION | EVENEMENT | ADMINISTRATIF | AUTRE
+  notes     String?
+  createdAt DateTime @default(now())
+
+  @@index([date])
 }
 
 /// Reçu fiscal de don (art. 200 / 238 bis du CGI)

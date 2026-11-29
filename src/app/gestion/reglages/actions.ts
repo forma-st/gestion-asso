@@ -8,6 +8,7 @@ import { lookupAssociation } from "@/lib/rna";
 import { sendInvite } from "@/lib/accounts";
 import { fromParis } from "@/lib/format";
 import { applyClosure } from "@/lib/sessions";
+import { ibanOk, icsOk, normIban } from "@/lib/sepa";
 
 export type Res = { error?: string; ok?: string } | null;
 
@@ -20,6 +21,10 @@ export async function saveAsso(_: Res, f: FormData): Promise<Res> {
     else if (f.has(k)) (next as Record<string, unknown>)[k] = s(f, k, 2000) ?? "";
   }
   if (!next.name) return { error: "Le nom de l'association est obligatoire." };
+  next.iban = next.iban ? normIban(next.iban) : "";
+  next.sepaIcs = next.sepaIcs.replace(/\s/g, "").toUpperCase();
+  if (next.iban && !ibanOk(next.iban)) return { error: "IBAN de l'association invalide." };
+  if (next.sepaIcs && !icsOk(next.sepaIcs)) return { error: "Identifiant créancier SEPA invalide (format FR12ZZZ123456)." };
   await db.setting.upsert({ where: { key: "asso" }, update: { value: JSON.stringify(next) }, create: { key: "asso", value: JSON.stringify(next) } });
   const logo = f.get("logo");
   if (logo instanceof File && logo.size) {

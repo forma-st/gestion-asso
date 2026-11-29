@@ -16,7 +16,11 @@ Application web pour une association loi 1901 : back-office du bureau, espace de
 | **Événements** | Téléthon, stages, AG : inscriptions publiques, bénévoles, recettes et dépenses, paiement en ligne |
 | **Documents** | Registre classé (statuts, AG, assurance…), visibilité (bureau, intervenants, adhérents, public), échéances, liste de conformité, kit AG en PDF (convocation, pouvoir, émargement, rapport financier, trame de PV) |
 | **Comptabilité** | Trésorerie au plan comptable associatif, écritures automatiques des règlements, import du relevé bancaire CSV avec rapprochement, compte de résultat, export pour l'expert-comptable |
-| **Factures** | Devis, factures et avoirs avec numérotation continue et mentions légales (TVA non applicable, art. 261-7-1° b du CGI) |
+| **Factures** | Devis, factures et avoirs avec numérotation continue et mentions légales ; fichier clients (SIREN, Chorus Pro) ; **facture électronique Factur-X (CII, profil EN 16931)** intégrée au PDF et téléchargeable en XML ; suivi du dépôt Chorus Pro / plateforme agréée ; seuil des recettes lucratives |
+| **Facturation mensuelle** | Un cours régulier facturé chaque mois automatiquement (au client ou à l'adhérent) : par séance tenue, par présence ou au forfait ; envoi par e-mail ; jamais deux fois le même mois |
+| **Banque** | Prélèvements SEPA (mandats, fichier pain.008.001.08, FRST/RCUR, prénotification, rejets), virements groupés (pain.001.001.09), import CSV / OFX / camt.053 avec rapprochement des factures et des remises, synchronisation Qonto par API |
+| **Agenda** | Onglet Agenda de l'adhérent, abonnement personnel (.ics : téléphone, Google, Outlook), agenda public, événements internes au bureau |
+| **Pilotage** | Statistiques de saison (âges, communes, fidélité, assiduité), budget prévisionnel / réalisé, bénévolat valorisé, export FEC, relances automatiques |
 | **Reçus fiscaux** | Cerfa 11580, dons et abandons de frais, envoi par e-mail, total annuel à déclarer |
 | **Site public** | Accueil, cours, tarifs, agenda, actualités, pages libres, adhésion en ligne. Couleurs et textes réglables |
 | **Comptes** | Bureau (administrateur), intervenant (ses cours seulement), adhérent (son espace). Invitations par e-mail, 2FA, limitation des tentatives |
@@ -51,6 +55,7 @@ Comptes de démonstration :
    | `CRON_SECRET` | Protège les tâches quotidiennes |
    | `RESEND_API_KEY` et `MAIL_FROM` | Envoi des e-mails |
    | `HELLOASSO_CLIENT_ID` et `HELLOASSO_CLIENT_SECRET` | Paiement en ligne (`HELLOASSO_SANDBOX=1` pour tester) |
+   | `QONTO_LOGIN` et `QONTO_SECRET_KEY` | Facultatif : synchronisation du compte Qonto (`QONTO_IBAN` si plusieurs comptes) |
 3. Premier accès : `/installation` crée le compte du président.
 4. HelloAsso : dans le back-office HelloAsso (Mon compte › Intégrations et API), récupérer les identifiants API et déclarer l'URL de notification `https://votre-site/api/helloasso/webhook`. Renseigner ensuite l'identifiant de l'association dans Réglages.
 
@@ -58,4 +63,7 @@ Comptes de démonstration :
 
 - **HelloAsso** : paiements des adhésions et des événements, vérifiés auprès de l'API avant d'être enregistrés.
 - **Le Compte Asso** : pas d'API publique. La fiche se remplit depuis le RNA / SIREN (API ouverte), et l'appli prépare ce qu'on y déclare (Pass'Sport, changements de dirigeants).
-- **Banque** : import du relevé CSV, ce qui fonctionne avec toutes les banques.
+- **Banque** : import du relevé (CSV, OFX, camt.053) avec toutes les banques ; API Qonto ; fichiers SEPA (prélèvements, virements) à déposer dans la banque en ligne. L'ICS (identifiant créancier SEPA) se demande à la banque.
+- **Facture électronique** : XML Factur-X / CII EN 16931 prêt pour une plateforme agréée ; dépôt Chorus Pro (collectivités) guidé.
+
+Voir aussi [docs/ANALYSE.md](docs/ANALYSE.md) : comparaison avec les logiciels du marché et feuille de route.

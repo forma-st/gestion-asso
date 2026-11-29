@@ -1,7 +1,13 @@
 import { db } from "./db";
 import { notify } from "./notify";
 import { generateSessions } from "./sessions";
-import { longDate, time } from "./format";
+import { eur, longDate, time } from "./format";
+import { getAsso } from "./association";
+import { runMonthlyBilling } from "./billing";
+import { qontoConfigured, qontoSync } from "./bank";
+import { lucrativeRevenue, sendInvoiceMail } from "./invoices";
+import { sendMail } from "./mail";
+import { baseUrl } from "./urls";
 
 /** Ne fait une action qu'une fois (clé mémorisée) : évite de relancer chaque jour la même alerte. */
 async function once(key: string, fn: () => Promise<unknown>) {
@@ -44,5 +50,38 @@ export async function runDaily() {
   // 5. RGPD : fiches sans adhésion depuis 3 ans signalées pour suppression (une fois par an)
   const old = await db.member.count({ where: { createdAt: { lt: new Date(+now - 3 * 365 * 864e5) }, memberships: { none: { createdAt: { gte: new Date(+now - 3 * 365 * 864e5) } } } } });
   if (old) await once(`rgpd:${now.getFullYear()}`, () => notify(admins, { type: "SYSTEM", title: `RGPD : ${old} fiche(s) d'anciens adhérents de plus de 3 ans`, body: "Durée de conservation conseillée dépassée : archivez ou effacez-les.", link: "/gestion/adherents?f=anciens" }));
+
+  // 6. facturation récurrente : le mois écoulé est facturé le jour prévu de chaque contrat
+  out.factures = await runMonthlyBilling(now);
+  const drafts = await db.invoice.count({ where: { status: "BROUILLON", contractId: { not: null } } });
+  if (drafts) await once(`drafts:${now.toISOString().slice(0, 7)}`, () => notify(admins, { type: "SYSTEM", title: `${drafts} facture(s) mensuelle(s) à vérifier et émettre`, link: "/gestion/facturation" }));
+
+  // 7. banque : synchronisation Qonto (si configurée)
+  if (qontoConfigured()) { const r = await qontoSync(); out.banque = "result" in r && r.result ? r.result.read : 0; }
+
+  // 8. prélèvements à préparer dans les 10 jours
+  const debits = await db.payment.count({ where: { method: "PRELEVEMENT", paidAt: null, batchId: null, rejectedAt: null, dueDate: { lte: new Date(+now + 10 * 864e5) } } });
+  if (debits) await once(`prlv:${now.toISOString().slice(0, 10)}`, () => notify(admins, { type: "SYSTEM", title: `${debits} prélèvement(s) SEPA à préparer`, body: "Préparez la remise et déposez le fichier dans la banque en ligne.", link: "/gestion/banque" }));
+
+  // 9. relances automatiques (factures en retard : J+7 puis J+21 ; adhésions non finalisées : tous les 14 jours, 3 fois)
+  const a = await getAsso();
+  out.relances = 0;
+  if (a.autoReminders) {
+    const late = await db.invoice.findMany({ where: { kind: "FACTURE", status: "EMISE", dueDate: { lt: new Date(+now - 7 * 864e5) }, clientEmail: { not: null }, paymentMethod: { not: "PRELEVEMENT" } } });
+    for (const inv of late) {
+      const step = inv.dueDate! < new Date(+now - 21 * 864e5) ? 2 : 1;
+      if (await once(`relance-fac:${inv.id}:${step}`, () => sendInvoiceMail(inv.id, true))) out.relances++;
+    }
+    const pend = await db.membership.findMany({ where: { status: { in: ["EN_ATTENTE", "PREINSCRIPTION"] }, token: { not: null }, createdAt: { lt: new Date(+now - 14 * 864e5) }, season: { end: { gte: now } }, member: { email: { not: null } } }, include: { member: true, season: true } });
+    for (const m of pend) {
+      const n = Math.floor((+now - +m.createdAt) / (14 * 864e5));
+      if (n > 3) continue;
+      if (await once(`relance-adh:${m.id}:${n}`, () => sendMail({ to: m.member.email!, subject: `${a.name} : votre adhésion ${m.season.label}`, text: `Bonjour ${m.member.firstName},\n\n${m.status === "PREINSCRIPTION" ? "Votre réinscription n'est pas encore confirmée." : "Il reste un règlement à finaliser pour votre adhésion."}\n\nTout se fait ici : ${baseUrl()}/renouveler/${m.token}\n\nMerci !\n${a.name}` }))) out.relances++;
+    }
+  }
+
+  // 10. seuil des recettes lucratives (franchise des impôts commerciaux) : alerte à 80 % puis au dépassement
+  const lr = await lucrativeRevenue(now.getFullYear());
+  for (const lvl of [0.8, 1]) if (lr.threshold && lr.ratio >= lvl) await once(`lucratif:${now.getFullYear()}:${lvl}`, () => notify(admins, { type: "SYSTEM", title: `Recettes lucratives ${now.getFullYear()} : ${eur(lr.amount)} (${Math.round(lr.ratio * 100)} % du seuil de ${eur(lr.threshold)})`, body: lvl === 1 ? "Seuil dépassé : l'association devient assujettie à la TVA pour ces activités. Voyez votre expert-comptable." : "Surveillez ces recettes : au-delà du seuil, TVA et facturation électronique s'appliquent.", link: "/gestion/factures" }));
   return out;
 }

@@ -14,6 +14,22 @@ export type Asso = {
   healthRule: string;        // CERTIFICAT | QUESTIONNAIRE (règle de la fédération)
   healthYears: string;       // validité du certificat en années
   memberCharter: string;     // règlement intérieur / engagement affiché à l'adhésion
+  // facturation électronique (réforme 2026-2027) et TVA
+  vatRegime: string;         // NON_ASSUJETTI | EXONERE (assujettie, opérations exonérées) | ASSUJETTI
+  vatNumber: string;         // n° de TVA intracommunautaire (si assujettie)
+  vatexCode: string;         // motif d'exonération dans le XML (VATEX-EU-O, VATEX-FR-CGI261-7, VATEX-EU-132-1M…)
+  lucrativeThreshold: string; // seuil des recettes lucratives accessoires (franchise des impôts commerciaux)
+  lucrativeCategories: string; // comptes de recettes considérés comme lucratifs (séparés par des virgules)
+  einvoicePlatform: string;  // plateforme agréée (PA) choisie, le cas échéant
+  // banque
+  sepaIcs: string;           // identifiant créancier SEPA (prélèvements)
+  sepaPrenotifDays: string;  // délai de prénotification des prélèvements (jours)
+  // agenda
+  agendaPublic: boolean;     // flux .ics public (cours et événements publics)
+  agendaMembersAll: boolean; // les adhérents voient tous les cours de l'asso dans leur agenda (sinon : les leurs)
+  // relances et bénévolat
+  autoReminders: boolean;    // relances automatiques (factures en retard, adhésions non finalisées)
+  volunteerRate: string;     // taux horaire de valorisation du bénévolat (€)
   // mini-site
   siteColor: string; siteAccent: string; heroTitle: string; heroText: string; heroImage: string;
   siteEnabled: boolean; showPrices: boolean; showPlanning: boolean;
@@ -25,6 +41,8 @@ export const DEFAULT_ASSO: Asso = {
   address: "", postalCode: "", city: "", email: "", phone: "", website: "", president: "", treasurer: "", iban: "", bic: "",
   objet: "", taxDeductible: false, vatMention: "TVA non applicable, article 261-7-1° du CGI", helloassoSlug: "",
   familyDiscount: "10", passSport: "50", healthRule: "QUESTIONNAIRE", healthYears: "3",
+  vatRegime: "NON_ASSUJETTI", vatNumber: "", vatexCode: "VATEX-EU-O", lucrativeThreshold: "81051", lucrativeCategories: "706,707", einvoicePlatform: "",
+  sepaIcs: "", sepaPrenotifDays: "14", agendaPublic: true, agendaMembersAll: false, autoReminders: true, volunteerRate: "",
   memberCharter: "Je m'engage à respecter le règlement intérieur de l'association et à signaler toute contre-indication à la pratique du yoga.",
   siteColor: "#3f6f5e", siteAccent: "#e8b86d", heroTitle: "Respirez, bougez, partagez", heroText: "Cours de yoga pour tous les niveaux, dans une ambiance bienveillante.",
   heroImage: "", siteEnabled: true, showPrices: true, showPlanning: true, instagram: "", facebook: "",

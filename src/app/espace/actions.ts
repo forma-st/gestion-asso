@@ -1,4 +1,5 @@
 "use server";
+import { calendarTokenFor } from "@/lib/agenda";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireMember } from "@/lib/auth";
@@ -41,4 +42,12 @@ export async function requestErasure(): Promise<void> {
   const admins = await db.user.findMany({ where: { role: "ADMIN", active: true }, select: { id: true } });
   await notify(admins.map((a) => a.id), { type: "SYSTEM", title: `Demande d'effacement des données : ${u.name}`, body: "À traiter sous un mois (RGPD, art. 17).", link: u.memberId ? `/gestion/adherents/${u.memberId}` : null });
   revalidatePath("/espace/profil");
+}
+
+/** Nouveau lien d'abonnement à l'agenda (l'ancien cesse de fonctionner, s'il a été partagé par erreur). */
+export async function renewCalendarLink(): Promise<void> {
+  const u = await requireMember();
+  await calendarTokenFor(u.id, true);
+  revalidatePath("/espace/agenda");
+  revalidatePath("/gestion/planning");
 }

@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/auth";
 import { currentSeason, getAsso } from "@/lib/association";
 import { eur, longDate, time } from "@/lib/format";
 import { Card } from "@/components/ui";
+import { lucrativeRevenue } from "@/lib/invoices";
 
 export const metadata = { title: "Tableau de bord" };
 
@@ -27,6 +28,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     db.event.findMany({ where: { end: { gte: now } }, orderBy: { start: "asc" }, take: 3, include: { _count: { select: { registrations: true } } } }),
     db.enrollment.count({ where: { status: "ATTENTE", group: { season: { current: true }, ...(me.role === "INTERVENANT" ? { intervenantId: me.id } : {}) } } }),
   ]);
+  const [lateInvoices, debitsToPrepare, draftInvoices, lr] = admin ? await Promise.all([
+    db.invoice.count({ where: { kind: "FACTURE", status: "EMISE", dueDate: { lt: now } } }),
+    db.payment.count({ where: { method: "PRELEVEMENT", paidAt: null, batchId: null, rejectedAt: null, dueDate: { lte: new Date(+now + 14 * 864e5) } } }),
+    db.invoice.count({ where: { status: "BROUILLON", contractId: { not: null } } }),
+    lucrativeRevenue(),
+  ]) : [0, 0, 0, null];
   // agreements expirées depuis longtemps mais remplacées par une plus récente : on ne garde que la dernière par installation
   const lastAg = agreements.filter((g) => !agreements.some((o) => o.facilityId === g.facilityId && o.startDate > g.startDate));
   const alerts = [
@@ -35,6 +42,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     ...(toDeposit ? [{ k: "dep", href: "/gestion/paiements", text: `${toDeposit} chèque(s) / espèces à remettre en banque`, tone: "sky" }] : []),
     ...(dueSoon ? [{ k: "due", href: "/gestion/paiements", text: `${dueSoon} échéance(s) de paiement dépassée(s)`, tone: "amber" }] : []),
     ...(healthMissing ? [{ k: "h", href: "/gestion/adherents?f=sante", text: `${healthMissing} adhérent(s) sans certificat / attestation de santé`, tone: "amber" }] : []),
+    ...(lateInvoices ? [{ k: "li", href: "/gestion/factures?f=impayees", text: `${lateInvoices} facture(s) en retard de paiement`, tone: "rose" }] : []),
+    ...(draftInvoices ? [{ k: "di", href: "/gestion/factures?f=brouillons", text: `${draftInvoices} facture(s) mensuelle(s) à vérifier et émettre`, tone: "sky" }] : []),
+    ...(debitsToPrepare ? [{ k: "pr", href: "/gestion/banque", text: `${debitsToPrepare} prélèvement(s) SEPA à préparer`, tone: "sky" }] : []),
+    ...(lr && lr.threshold && lr.ratio >= 0.8 ? [{ k: "lr", href: "/gestion/factures", text: `Recettes lucratives : ${Math.round(lr.ratio * 100)} % du seuil de franchise`, tone: lr.ratio >= 1 ? "rose" : "amber" }] : []),
     ...(waiting ? [{ k: "w", href: "/gestion/groupes", text: `${waiting} personne(s) en liste d'attente`, tone: "sky" }] : []),
   ];
   const tones: Record<string, string> = { rose: "bg-rose-50 text-rose-800", amber: "bg-amber-50 text-amber-900", sky: "bg-sky-50 text-sky-900" };

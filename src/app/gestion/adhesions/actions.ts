@@ -69,10 +69,11 @@ async function payFromForm(membershipId: string, due: number, f: FormData): Prom
   return payRest(membershipId, amount, method, count, first, paidNow, ref);
 }
 async function payRest(membershipId: string, amount: number, method: string, count: number, first: string | null, paidNow: boolean, ref: string | null): Promise<Res> {
-  const parts = splitInstallments(amount, count, dayOk(first) ? fromParis(first!) : new Date());
+  const debit = method === "PRELEVEMENT";
+  const parts = splitInstallments(amount, count, dayOk(first) ? fromParis(first!) : new Date(), debit);
   for (const [i, p] of parts.entries()) {
-    const now = paidNow && (i === 0 || method !== "CHEQUE");
-    await addPayment({ membershipId, label: parts.length > 1 ? `Échéance ${i + 1}/${parts.length}` : "Adhésion", amount: p.amount, method, reference: ref, dueDate: parts.length > 1 ? p.due : null, paidAt: method === "CHEQUE" ? (i === 0 && paidNow ? new Date() : null) : now ? new Date() : null });
+    const now = !debit && paidNow && (i === 0 || method !== "CHEQUE");
+    await addPayment({ membershipId, label: parts.length > 1 ? `Échéance ${i + 1}/${parts.length}` : "Adhésion", amount: p.amount, method, reference: ref, dueDate: parts.length > 1 || debit ? p.due : null, paidAt: method === "CHEQUE" ? (i === 0 && paidNow ? new Date() : null) : now ? new Date() : null });
   }
   return null;
 }

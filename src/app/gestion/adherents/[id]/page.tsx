@@ -11,6 +11,10 @@ import { MemberFields } from "@/components/MemberFields";
 import { PayFields } from "@/components/PayFields";
 import { archiveMember, enroll, eraseMember, inviteMember, saveMember, setEnrollment } from "../actions";
 import { addMembershipPayment, cancelMembership, createMembership, deletePayment, forceValidate, markPaid } from "../../adhesions/actions";
+import { MandateForm } from "@/components/MandateForm";
+import { revokeMandate } from "../../banque/actions";
+import { maskIban } from "@/lib/sepa";
+import { MODES } from "@/lib/billing";
 
 export const metadata = { title: "Fiche adhérent" };
 const ENR: Record<string, string> = { ACTIF: "inscrit", ESSAI: "essai / place réservée", ATTENTE: "liste d'attente", ARRETE: "arrêté" };
@@ -23,6 +27,9 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
     memberships: { orderBy: { createdAt: "desc" }, include: { season: true, payments: { orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }] } } },
     enrollments: { include: { group: { include: { season: true } } }, orderBy: { createdAt: "desc" } },
     attendances: { where: { session: { start: { gte: new Date(Date.now() - 365 * 864e5) } } }, select: { present: true } },
+    mandates: { orderBy: { signedAt: "desc" } },
+    contracts: { include: { group: true } },
+    invoices: { orderBy: { createdAt: "desc" }, take: 12 },
   } });
   if (!m) notFound();
   const admin = isAdmin(me);
@@ -111,6 +118,17 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         </ul>
         {season && <ActionForm action={enroll.bind(null, m.id)} submit="Ajouter" small reset className="mt-3 flex flex-wrap items-end gap-2"><select name="groupId" className="input max-w-xs"><option value="">Cours…</option>{seasons.flatMap((x) => x.groups.map((g) => <option key={g.id} value={g.id}>{x.label} · {g.name}</option>))}</select><select name="status" className="input max-w-[12rem]"><option value="ACTIF">inscrit</option><option value="ESSAI">cours d&apos;essai</option><option value="ATTENTE">liste d&apos;attente</option></select></ActionForm>}
       </Card>
+
+      {admin && (
+        <Card title="🏦 Prélèvement et paiement au mois">
+          {m.mandates.length > 0 && <ul className="mb-3 space-y-1 text-sm">{m.mandates.map((x) => <li key={x.id} className={`flex flex-wrap items-center gap-2 ${x.status === "ACTIF" ? "" : "opacity-50"}`}><span className="font-mono text-xs">{x.rum}</span><span>{x.debtorName}</span><span className="font-mono text-xs">{maskIban(x.iban)}</span><span className="text-xs text-slate-500">signé le {date(x.signedAt)}{x.status !== "ACTIF" ? " · révoqué" : x.firstDoneAt ? " · déjà utilisé" : ""}</span>{x.status === "ACTIF" && <form action={revokeMandate.bind(null, x.id)}><button className="text-xs text-slate-400 hover:text-rose-600">révoquer</button></form>}</li>)}</ul>}
+          <MandateForm memberId={m.id} defaultName={`${m.firstName} ${m.lastName}`} />
+          <div className="mt-3 border-t border-slate-100 pt-3 text-sm">
+            {m.contracts.length ? <ul>{m.contracts.map((k) => <li key={k.id}>🔁 <Link href={`/gestion/facturation/${k.id}`} className="text-link-600 hover:underline">{k.label}</Link> <span className="text-xs text-slate-500">{MODES[k.mode]} · {eur(k.unitPrice)}{k.active ? "" : " · arrêté"}</span></li>)}</ul> : <p className="text-slate-500">Cours payés au mois (au lieu d&apos;une cotisation annuelle) : <Link href={`/gestion/facturation?member=${m.id}`} className="text-link-600 underline">créer une facturation mensuelle</Link>.</p>}
+            {m.invoices.length > 0 && <p className="mt-1 text-xs text-slate-500">Factures : {m.invoices.map((i, k) => <span key={i.id}>{k ? ", " : ""}<Link href={`/gestion/factures/${i.id}`} className="text-link-600 hover:underline">{i.number ?? "brouillon"}</Link></span>)}</p>}
+          </div>
+        </Card>
+      )}
 
       {admin ? (
         <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold">🪪 Fiche et coordonnées</summary>

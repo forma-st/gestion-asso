@@ -34,12 +34,12 @@ export const accountOf = (method: string) => (method === "ESPECES" ? "CAISSE" : 
 
 /** Écriture de recette liée à un paiement encaissé (créée ou mise à jour, supprimée si le paiement est annulé). */
 export async function syncPaymentEntry(paymentId: string) {
-  const p = await db.payment.findUnique({ where: { id: paymentId }, include: { membership: { include: { member: true, season: true } }, registration: { include: { event: true } }, member: true } });
+  const p = await db.payment.findUnique({ where: { id: paymentId }, include: { membership: { include: { member: true, season: true } }, registration: { include: { event: true } }, member: true, invoice: { include: { contract: true } } } });
   if (!p) { await db.entry.deleteMany({ where: { paymentId } }); return; }
   if (!p.paidAt) { await db.entry.deleteMany({ where: { paymentId } }); return; }
   const who = p.membership?.member ?? p.member;
-  const label = p.registration ? `${p.registration.event.title} — ${p.registration.name}` : `${p.label}${who ? ` — ${who.firstName} ${who.lastName}` : ""}`;
-  const category = p.registration ? "7088" : p.membership ? "756" : "758";
-  const data = { date: p.paidAt, label: label.slice(0, 200), amount: p.amount, category, account: accountOf(p.method), method: p.method, reference: p.reference, seasonId: p.membership?.seasonId ?? null };
+  const label = p.registration ? `${p.registration.event.title} — ${p.registration.name}` : p.invoice ? `Facture ${p.invoice.number} — ${p.invoice.clientName}` : `${p.label}${who ? ` — ${who.firstName} ${who.lastName}` : ""}`;
+  const category = p.registration ? "7088" : p.membership ? "756" : p.invoice ? (p.invoice.contract?.category ?? "706") : "758";
+  const data = { date: p.paidAt, label: label.slice(0, 200), amount: p.amount, category, account: accountOf(p.method), method: p.method, reference: p.reference, seasonId: p.membership?.seasonId ?? null, invoiceId: p.invoiceId };
   await db.entry.upsert({ where: { paymentId }, update: data, create: { ...data, paymentId } });
 }

@@ -5,11 +5,18 @@ import { fromParis, longDate, parisParts, time } from "@/lib/format";
 import { Badge, PageHeader } from "@/components/ui";
 import { ActionForm } from "@/components/ActionForm";
 import { addSession, cancelSession, restoreSession, setReplacement } from "../groupes/actions";
+import { getAsso } from "@/lib/association";
+import { calendarTokenFor } from "@/lib/agenda";
+import { baseUrl } from "@/lib/urls";
+import { AgendaShare } from "@/components/AgendaShare";
+import { CopyLink } from "@/components/CopyLink";
+import { renewCalendarLink } from "@/app/espace/actions";
 
 export const metadata = { title: "Séances" };
 
 export default async function Planning({ searchParams }: { searchParams: Promise<{ w?: string }> }) {
   const me = await requireStaff();
+  const a = await getAsso();
   const w = Number((await searchParams).w ?? 0) || 0;
   const today = parisParts(new Date());
   const d0 = new Date(Date.UTC(today.y, today.m - 1, today.d));
@@ -68,6 +75,13 @@ export default async function Planning({ searchParams }: { searchParams: Promise
         );
       })}
       {!sessions.length && !events.length && <p className="text-sm text-slate-500">Aucune séance cette semaine.</p>}
+      <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold text-link-600">📅 Partager l&apos;agenda</summary>
+        <div className="space-y-4 border-t border-slate-100 p-5 text-sm">
+          <div><h3 className="mb-1 font-semibold">Mon agenda ({isAdmin(me) ? "tous les cours et événements" : "mes cours"})</h3><AgendaShare token={await calendarTokenFor(me.id)} renew={renewCalendarLink} /></div>
+          <div><h3 className="mb-1 font-semibold">Adhérents</h3><p className="text-slate-600">Chaque adhérent retrouve l&apos;onglet <b>Agenda</b> dans son espace, avec son propre lien d&apos;abonnement : {a.agendaMembersAll ? "tous les cours publics de l'association" : "ses cours"} et les événements (sauf réunions internes).</p></div>
+          {a.agendaPublic ? <div><h3 className="mb-1 font-semibold">Agenda public</h3><p className="text-slate-600">Cours publics et événements publics, à mettre sur le site de la mairie ou les réseaux : <code className="text-xs">{baseUrl()}/api/agenda/public.ics</code> <CopyLink url={`${baseUrl()}/api/agenda/public.ics`} /></p></div> : <p className="text-xs text-slate-500">Agenda public désactivé (Réglages).</p>}
+        </div>
+      </details>
       {isAdmin(me) && (
         <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold text-link-600">+ Séance ponctuelle (stage, atelier, rattrapage)</summary>
           <div className="border-t border-slate-100 p-5"><ActionForm action={addSession} submit="Ajouter" reset className="grid items-end gap-2 sm:grid-cols-5"><select name="groupId" className="input"><option value="">Hors cours</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select><input name="day" type="date" className="input" /><input name="start" type="time" className="input" /><input name="end" type="time" className="input" /><input name="note" placeholder="Stage yoga nidra…" className="input" /></ActionForm></div>

@@ -14,7 +14,7 @@ export async function saveEvent(id: string | null, _: Res, f: FormData): Promise
   const me = await requireAdmin();
   const title = s(f, "title", 160), day = s(f, "day"), st = s(f, "start"), endDay = s(f, "endDay") ?? day, en = s(f, "end");
   if (!title || !dayOk(day) || !hmOk(st) || !hmOk(en)) return { error: "Titre, date et horaires obligatoires." };
-  const data = { title, description: s(f, "description", 5000), start: fromParis(day!, st!), end: fromParis(dayOk(endDay) ? endDay! : day!, en!), location: s(f, "location", 200), price: num(f, "price") ?? 0, capacity: num(f, "capacity"), volunteersNeeded: num(f, "volunteersNeeded") ?? 0, publicVisible: bool(f, "publicVisible"), openRegistration: bool(f, "openRegistration"), imageUrl: s(f, "imageUrl", 500) };
+  const data = { title, description: s(f, "description", 5000), start: fromParis(day!, st!), end: fromParis(dayOk(endDay) ? endDay! : day!, en!), location: s(f, "location", 200), price: num(f, "price") ?? 0, capacity: num(f, "capacity"), volunteersNeeded: num(f, "volunteersNeeded") ?? 0, publicVisible: bool(f, "publicVisible"), membersVisible: bool(f, "publicVisible") || bool(f, "membersVisible"), openRegistration: bool(f, "openRegistration"), imageUrl: s(f, "imageUrl", 500) };
   if (data.end <= data.start) return { error: "La fin doit suivre le début." };
   const ev = id ? await db.event.update({ where: { id }, data }) : await db.event.create({ data });
   if (!id && bool(f, "announce")) {
