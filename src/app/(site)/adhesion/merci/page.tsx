@@ -16,7 +16,7 @@ export default async function Thanks({ searchParams }: { searchParams: Promise<{
       {!paye && <p className="mt-4 text-lg">Votre demande d&apos;adhésion est enregistrée. Il ne reste qu&apos;à régler au premier cours (chèque, espèces, ANCV) ou en ligne.</p>}
       <p className="mt-2 text-[#6b7570]">Un e-mail récapitulatif vous a été envoyé. Pensez à apporter une tenue confortable !</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">{t && <Link href={`/renouveler/${t}`} className="site-btn">Suivre mon adhésion</Link>}<Link href="/" className="site-btn-ghost">Retour au site</Link></div>
-      <p className="mt-10 text-sm text-[#8a928e]">Une question ? {a.email}</p>
+      <p className="mt-10 text-sm text-[#6b7570]">Une question ? {a.email}</p>
     </main>
   );
 }

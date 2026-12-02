@@ -84,7 +84,7 @@ export default async function Planning({ searchParams }: { searchParams: Promise
       </details>
       {isAdmin(me) && (
         <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold text-link-600">+ Séance ponctuelle (stage, atelier, rattrapage)</summary>
-          <div className="border-t border-slate-100 p-5"><ActionForm action={addSession} submit="Ajouter" reset className="grid items-end gap-2 sm:grid-cols-5"><select name="groupId" className="input"><option value="">Hors cours</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select><input name="day" type="date" className="input" /><input name="start" type="time" className="input" /><input name="end" type="time" className="input" /><input name="note" placeholder="Stage yoga nidra…" className="input" /></ActionForm></div>
+          <div className="border-t border-slate-100 p-5"><ActionForm action={addSession} submit="Ajouter" reset className="grid items-end gap-2 sm:grid-cols-5"><label><span className="label">Cours</span><select name="groupId" className="input"><option value="">Hors cours</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label><label><span className="label">Date</span><input name="day" type="date" className="input" /></label><label><span className="label">Début</span><input name="start" type="time" className="input" /></label><label><span className="label">Fin</span><input name="end" type="time" className="input" /></label><label><span className="label">Intitulé</span><input name="note" placeholder="Stage yoga nidra…" className="input" /></label></ActionForm></div>
         </details>
       )}
     </div>

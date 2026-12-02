@@ -21,7 +21,7 @@ export default async function Renewal({ params, searchParams }: { params: Promis
   const groups = m.member.enrollments.filter((e) => e.group.seasonId === m.seasonId && e.status !== "ARRETE");
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
-      <p className="text-sm uppercase tracking-widest text-[#8a928e]">Saison {m.season.label}</p>
+      <p className="text-sm uppercase tracking-widest text-[#6b7570]">Saison {m.season.label}</p>
       <h1 className="mt-1 text-3xl font-semibold">Bonjour {m.member.firstName} !</h1>
       {sp.ok === "1" && <p className="mt-4 rounded-2xl bg-[#e7f4ee] px-4 py-3 text-[#1e6b4b]">✓ C&apos;est noté, merci ! {due > 0 ? "Pensez à apporter votre règlement au prochain cours." : ""}</p>}
       {sp.ok === "non" && <p className="mt-4 rounded-2xl bg-[#f6f4ef] px-4 py-3">C&apos;est noté. Merci pour cette saison passée avec nous, et à bientôt peut-être !</p>}
@@ -42,10 +42,10 @@ export default async function Renewal({ params, searchParams }: { params: Promis
             <label className="flex items-center gap-3 rounded-2xl border-2 border-[#ece8e1] p-3"><input type="radio" name="pay" value="SUR_PLACE" defaultChecked={!ha} /> 🤝 Au prochain cours :<select name="payMethod" className="input max-w-[15rem] py-1"><option>chèque</option><option>3 chèques</option><option>espèces</option><option>virement</option><option>ANCV / Pass&apos;Sport</option></select></label>
           </div>}
           <div className="flex flex-wrap gap-3"><button className="site-btn">{m.status === "PREINSCRIPTION" ? "Je me réinscris" : "Valider"}</button>{m.status === "PREINSCRIPTION" && <button name="decline" value="on" className="site-btn-ghost">Je ne continue pas cette saison</button>}</div>
-          {a.iban && <p className="text-xs text-[#8a928e]">Virement : IBAN {a.iban}{a.bic ? ` · BIC ${a.bic}` : ""} — référence « {m.member.lastName} {m.season.label} ».</p>}
+          {a.iban && <p className="text-xs text-[#6b7570]">Virement : IBAN {a.iban}{a.bic ? ` · BIC ${a.bic}` : ""} — référence « {m.member.lastName} {m.season.label} ».</p>}
         </form>
       )}
-      <p className="mt-6 text-center text-sm text-[#8a928e]">Pour répondre « je viens / je ne viens pas » aux cours et discuter avec le groupe, activez votre espace adhérent (lien envoyé par e-mail par le bureau).</p>
+      <p className="mt-6 text-center text-sm text-[#6b7570]">Pour répondre « je viens / je ne viens pas » aux cours et discuter avec le groupe, activez votre espace adhérent (lien envoyé par e-mail par le bureau).</p>
     </main>
   );
 }

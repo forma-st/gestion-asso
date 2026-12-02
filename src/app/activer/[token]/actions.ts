@@ -17,6 +17,8 @@ export async function activate(token: string, _: string | null, f: FormData) {
   const weak = passwordProblem(password, u.email);
   if (weak) return weak;
   await db.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(password, 12), inviteToken: null, inviteExpires: null, sessionVersion: { increment: 1 } } });
+  // vérification en deux étapes activée : le lien reçu par e-mail ne suffit pas, il faut se connecter avec le code
+  if (u.totpEnabled) return "OK_2FA";
   await createSession(u.id);
   redirect(homeFor(u.role));
 }

@@ -48,7 +48,7 @@ export default async function FacilityPage({ params }: { params: Promise<{ id: s
             <label className="sm:col-span-2"><span className="label">Document signé (PDF)</span><input name="file" type="file" accept="application/pdf,image/*" className="input" /></label>
           </ActionForm></details>}
       </Card>
-      {admin && <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold">Modifier</summary><div className="border-t border-slate-100 p-5"><ActionForm action={saveFacility.bind(null, f.id)} submit="Enregistrer"><FacilityFields f={f} /></ActionForm><form action={toggleFacility.bind(null, f.id)} className="mt-3"><button className="text-xs text-slate-500 hover:underline">{f.active ? "Ne plus utiliser" : "Réactiver"}</button></form></div></details>}
+      {admin && <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold">Modifier</summary><div className="border-t border-slate-100 p-5"><ActionForm action={saveFacility.bind(null, f.id)} submit="Enregistrer"><FacilityFields f={f} /></ActionForm><form action={toggleFacility.bind(null, f.id)} className="mt-3"><button data-confirm="Changer l'état de cette salle ?" className="text-xs text-slate-500 hover:underline">{f.active ? "Ne plus utiliser" : "Réactiver"}</button></form></div></details>}
     </div>
   );
 }

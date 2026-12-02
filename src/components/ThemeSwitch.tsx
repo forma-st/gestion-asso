@@ -39,7 +39,7 @@ export function ThemeSwitch({ compact = false, full = false, vertical = false, c
           aria-checked={mode === m}
           title={LABELS[m]}
           onClick={() => choose(m)}
-          className={`flex min-w-0 items-center justify-center gap-1 rounded-full px-1.5 py-1 text-[11px] transition-colors ${mode === m ? "bg-white font-medium text-ink shadow-sm" : "text-slate-500 hover:text-ink"}`}
+          className={`flex min-w-0 items-center justify-center gap-1 rounded-full px-1.5 py-1 text-xs transition-colors ${mode === m ? "bg-white font-medium text-ink shadow-sm" : "text-slate-500 hover:text-ink"}`}
         >
           {ICONS[m]}{!compact && <span>{LABELS[m]}</span>}
         </button>

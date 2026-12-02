@@ -35,7 +35,7 @@ export default async function Compta({ searchParams }: { searchParams: Promise<{
   const vh = volunteer._sum.hours ?? 0;
   const toClassify = entries.filter((e) => e.reference?.startsWith("BANK:") && (e.category === "658" || e.category === "758"));
   const unreconciled = entries.filter((e) => e.account === "BANQUE" && !e.reconciled).length;
-  const catOptions = CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.type === "R" ? "" : ""} {c.id} · {c.label}</option>);
+  const catOptions = [<optgroup key="D" label="Dépenses">{CATEGORIES.filter((c) => c.type === "D").map((c) => <option key={c.id} value={c.id}>{c.label} ({c.id})</option>)}</optgroup>, <optgroup key="R" label="Recettes">{CATEGORIES.filter((c) => c.type === "R").map((c) => <option key={c.id} value={c.id}>{c.label} ({c.id})</option>)}</optgroup>];
   return (
     <div className="max-w-6xl space-y-5">
       <PageHeader title="Comptabilité" subtitle="Comptabilité de trésorerie (recettes / dépenses) au plan comptable associatif. Les règlements des adhérents s'y inscrivent automatiquement."
@@ -69,7 +69,7 @@ export default async function Compta({ searchParams }: { searchParams: Promise<{
 
       {toClassify.length > 0 && (
         <Card title={`À classer (${toClassify.length})`}>
-          <ul className="divide-y divide-slate-100 text-sm">{toClassify.map((e) => <li key={e.id} className="py-2"><ActionForm action={setCategory.bind(null, e.id)} submit="OK" small className="flex flex-wrap items-center gap-2"><span className="w-24 text-xs text-slate-500">{date(e.date)}</span><input name="label" defaultValue={e.label} className="input flex-1 py-1" /><span className={`w-24 text-right tabular-nums ${e.amount < 0 ? "text-rose-600" : "text-emerald-700"}`}>{eur(e.amount)}</span><select name="category" defaultValue={e.category} className="input max-w-xs py-1">{catOptions}</select></ActionForm></li>)}</ul>
+          <ul className="divide-y divide-slate-100 text-sm">{toClassify.map((e) => <li key={e.id} className="py-2"><ActionForm action={setCategory.bind(null, e.id)} submit="Classer" small className="flex flex-wrap items-center gap-2"><span className="w-24 text-xs text-slate-500">{date(e.date)}</span><input name="label" defaultValue={e.label} className="input flex-1 py-1" /><span className={`w-24 text-right tabular-nums ${e.amount < 0 ? "text-rose-600" : "text-emerald-700"}`}>{eur(e.amount)}</span><select name="category" defaultValue={e.category} className="input max-w-xs py-1">{catOptions}</select></ActionForm></li>)}</ul>
         </Card>
       )}
 
@@ -81,7 +81,7 @@ export default async function Compta({ searchParams }: { searchParams: Promise<{
       </Card>
 
       {season && (
-        <Card title={`Budget prévisionnel ${season.label} et réalisé`} actions={<form action={budgetFromPrevious.bind(null, season.id)}><button className="text-sm text-link-600 hover:underline">Reprendre le réalisé de la saison précédente</button></form>}>
+        <Card title={`Budget prévisionnel ${season.label} et réalisé`} actions={<form action={budgetFromPrevious.bind(null, season.id)}><button data-confirm="Remplacer le budget par le réalisé de la saison précédente ?" className="text-sm text-link-600 hover:underline">Reprendre le réalisé de la saison précédente</button></form>}>
           <ActionForm action={saveBudget.bind(null, season.id)} submit="Enregistrer le budget" small>
             <table className="w-full text-sm"><thead className="text-left text-xs text-slate-500"><tr><th>Compte</th><th className="w-32">Budget (€)</th><th className="w-28 text-right">Réalisé</th><th className="w-20 text-right">%</th></tr></thead><tbody className="divide-y divide-slate-100">
               {CATEGORIES.map((c) => { const b = budget.find((x) => x.category === c.id)?.amount ?? 0; const r = real(c.id); const pct = b ? Math.round((r / b) * 100) : null; return (
@@ -101,10 +101,10 @@ export default async function Compta({ searchParams }: { searchParams: Promise<{
         <div className="mb-2 flex gap-2 text-xs"><a href={`?p=${p.id}&a=BANQUE`} className="rounded-full bg-slate-100 px-2 py-0.5">Banque</a><a href={`?p=${p.id}&a=CAISSE`} className="rounded-full bg-slate-100 px-2 py-0.5">Caisse</a></div>
         <table className="w-full text-sm"><tbody className="divide-y divide-slate-100">
           {entries.map((e) => (
-            <tr key={e.id}><td className="w-24 py-1.5 text-xs text-slate-500">{date(e.date)}</td><td>{e.label}{e.receiptUrl && <a href={e.receiptUrl} target="_blank" className="ml-2 text-xs text-link-600 underline">justificatif</a>}<div className="text-[11px] text-slate-400">{e.category} · {categoryLabel(e.category)}{e.reference && !e.reference.startsWith("BANK:") ? ` · ${e.reference}` : ""}</div></td>
+            <tr key={e.id}><td className="w-24 py-1.5 text-xs text-slate-500">{date(e.date)}</td><td>{e.label}{e.receiptUrl && <a href={e.receiptUrl} target="_blank" className="ml-2 text-xs text-link-600 underline">justificatif</a>}<div className="text-xs text-slate-400">{e.category} · {categoryLabel(e.category)}{e.reference && !e.reference.startsWith("BANK:") ? ` · ${e.reference}` : ""}</div></td>
               <td className="text-xs text-slate-500">{e.account === "CAISSE" ? "caisse" : "banque"}</td>
               <td className={`text-right tabular-nums ${e.amount < 0 ? "text-rose-600" : "text-emerald-700"}`}>{eur(e.amount)}</td>
-              <td className="w-16 text-right text-xs">{e.account === "BANQUE" && <form action={toggleReconciled.bind(null, e.id)} className="inline"><button title={e.reconciled ? "Rapprochée avec le relevé" : "Non rapprochée"}>{e.reconciled ? "" : "○"}</button></form>} {!e.paymentId && <form action={deleteEntry.bind(null, e.id)} className="inline"><button className="text-slate-300 hover:text-rose-600">✕</button></form>}</td></tr>
+              <td className="w-16 text-right text-xs">{e.account === "BANQUE" && <form action={toggleReconciled.bind(null, e.id)} className="inline"><button title={e.reconciled ? "Rapprochée avec le relevé (cliquer pour annuler)" : "Non rapprochée (cliquer pour marquer rapprochée)"} aria-label={e.reconciled ? "Rapprochée : annuler" : "Marquer comme rapprochée"} className={`px-1 ${e.reconciled ? "font-semibold text-emerald-700" : "text-slate-500"}`}>{e.reconciled ? "✓" : "○"}</button></form>} {!e.paymentId && <form action={deleteEntry.bind(null, e.id)} className="inline"><button className="px-1 text-slate-500 hover:text-rose-600" aria-label={`Supprimer l'écriture ${e.label}`} data-confirm="Supprimer cette écriture de la comptabilité ?">✕</button></form>}</td></tr>
           ))}
         </tbody></table>
       </Card>

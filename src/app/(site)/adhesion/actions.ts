@@ -33,9 +33,28 @@ export async function joinOnline(_: Res, f: FormData): Promise<Res> {
   const data = { firstName, lastName, email, phone: s(f, "phone", 30), birthDate: dayOk(birth) ? fromParis(birth!) : null, gender: s(f, "gender", 4), address: s(f, "address", 200), postalCode: s(f, "postalCode", 10), city: s(f, "city", 80), emergencyName: s(f, "emergencyName", 120), emergencyPhone: s(f, "emergencyPhone", 30), guardianName: s(f, "guardianName", 120), guardianPhone: s(f, "guardianPhone", 30), imageConsent: bool(f, "imageConsent"), rgpdConsentAt: new Date() };
   // réadhésion : on retrouve la fiche existante (même e-mail et même prénom)
   const ex = await db.member.findFirst({ where: { email, firstName: { equals: firstName, mode: "insensitive" } } });
-  const member = ex ? await db.member.update({ where: { id: ex.id }, data: { ...data, archived: false, ...(bool(f, "health") ? { healthDocAt: new Date(), notes: [ex.notes, `Attestation questionnaire de santé en ligne le ${new Date().toLocaleDateString("fr-FR")}`].filter(Boolean).join("\n") } : {}) } })
-    : await db.member.create({ data: { ...data, ...(bool(f, "health") ? { healthDocAt: new Date(), notes: `Attestation questionnaire de santé en ligne le ${new Date().toLocaleDateString("fr-FR")}` } : {}) } });
-  if (await db.membership.findFirst({ where: { memberId: member.id, seasonId: season.id, status: { in: ["EN_ATTENTE", "VALIDEE"] } } })) return { error: "Vous êtes déjà inscrit(e) pour cette saison. Connectez-vous à votre espace ou contactez-nous." };
+  if (ex && await db.membership.findFirst({ where: { memberId: ex.id, seasonId: season.id, status: { in: ["EN_ATTENTE", "VALIDEE"] } } })) return { error: "Une adhésion est déjà enregistrée pour cette saison. Connectez-vous à votre espace ou contactez l'association." };
+  const healthNote = `Attestation questionnaire de santé déclarée en ligne le ${new Date().toLocaleDateString("fr-FR")}`;
+  // Formulaire public, sans connexion : une fiche existante n'est jamais réécrite. On ne complète que les champs vides ;
+  // les autres changements proposés sont notés pour le bureau, qui les valide.
+  let member;
+  if (ex) {
+    const fill: Record<string, unknown> = { archived: false };
+    const diff: string[] = [];
+    for (const [k, v] of Object.entries(data)) {
+      if (v == null || v === "" || k === "rgpdConsentAt" || k === "imageConsent") continue;
+      const cur = (ex as Record<string, unknown>)[k];
+      if (cur == null || cur === "") fill[k] = v;
+      else if (String(cur instanceof Date ? cur.toISOString().slice(0, 10) : cur) !== String(v instanceof Date ? v.toISOString().slice(0, 10) : v)) diff.push(`${k} : ${v instanceof Date ? v.toISOString().slice(0, 10) : v}`);
+    }
+    if (!ex.rgpdConsentAt) fill.rgpdConsentAt = new Date();
+    if (bool(f, "health") && !ex.healthDocAt) { fill.healthDocAt = new Date(); diff.push(healthNote); }
+    else if (bool(f, "health")) diff.push(healthNote);
+    if (diff.length) fill.notes = [ex.notes, `Modifications proposées par le formulaire en ligne (à vérifier) :\n${diff.join("\n")}`].filter(Boolean).join("\n");
+    member = await db.member.update({ where: { id: ex.id }, data: fill });
+  } else {
+    member = await db.member.create({ data: { ...data, ...(bool(f, "health") ? { healthDocAt: new Date(), notes: healthNote } : {}) } });
+  }
   await db.membership.deleteMany({ where: { memberId: member.id, seasonId: season.id, status: "PREINSCRIPTION" } });
   const token = randomBytes(18).toString("base64url");
   const pay = s(f, "pay") ?? "SUR_PLACE";

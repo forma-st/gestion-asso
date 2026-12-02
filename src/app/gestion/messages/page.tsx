@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { db } from "@/lib/db";
 import { isAdmin, requireStaff } from "@/lib/auth";
 import { dateTime } from "@/lib/format";
@@ -24,10 +25,10 @@ export default async function Messages() {
       <ul className="card divide-y divide-slate-100">
         {rows.map(({ c, n }) => (
           <li key={c.id}><Link href={`/gestion/messages/${c.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full text-lg" style={{ background: c.group ? `${c.group.color}22` : "#f1f5f9" }}>{c.kind === "ANNONCES" ? "" : c.kind === "GROUP" ? "" : ""}</span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600" style={{ background: c.group ? `${c.group.color}22` : undefined }}><Icon name={c.kind === "ANNONCES" ? "bell" : c.kind === "GROUP" ? "lotus" : "chat"} className="h-5 w-5" /></span>
             <div className="min-w-0 flex-1"><div className="flex items-center gap-2"><b className="truncate">{c.name}</b><span className="text-xs text-slate-400">{c._count.members} membres</span></div>
               <div className="truncate text-sm text-slate-500">{c.messages[0] ? `${c.messages[0].user.name.split(" ")[0]} : ${c.messages[0].body}` : "Aucun message"}</div></div>
-            <div className="text-right text-xs text-slate-400">{c.messages[0] && dateTime(c.messages[0].createdAt)}{n > 0 && <div className="ml-auto mt-1 w-fit rounded-full bg-rose-500 px-2 text-[#fff]">{n}</div>}</div>
+            <div className="text-right text-xs text-slate-500">{c.messages[0] && dateTime(c.messages[0].createdAt)}{n > 0 && <div className="ml-auto mt-1 w-fit rounded-full bg-rose-600 px-2 text-[#fff]">{n}</div>}</div>
           </Link></li>
         ))}
         {!rows.length && <li className="p-6 text-center text-sm text-slate-500">Aucun fil. Les fils de cours apparaissent quand des adhérents ont un compte.</li>}

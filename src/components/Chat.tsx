@@ -22,15 +22,15 @@ export function Chat({ messages, post, canPost, staff, onRead, onPin, onDelete, 
   return (
     <div className="flex flex-col">
       {pinned.length > 0 && <div className="mb-3 space-y-1">{pinned.map((m) => <div key={m.id} className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900"><span className="whitespace-pre-line">{m.body}</span></div>)}</div>}
-      <div className="max-h-[60vh] min-h-[200px] space-y-2 overflow-y-auto pr-1">
+      <div role="log" aria-live="polite" aria-label="Messages" className="max-h-[60vh] min-h-[200px] space-y-2 overflow-y-auto pr-1">
         {messages.map((m) => (
           <div key={m.id} className={`group flex ${m.mine ? "justify-end" : ""}`}>
             <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${m.mine ? "bg-brand-600 text-[#fff]" : "bg-slate-100"}`}>
               {!m.mine && <div className={`mb-0.5 text-xs font-semibold ${m.staff ? "text-emerald-700" : "text-slate-600"}`}>{m.author}{m.staff ? " · équipe" : ""}</div>}
               <div className="whitespace-pre-line break-words">{m.body}</div>
-              <div className={`mt-1 flex gap-2 text-[10px] ${m.mine ? "text-[rgba(255,255,255,.7)]" : "text-slate-400"}`}>{fmt(m.at)}
-                {staff && <button type="button" onClick={() => onPin(m.id)} className="hidden group-hover:inline">{m.pinned ? "désépingler" : "épingler"}</button>}
-                {(m.mine || admin) && <button type="button" onClick={() => onDelete(m.id)} className="hidden group-hover:inline">supprimer</button>}</div>
+              <div className={`mt-1 flex gap-2 text-xs ${m.mine ? "text-[rgba(255,255,255,.8)]" : "text-slate-500"}`}>{fmt(m.at)}
+                {staff && <button type="button" onClick={() => onPin(m.id)} className="rounded px-1 text-slate-500 hover:text-slate-900">{m.pinned ? "désépingler" : "épingler"}</button>}
+                {(m.mine || admin) && <button type="button" onClick={() => { if (window.confirm("Supprimer ce message ?")) onDelete(m.id); }} className="rounded px-1 text-slate-500 hover:text-rose-700">supprimer</button>}</div>
             </div>
           </div>
         ))}
@@ -40,7 +40,7 @@ export function Chat({ messages, post, canPost, staff, onRead, onPin, onDelete, 
       {canPost ? (
         <form ref={form} action={run} className="mt-3 space-y-2">
           <div className="flex gap-2">
-            <textarea name="body" rows={2} required placeholder="Votre message…" className="input flex-1" onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.current?.requestSubmit(); } }} />
+            <textarea name="body" rows={2} required placeholder="Votre message…" aria-label="Votre message" className="input flex-1" onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !window.matchMedia("(pointer: coarse)").matches) { e.preventDefault(); form.current?.requestSubmit(); } }} />
             <button className="btn-primary self-end" disabled={pending}>{pending ? "…" : "Envoyer"}</button>
           </div>
           {staff && <label className="flex items-center gap-2 text-xs text-slate-500"><input type="checkbox" name="email" /> envoyer aussi par e-mail (annonce importante)</label>}

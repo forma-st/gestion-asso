@@ -41,8 +41,8 @@ export default async function Documents() {
             <li key={d.id} className="flex flex-wrap items-center gap-2 py-2">
               <a href={d.fileUrl ?? "#"} target="_blank" className="font-medium text-link-600 hover:underline">{d.title}</a><span className="text-xs text-slate-500">{date(d.date)}</span>
               {d.expiresAt && <Badge className={d.expiresAt < new Date() ? "bg-rose-100 text-rose-700" : d.expiresAt < soon ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-500"}>échéance {date(d.expiresAt)}</Badge>}
-              <span className="ml-auto flex items-center gap-2">{admin ? <form className="flex gap-1">{Object.entries(VIS).map(([v, [l, c]]) => <button key={v} formAction={setVisibility.bind(null, d.id, v)} className={`rounded-full px-2 py-0.5 text-[11px] ${d.visibility === v ? c : "text-slate-400 hover:bg-slate-50"}`}>{l}</button>)}</form> : <Badge className={VIS[d.visibility][1]}>{VIS[d.visibility][0]}</Badge>}
-                {admin && <form action={deleteDocument.bind(null, d.id)}><button className="text-xs text-slate-400 hover:text-rose-600">✕</button></form>}</span>
+              <span className="ml-auto flex items-center gap-2">{admin ? <form className="flex gap-1">{Object.entries(VIS).map(([v, [l, c]]) => <button key={v} formAction={setVisibility.bind(null, d.id, v)} className={`rounded-full px-2 py-0.5 text-xs ${d.visibility === v ? c : "text-slate-400 hover:bg-slate-50"}`}>{l}</button>)}</form> : <Badge className={VIS[d.visibility][1]}>{VIS[d.visibility][0]}</Badge>}
+                {admin && <form action={deleteDocument.bind(null, d.id)}><button data-confirm="Supprimer ce document ?" className="text-xs text-slate-400 hover:text-rose-600">✕</button></form>}</span>
               {d.notes && <p className="w-full text-xs text-slate-500">{d.notes}</p>}
             </li>))}</ul>
         </Card>); })}

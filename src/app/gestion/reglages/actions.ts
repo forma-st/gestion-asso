@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAdmin, revokeSessions } from "@/lib/auth";
-import { DEFAULT_ASSO, getAsso, type Asso } from "@/lib/association";
+import { DEFAULT_ASSO, getAsso, syncOfficers, type Asso } from "@/lib/association";
 import { bool, dayOk, num, s } from "@/lib/forms";
 import { lookupAssociation } from "@/lib/rna";
 import { sendInvite } from "@/lib/accounts";
@@ -107,6 +107,7 @@ export async function inviteStaff(_: Res, f: FormData): Promise<Res> {
   const ex = await db.user.findUnique({ where: { email } });
   const u = ex ? await db.user.update({ where: { id: ex.id }, data: { role, boardRole: s(f, "boardRole", 60), name } }) : await db.user.create({ data: { email, name, role, boardRole: s(f, "boardRole", 60), phone: s(f, "phone", 40) } });
   if (!u.passwordHash) await sendInvite(u.id, me.name);
+  await syncOfficers();
   revalidatePath("/gestion/reglages");
   return { ok: ex ? "Rôle mis à jour." : `Invitation envoyée à ${email}.` };
 }
@@ -125,3 +126,14 @@ export async function setUserRole(id: string, role: string) {
   revalidatePath("/gestion/reglages");
 }
 export async function resendInvite(id: string) { const me = await requireAdmin(); await sendInvite(id, me.name); revalidatePath("/gestion/reglages"); }
+
+/** Fonction au bureau (présidente, trésorier…) : modifiable pour chacun, y compris soi-même. N'ouvre ni ne retire aucun accès. */
+export async function setBoardRole(id: string, _: Res, f: FormData): Promise<Res> {
+  await requireAdmin();
+  const boardRole = s(f, "boardRole", 60);
+  await db.user.update({ where: { id }, data: { boardRole } });
+  await syncOfficers();
+  revalidatePath("/gestion/reglages");
+  revalidatePath("/", "layout");
+  return { ok: boardRole ? `Fonction : ${boardRole}.` : "Fonction retirée." };
+}

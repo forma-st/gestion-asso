@@ -61,3 +61,23 @@ export const currentSeason = cache(async () => {
     ?? (await db.season.findFirst({ where: { start: { lte: new Date() }, end: { gte: new Date() } } }))
     ?? (await db.season.findFirst({ orderBy: { start: "desc" } }));
 });
+
+/** Fonctions au bureau proposées (champ libre : on peut en saisir une autre). Distinct du rôle d'accès « bureau / administrateur ». */
+export const BOARD_ROLES = ["Président(e)", "Vice-président(e)", "Trésorier(e)", "Trésorier(e) adjoint(e)", "Secrétaire", "Secrétaire adjoint(e)", "Membre du bureau", "Membre du conseil d'administration"];
+
+/**
+ * Les noms du président et du trésorier (signatures des attestations, reçus fiscaux, e-mails) suivent
+ * les fonctions déclarées dans l'équipe : la personne active dont la fonction commence par « Président » / « Trésorier ».
+ */
+export async function syncOfficers() {
+  const users = await db.user.findMany({ where: { active: true, boardRole: { not: null } }, select: { name: true, boardRole: true }, orderBy: { createdAt: "asc" } });
+  const find = (re: RegExp) => users.find((u) => re.test(u.boardRole ?? ""))?.name;
+  const president = find(/^pr[ée]sident/i), treasurer = find(/^tr[ée]sori(er|[èe]re)(?!.*adjoint)/i) ?? find(/^tr[ée]sori/i);
+  const row = await db.setting.findUnique({ where: { key: "asso" } });
+  const cur = { ...DEFAULT_ASSO, ...(row ? (JSON.parse(row.value) as Partial<Asso>) : {}) };
+  // personne n'a plus la fonction : on efface le nom s'il désignait un membre de l'équipe (sinon c'est une saisie manuelle, conservée)
+  const staff = new Set((await db.user.findMany({ select: { name: true } })).map((u) => u.name));
+  const next = { ...cur, president: president ?? (staff.has(cur.president) ? "" : cur.president), treasurer: treasurer ?? (staff.has(cur.treasurer) ? "" : cur.treasurer) };
+  if (next.president === cur.president && next.treasurer === cur.treasurer) return;
+  await db.setting.upsert({ where: { key: "asso" }, update: { value: JSON.stringify(next) }, create: { key: "asso", value: JSON.stringify(next) } });
+}

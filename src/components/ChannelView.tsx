@@ -21,9 +21,9 @@ export async function ChannelView({ id, user }: { id: string; user: { id: string
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-xl font-semibold">{ch.kind === "ANNONCES" ? "" : ch.kind === "GROUP" ? "" : ""} {ch.name}</h1>
+        <h1 className="text-xl font-semibold">{ch.name}</h1>
         <span className="text-sm text-slate-500">{ch.members.length} membre(s)</span>
-        {me && <form action={toggleMute.bind(null, ch.id)} className="ml-auto"><button className="text-xs text-slate-500 hover:underline">{me.muted ? "notifications coupées" : "notifications actives"}</button></form>}
+        {me && <form action={toggleMute.bind(null, ch.id)} className="ml-auto"><button className="text-xs text-slate-500 hover:underline">{me.muted ? "Réactiver les notifications" : "Couper les notifications"}</button></form>}
       </div>
       {ch.description && <p className="text-sm text-slate-500">{ch.description}</p>}
       {next && (

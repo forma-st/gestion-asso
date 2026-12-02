@@ -1,12 +1,12 @@
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { getAsso, getLogo } from "@/lib/association";
+import { BOARD_ROLES, getAsso, getLogo } from "@/lib/association";
 import { date, eur, ROLES } from "@/lib/format";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { AssoForm } from "@/components/AssoForm";
 import { ActionForm } from "@/components/ActionForm";
 import { Fold } from "@/components/Fold";
-import { deleteClosure, inviteStaff, nextSeason, resendInvite, saveClosure, saveFormula, saveSeason, setUserActive, setUserRole, toggleFormula } from "./actions";
+import { setBoardRole, deleteClosure, inviteStaff, nextSeason, resendInvite, saveClosure, saveFormula, saveSeason, setUserActive, setUserRole, toggleFormula } from "./actions";
 
 export const metadata = { title: "Réglages" };
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -27,7 +27,7 @@ export default async function Settings() {
       <Fold id="r-seasons" title="Saisons, tarifs et fermetures" summary={seasons.find((x) => x.current)?.label ?? "aucune saison en cours"} defaultOpen={!seasons.length}>
         <div className="space-y-5 p-4">
           {seasons.map((se) => (
-            <Card key={se.id} title={`Saison ${se.label}${se.current ? " · en cours" : ""}`} actions={<form action={nextSeason.bind(null, se.id)}><button className="text-sm text-link-600 hover:underline">Préparer la saison suivante</button></form>}>
+            <Card key={se.id} title={`Saison ${se.label}${se.current ? " · en cours" : ""}`} actions={<form action={nextSeason.bind(null, se.id)}><button data-confirm="Préparer la saison suivante (copie des cours et des tarifs) ?" className="text-sm text-link-600 hover:underline">Préparer la saison suivante</button></form>}>
               <div className="space-y-4 p-4">
                 <ActionForm action={saveSeason.bind(null, se.id)} submit="Enregistrer la saison" small className="grid items-end gap-2 sm:grid-cols-6">
                   <input name="label" defaultValue={se.label} className="input" aria-label="Nom" />
@@ -54,7 +54,7 @@ export default async function Settings() {
                 </div>
                 <div>
                   <h3 className="mb-2 text-sm font-semibold">Fermetures (vacances, salle indisponible)</h3>
-                  <ul className="mb-2 space-y-1 text-sm">{se.closures.map((c) => <li key={c.id} className="flex items-center gap-2"><span className="flex-1">{c.label} : du {date(c.start)} au {date(c.end)}</span><form action={deleteClosure.bind(null, c.id)}><button className="text-xs text-slate-400 hover:text-rose-600">✕</button></form></li>)}</ul>
+                  <ul className="mb-2 space-y-1 text-sm">{se.closures.map((c) => <li key={c.id} className="flex items-center gap-2"><span className="flex-1">{c.label} : du {date(c.start)} au {date(c.end)}</span><form action={deleteClosure.bind(null, c.id)}><button data-confirm="Supprimer cette fermeture ? Les séances déjà annulées ne seront pas rétablies automatiquement." className="text-xs text-slate-400 hover:text-rose-600">✕</button></form></li>)}</ul>
                   <ActionForm action={saveClosure.bind(null, se.id)} submit="Ajouter" small reset className="grid items-end gap-2 sm:grid-cols-4"><input name="label" placeholder="Vacances de Noël" className="input" /><input name="start" type="date" className="input" /><input name="end" type="date" className="input" /></ActionForm>
                 </div>
               </div>
@@ -70,23 +70,30 @@ export default async function Settings() {
         <div className="space-y-4 p-4">
           <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
             {staff.map((u) => (
-              <li key={u.id} className={`flex flex-wrap items-center gap-3 px-3 py-2 text-sm ${u.active ? "" : "opacity-50"}`}>
-                <div className="min-w-0 flex-1"><div className="font-medium">{u.name}{u.boardRole ? ` · ${u.boardRole}` : ""}</div><div className="text-xs text-slate-500">{u.email}{u.passwordHash ? "" : " · invitation en attente"}</div></div>
-                <Badge className={u.role === "ADMIN" ? "bg-brand-50 text-brand-700" : "bg-emerald-100 text-emerald-700"}>{ROLES[u.role]}</Badge>
+              <li key={u.id} className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-3 text-sm ${u.active ? "" : "opacity-50"}`}>
+                <div className="min-w-[12rem] flex-1 basis-56"><div className="font-medium">{u.name}{u.id === me.id ? " (vous)" : ""}</div><div className="text-xs text-slate-500">{u.email}{u.passwordHash ? "" : " · invitation en attente"}</div></div>
+                <ActionForm action={setBoardRole.bind(null, u.id)} submit="Changer" small className="flex items-center gap-2">
+                  <label className="sr-only" htmlFor={`fn-${u.id}`}>Fonction au bureau de {u.name}</label>
+                  <input id={`fn-${u.id}`} name="boardRole" list="fonctions" defaultValue={u.boardRole ?? ""} placeholder="Fonction au bureau" className="input w-48 py-1.5" />
+                </ActionForm>
+                <Badge className={u.role === "ADMIN" ? "bg-brand-50 text-brand-700" : "bg-emerald-100 text-emerald-700"} >{u.role === "ADMIN" ? "Accès administrateur" : "Accès intervenant"}</Badge>
                 {u.id !== me.id && <>
-                  <form action={setUserRole.bind(null, u.id, u.role === "ADMIN" ? "INTERVENANT" : "ADMIN")}><button className="text-xs text-link-600 hover:underline">{u.role === "ADMIN" ? "intervenant" : "bureau"}</button></form>
+                  <form action={setUserRole.bind(null, u.id, u.role === "ADMIN" ? "INTERVENANT" : "ADMIN")}><button data-confirm={u.role === "ADMIN" ? `Retirer l'accès administrateur à ${u.name} ? Cette personne sera déconnectée.` : `Donner l'accès administrateur (tout voir et tout modifier) à ${u.name} ?`} className="text-xs text-link-600 hover:underline">{u.role === "ADMIN" ? "Passer en accès intervenant" : "Donner l'accès administrateur"}</button></form>
                   {!u.passwordHash && <form action={resendInvite.bind(null, u.id)}><button className="text-xs text-link-600 hover:underline">Renvoyer l&apos;invitation</button></form>}
-                  <form action={setUserActive.bind(null, u.id, !u.active)}><button className="text-xs text-slate-500 hover:underline">{u.active ? "Désactiver" : "Réactiver"}</button></form>
+                  <form action={setUserActive.bind(null, u.id, !u.active)}><button data-confirm={u.active ? `Désactiver le compte de ${u.name} ? Cette personne ne pourra plus se connecter.` : `Réactiver le compte de ${u.name} ?`} className="text-xs text-slate-500 hover:underline">{u.active ? "Désactiver" : "Réactiver"}</button></form>
                 </>}
               </li>
             ))}
           </ul>
-          <ActionForm action={inviteStaff} submit="Inviter" reset className="grid items-end gap-2 sm:grid-cols-5">
-            <input name="name" placeholder="Prénom Nom" className="input" /><input name="email" type="email" placeholder="E-mail" className="input" />
-            <select name="role" className="input"><option value="INTERVENANT">Intervenant(e)</option><option value="ADMIN">Bureau</option></select>
-            <input name="boardRole" placeholder="Fonction (Trésorière…)" className="input" />
+          <datalist id="fonctions">{BOARD_ROLES.map((r) => <option key={r} value={r} />)}</datalist>
+          <h3 className="text-sm font-semibold">Inviter quelqu&apos;un</h3>
+          <ActionForm action={inviteStaff} submit="Inviter" reset className="grid items-end gap-2 sm:grid-cols-4">
+            <label><span className="label">Prénom et nom</span><input name="name" className="input" /></label>
+            <label><span className="label">E-mail</span><input name="email" type="email" className="input" /></label>
+            <label><span className="label">Accès</span><select name="role" className="input"><option value="INTERVENANT">Intervenant (ses cours)</option><option value="ADMIN">Administrateur (tout)</option></select></label>
+            <label><span className="label">Fonction au bureau</span><input name="boardRole" list="fonctions" placeholder="facultatif" className="input" /></label>
           </ActionForm>
-          <p className="text-xs text-slate-500">L&apos;invité reçoit un lien pour choisir son mot de passe. Les intervenants voient leurs groupes, le pointage, les messages et les documents ; le bureau voit tout.</p>
+          <p className="text-xs text-slate-500">Deux choses distinctes : l&apos;<b>accès</b> (administrateur : tout ; intervenant : ses cours, le pointage, les messages, les documents) et la <b>fonction</b> au bureau (présidente, trésorier…), qui apparaît sur les documents. Le président et le trésorier signent automatiquement les attestations et les reçus. L&apos;invité reçoit un lien pour choisir son mot de passe.</p>
         </div>
       </Fold>
     </div>

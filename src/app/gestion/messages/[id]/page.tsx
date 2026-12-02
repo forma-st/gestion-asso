@@ -28,7 +28,7 @@ export default async function ChannelPage({ params }: { params: Promise<{ id: st
                 <input type="hidden" name="announce" value={ch.kind === "ANNONCES" ? "on" : ""} />
               </ActionForm>
             )}
-            {ch.kind !== "GROUP" && <form action={deleteChannel.bind(null, id)}><button className="text-xs text-rose-600 hover:underline">Supprimer ce fil</button></form>}
+            {ch.kind !== "GROUP" && <form action={deleteChannel.bind(null, id)}><button data-confirm="Supprimer ce fil et tous ses messages ?" className="text-xs text-rose-600 hover:underline">Supprimer ce fil</button></form>}
           </div>
         </details>
       )}

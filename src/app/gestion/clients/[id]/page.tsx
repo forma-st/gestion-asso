@@ -21,7 +21,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     <div className="max-w-5xl space-y-5">
       <Back href="/gestion/clients">Clients</Back>
       <PageHeader title={c.name} subtitle={[c.city, c.siret ? `SIRET ${c.siret}` : c.siren ? `SIREN ${c.siren}` : null].filter(Boolean).join(" · ")}
-        actions={<><Link href={`/gestion/facturation?client=${c.id}`} className="btn-secondary">Facturer un cours chaque mois</Link><form action={archiveClient.bind(null, c.id, !c.active)}><button className="btn-secondary">{c.active ? "Archiver" : "Réactiver"}</button></form></>} />
+        actions={<><Link href={`/gestion/facturation?client=${c.id}`} className="btn-secondary">Facturer un cours chaque mois</Link><form action={archiveClient.bind(null, c.id, !c.active)}><button data-confirm="Archiver ou réactiver ce client ?" className="btn-secondary">{c.active ? "Archiver" : "Réactiver"}</button></form></>} />
       <Card title="Fiche"><ClientForm c={c} /></Card>
       <Card title="Facturation mensuelle">
         {c.contracts.length ? <ul className="divide-y divide-slate-100 text-sm">{c.contracts.map((k) => <li key={k.id} className="flex items-center gap-2 py-1.5"><Link href={`/gestion/facturation/${k.id}`} className="flex-1 text-link-600 hover:underline">{k.label}</Link><span className="text-xs text-slate-500">{MODES[k.mode]} · {eur(k.unitPrice)}</span>{!k.active && <span className="text-xs text-slate-400">arrêté</span>}</li>)}</ul> : <p className="text-sm text-slate-500">Aucun cours facturé automatiquement à ce client.</p>}

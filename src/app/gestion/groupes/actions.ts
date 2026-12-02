@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { requireAdmin, requireStaff } from "@/lib/auth";
+import { requireAdmin, requireGroupManager, requireSessionManager, requireStaff } from "@/lib/auth";
 import { bool, dayOk, hmOk, num, s } from "@/lib/forms";
 import { date, fromParis, time } from "@/lib/format";
 import { generateSessions } from "@/lib/sessions";
@@ -55,7 +55,7 @@ export async function regenerate(id: string) {
 
 /** Inscription rapide de plusieurs adhérents à un cours. */
 export async function addToGroup(groupId: string, _: Res, f: FormData): Promise<Res> {
-  await requireStaff();
+  await requireGroupManager(groupId);
   const ids = f.getAll("memberId").map(String).filter(Boolean);
   if (!ids.length) return { error: "Choisissez un adhérent." };
   for (const memberId of ids) await db.enrollment.upsert({ where: { memberId_groupId: { memberId, groupId } }, update: { status: s(f, "status") ?? "ACTIF" }, create: { memberId, groupId, status: s(f, "status") ?? "ACTIF" } });
@@ -84,13 +84,13 @@ export async function cancelSession(sessionId: string, _: Res, f: FormData): Pro
 }
 
 export async function restoreSession(sessionId: string) {
-  await requireStaff();
+  await requireSessionManager(sessionId);
   await db.session.update({ where: { id: sessionId }, data: { status: "PREVUE", note: null } });
   revalidatePath("/gestion/planning");
 }
 
 export async function setReplacement(sessionId: string, _: Res, f: FormData): Promise<Res> {
-  await requireStaff();
+  await requireSessionManager(sessionId);
   await db.session.update({ where: { id: sessionId }, data: { replacement: s(f, "replacement", 120), note: s(f, "note", 300) } });
   revalidatePath("/gestion/planning");
   return { ok: "Enregistré." };
@@ -98,7 +98,8 @@ export async function setReplacement(sessionId: string, _: Res, f: FormData): Pr
 
 /** Séance ponctuelle (stage, atelier, cours de rattrapage). */
 export async function addSession(_: Res, f: FormData): Promise<Res> {
-  await requireStaff();
+  // séance rattachée à un cours : bureau ou intervenant du cours ; séance « hors cours » : bureau seulement
+  if (s(f, "groupId")) await requireGroupManager(s(f, "groupId")); else await requireAdmin();
   const day = s(f, "day"), st = s(f, "start"), en = s(f, "end");
   if (!dayOk(day) || !hmOk(st) || !hmOk(en)) return { error: "Date et horaires requis." };
   await db.session.create({ data: { groupId: s(f, "groupId"), start: fromParis(day!, st!), end: fromParis(day!, en!), note: s(f, "note", 300), facilityId: s(f, "facilityId") } });
@@ -108,6 +109,6 @@ export async function addSession(_: Res, f: FormData): Promise<Res> {
 
 /** Pointage depuis le navigateur (en ligne) — la version hors ligne passe par /api/pointage. */
 export async function markAttendance(sessionId: string, memberId: string, present: boolean) {
-  const me = await requireStaff();
+  const me = await requireSessionManager(sessionId);
   await db.attendance.upsert({ where: { sessionId_memberId: { sessionId, memberId } }, update: { present, markedBy: me.name, markedAt: new Date() }, create: { sessionId, memberId, present, markedBy: me.name } });
 }

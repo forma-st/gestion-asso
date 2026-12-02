@@ -3,6 +3,7 @@ import { getAsso } from "@/lib/association";
 import { db } from "@/lib/db";
 import { Nav, type NavGroup } from "@/components/Nav";
 import { Toaster } from "@/components/Toaster";
+import { FormGuard } from "@/components/FormGuard";
 
 export default async function GestionLayout({ children }: { children: React.ReactNode }) {
   const u = await requireStaff();
@@ -50,6 +51,7 @@ export default async function GestionLayout({ children }: { children: React.Reac
       <Nav groups={groups} user={{ name: u.name, role: u.role }} assoName={a.shortName || a.name} />
       <main className="min-w-0 flex-1 px-4 py-6 md:px-10 md:py-9 print:p-0">{children}</main>
       <Toaster />
+      <FormGuard />
     </div>
   );
 }

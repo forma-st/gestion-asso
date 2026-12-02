@@ -33,18 +33,18 @@ export default async function Volunteering() {
       </div>
       <Card title="+ Saisir des heures">
         <ActionForm action={addHours} submit="Enregistrer" reset className="grid items-end gap-2 sm:grid-cols-6">
-          <select name="memberId" className="input sm:col-span-2"><option value="">Adhérent…</option>{members.map((m) => <option key={m.id} value={m.id}>{m.lastName} {m.firstName}</option>)}</select>
-          <input name="name" placeholder="ou nom (non adhérent)" list="vol-names" className="input sm:col-span-2" /><datalist id="vol-names">{staff.map((u) => <option key={u.name} value={u.name} />)}</datalist>
-          <input name="date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} className="input" />
-          <input name="hours" inputMode="decimal" placeholder="heures" className="input" />
-          <select name="activity" className="input sm:col-span-2">{Object.entries(ACT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-          <select name="eventId" className="input sm:col-span-2"><option value="">Événement (facultatif)</option>{events.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}</select>
-          <input name="notes" placeholder="Détail" className="input sm:col-span-2" />
+          <label className="sm:col-span-2"><span className="label">Adhérent(e)</span><select name="memberId" className="input"><option value="">—</option>{members.map((m) => <option key={m.id} value={m.id}>{m.lastName} {m.firstName}</option>)}</select></label>
+          <label className="sm:col-span-2"><span className="label">Ou nom (non adhérent)</span><input name="name" list="vol-names" className="input" /></label><datalist id="vol-names">{staff.map((u) => <option key={u.name} value={u.name} />)}</datalist>
+          <label><span className="label">Date</span><input name="date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} className="input" /></label>
+          <label><span className="label">Heures</span><input name="hours" inputMode="decimal" className="input" /></label>
+          <label className="sm:col-span-2"><span className="label">Activité</span><select name="activity" className="input">{Object.entries(ACT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+          <label className="sm:col-span-2"><span className="label">Événement (facultatif)</span><select name="eventId" className="input"><option value="">—</option>{events.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}</select></label>
+          <label className="sm:col-span-2"><span className="label">Détail</span><input name="notes" className="input" /></label>
         </ActionForm>
       </Card>
       <div className="grid gap-5 lg:grid-cols-3">
         <Card title="Par bénévole" className="lg:col-span-1"><ul className="text-sm">{byPerson.map(([n, h]) => <li key={n} className="flex justify-between py-0.5"><span>{n}</span><b>{h} h</b></li>)}</ul></Card>
-        <Card title="Détail" className="lg:col-span-2"><ul className="divide-y divide-slate-100 text-sm">{rows.map((r) => <li key={r.id} className="flex items-center gap-3 py-1.5"><span className="w-24 text-xs text-slate-500">{date(r.date)}</span><span className="flex-1">{r.name} · <span className="text-xs text-slate-500">{ACT[r.activity]}{r.event ? ` · ${r.event.title}` : ""}{r.notes ? ` · ${r.notes}` : ""}</span></span><b>{r.hours} h</b><form action={deleteHours.bind(null, r.id)}><button className="text-xs text-slate-300 hover:text-rose-600">✕</button></form></li>)}</ul></Card>
+        <Card title="Détail" className="lg:col-span-2"><ul className="divide-y divide-slate-100 text-sm">{rows.map((r) => <li key={r.id} className="flex items-center gap-3 py-1.5"><span className="w-24 text-xs text-slate-500">{date(r.date)}</span><span className="flex-1">{r.name} · <span className="text-xs text-slate-500">{ACT[r.activity]}{r.event ? ` · ${r.event.title}` : ""}{r.notes ? ` · ${r.notes}` : ""}</span></span><b>{r.hours} h</b><form action={deleteHours.bind(null, r.id)}><button data-confirm="Supprimer ces heures de bénévolat ?" className="text-xs text-slate-500 hover:text-rose-600">✕</button></form></li>)}</ul></Card>
       </div>
     </div>
   );

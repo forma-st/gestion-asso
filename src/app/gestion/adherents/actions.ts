@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { requireAdmin, requireStaff } from "@/lib/auth";
+import { requireAdmin, requireGroupManager, requireStaff } from "@/lib/auth";
 import { bool, dayOk, s } from "@/lib/forms";
 import { fromParis } from "@/lib/format";
 import { ensureMemberAccount, sendInvite } from "@/lib/accounts";
@@ -75,9 +75,9 @@ export async function inviteMember(id: string): Promise<void> {
 }
 
 export async function enroll(memberId: string, _: Res, f: FormData): Promise<Res> {
-  await requireStaff();
   const groupId = s(f, "groupId"); const status = s(f, "status") ?? "ACTIF";
   if (!groupId) return { error: "Choisissez un cours." };
+  await requireGroupManager(groupId);
   const g = await db.group.findUnique({ where: { id: groupId }, include: { _count: { select: { enrollments: { where: { status: "ACTIF" } } } } } });
   if (!g) return { error: "Cours introuvable." };
   const full = g.capacity != null && g._count.enrollments >= g.capacity && status === "ACTIF";
@@ -88,7 +88,9 @@ export async function enroll(memberId: string, _: Res, f: FormData): Promise<Res
 }
 
 export async function setEnrollment(id: string, status: string) {
-  await requireStaff();
+  if (!["ACTIF", "ESSAI", "ATTENTE", "ARRETE"].includes(status)) return;
+  const cur = await db.enrollment.findUniqueOrThrow({ where: { id }, select: { groupId: true } });
+  await requireGroupManager(cur.groupId);
   const e = await db.enrollment.update({ where: { id }, data: { status } });
   await syncGroupChannel(e.groupId);
   revalidatePath(`/gestion/adherents/${e.memberId}`);

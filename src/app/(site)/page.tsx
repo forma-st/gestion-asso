@@ -45,7 +45,7 @@ export default async function Home() {
                     <li key={g.id} className="border-l-4 pl-3" style={{ borderColor: g.color }}>
                       <div className="flex items-baseline justify-between gap-2"><b>{g.name}</b><span className="text-sm tabular-nums text-[#6b7570]">{g.startTime} – {g.endTime}</span></div>
                       <div className="text-sm text-[#6b7570]">{[g.activity, g.level].filter(Boolean).join(" · ")}{g.intervenant ? ` · avec ${g.intervenant.name.split(" ")[0]}` : ""}</div>
-                      {g.facility && <div className="text-xs text-[#8a928e]">📍 {g.facility.name}{g.facility.city ? `, ${g.facility.city}` : ""}</div>}
+                      {g.facility && <div className="text-xs text-[#6b7570]">📍 {g.facility.name}{g.facility.city ? `, ${g.facility.city}` : ""}</div>}
                       {g.description && <p className="mt-1 text-sm text-[#4b5550]">{g.description}</p>}
                       {full && <span className="mt-1 inline-block rounded-full bg-[#fdecea] px-2 py-0.5 text-xs text-[#b42318]">complet · liste d&apos;attente</span>}
                     </li>); })}
@@ -79,7 +79,7 @@ export default async function Home() {
           <div className="mt-6 space-y-3">
             {events.map((e) => (
               <Link key={e.id} href={`/evenements/${e.id}`} className="site-card flex items-center gap-4 p-4 transition hover:-translate-y-0.5">
-                <div className="w-16 rounded-2xl py-2 text-center text-[#fff]" style={{ background: "var(--site)" }}><div className="text-xl font-semibold">{new Intl.DateTimeFormat("fr-FR", { day: "numeric", timeZone: "Europe/Paris" }).format(e.start)}</div><div className="text-[10px] uppercase">{new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "Europe/Paris" }).format(e.start)}</div></div>
+                <div className="w-16 rounded-2xl py-2 text-center text-[#fff]" style={{ background: "var(--site)" }}><div className="text-xl font-semibold">{new Intl.DateTimeFormat("fr-FR", { day: "numeric", timeZone: "Europe/Paris" }).format(e.start)}</div><div className="text-xs uppercase">{new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "Europe/Paris" }).format(e.start)}</div></div>
                 <div className="min-w-0"><b>{e.title}</b><div className="text-sm capitalize text-[#6b7570]">{longDate(e.start)} · {time(e.start)}{e.location ? ` · ${e.location}` : ""}</div></div>
               </Link>
             ))}
@@ -90,7 +90,7 @@ export default async function Home() {
         <div>
           <h2 className="text-3xl font-semibold">Actualités</h2>
           <div className="mt-6 space-y-4">
-            {news.map((n) => <article key={n.id} className="site-card overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}{n.imageUrl && <img src={n.imageUrl} alt="" className="h-40 w-full object-cover" />}<div className="p-5"><div className="text-xs text-[#8a928e]">{longDate(n.date)}</div><h3 className="mt-1 font-semibold">{n.title}</h3><p className="mt-1 whitespace-pre-line text-sm text-[#4b5550]">{n.body}</p></div></article>)}
+            {news.map((n) => <article key={n.id} className="site-card overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}{n.imageUrl && <img src={n.imageUrl} alt="" className="h-40 w-full object-cover" />}<div className="p-5"><div className="text-xs text-[#6b7570]">{longDate(n.date)}</div><h3 className="mt-1 font-semibold">{n.title}</h3><p className="mt-1 whitespace-pre-line text-sm text-[#4b5550]">{n.body}</p></div></article>)}
             {!news.length && <p className="text-[#6b7570]">Bientôt des nouvelles !</p>}
           </div>
         </div>

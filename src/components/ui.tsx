@@ -25,7 +25,7 @@ export function Card({ title, actions, children, className = "" }: { title?: str
           {actions}
         </div>
       )}
-      <div className="p-5">{children}</div>
+      <div className="overflow-x-auto p-5">{children}</div>
     </section>
   );
 }

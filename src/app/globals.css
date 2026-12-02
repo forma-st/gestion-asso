@@ -10,7 +10,7 @@
   --color-slate-100: #e9ede6;
   --color-slate-200: #dce3da;
   --color-slate-300: #c4cec3;
-  --color-slate-400: #8e9c91;
+  --color-slate-400: #6c7a70;
   --color-slate-500: #5f6e65;
   --color-slate-600: #4a5850;
   --color-slate-700: #35423b;
@@ -388,6 +388,7 @@ h1 { font-weight: 650; }
 @keyframes activity { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
 .activity-bar { animation: activity 1.1s ease-in-out infinite; }
 button:disabled { cursor: progress; }
+button[data-pending] { opacity: .55; }
 
 @media print {
   body { background: white; }

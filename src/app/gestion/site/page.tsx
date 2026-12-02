@@ -26,7 +26,7 @@ export default async function Site() {
       </div>
       <Card title="Apparence">
         <ActionForm action={saveAsso} submit="Enregistrer">
-          <div className="flex flex-wrap gap-2">{THEMES.map(([c, ac, l]) => <span key={l} className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs"><span className="h-4 w-4 rounded-full" style={{ background: c }} /><span className="h-4 w-4 rounded-full" style={{ background: ac }} />{l} <code className="text-[10px] text-slate-400">{c} {ac}</code></span>)}</div>
+          <div className="flex flex-wrap gap-2">{THEMES.map(([c, ac, l]) => <span key={l} className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs"><span className="h-4 w-4 rounded-full" style={{ background: c }} /><span className="h-4 w-4 rounded-full" style={{ background: ac }} />{l} <code className="text-xs text-slate-400">{c} {ac}</code></span>)}</div>
           <div className="grid gap-3 sm:grid-cols-3">
             <label><span className="label">Couleur principale</span><input name="siteColor" type="color" defaultValue={a.siteColor} className="input h-10 p-1" /></label>
             <label><span className="label">Couleur d&apos;accent</span><input name="siteAccent" type="color" defaultValue={a.siteAccent} className="input h-10 p-1" /></label>
@@ -43,12 +43,12 @@ export default async function Site() {
         <ActionForm action={uploadHero} submit="Envoyer l'image" small className="mt-4 flex flex-wrap items-center gap-2"><input name="hero" type="file" accept="image/*" className="input max-w-xs" /></ActionForm>
       </Card>
       <Card title="Actualités">
-        <ul className="mb-3 divide-y divide-slate-100 text-sm">{news.map((n) => <li key={n.id} className="flex items-center gap-3 py-1.5"><span className="text-xs text-slate-500">{date(n.date)}</span><span className="flex-1">{n.title}{!n.published && " (brouillon)"}</span><form action={deleteNews.bind(null, n.id)}><button className="text-xs text-slate-400 hover:text-rose-600">✕</button></form></li>)}</ul>
+        <ul className="mb-3 divide-y divide-slate-100 text-sm">{news.map((n) => <li key={n.id} className="flex items-center gap-3 py-1.5"><span className="text-xs text-slate-500">{date(n.date)}</span><span className="flex-1">{n.title}{!n.published && " (brouillon)"}</span><form action={deleteNews.bind(null, n.id)}><button data-confirm="Supprimer cette actualité ?" className="text-xs text-slate-400 hover:text-rose-600">✕</button></form></li>)}</ul>
         <ActionForm action={saveNews.bind(null, null)} submit="Publier" reset className="grid gap-2"><input name="title" placeholder="Titre : reprise des cours le 9 septembre !" className="input" /><textarea name="body" rows={3} placeholder="Texte…" className="input" /><div className="flex flex-wrap items-center gap-3"><input name="image" type="file" accept="image/*" className="input max-w-xs" /><label className="flex items-center gap-2 text-sm"><input type="checkbox" name="published" defaultChecked /> publier</label></div></ActionForm>
       </Card>
       <Card title="Pages">
         <p className="mb-3 text-xs text-slate-500">Texte simple : une ligne vide entre les paragraphes, « ## » pour un sous-titre, « - » pour une liste. Idées : Le yoga, L&apos;équipe, Questions fréquentes, Stages.</p>
-        <div className="space-y-2">{pages.map((p) => <details key={p.id} className="rounded-xl ring-1 ring-slate-200"><summary className="cursor-pointer px-3 py-2 text-sm font-medium">{p.title} <span className="text-xs text-slate-400">/p/{p.slug}{p.published ? "" : " · masquée"}</span></summary><div className="border-t border-slate-100 p-3"><PageForm p={p} /><form action={deletePage.bind(null, p.id)} className="mt-2"><button className="text-xs text-rose-600">Supprimer la page</button></form></div></details>)}</div>
+        <div className="space-y-2">{pages.map((p) => <details key={p.id} className="rounded-xl ring-1 ring-slate-200"><summary className="cursor-pointer px-3 py-2 text-sm font-medium">{p.title} <span className="text-xs text-slate-400">/p/{p.slug}{p.published ? "" : " · masquée"}</span></summary><div className="border-t border-slate-100 p-3"><PageForm p={p} /><form action={deletePage.bind(null, p.id)} className="mt-2"><button data-confirm="Supprimer cette page du site ?" className="text-xs text-rose-600">Supprimer la page</button></form></div></details>)}</div>
         <details className="mt-3"><summary className="cursor-pointer text-sm text-link-600">+ Nouvelle page</summary><div className="mt-2"><PageForm /></div></details>
       </Card>
     </div>

@@ -62,8 +62,8 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                   <td className="py-1.5 pr-3"><Link href={`/gestion/adherents/${e.memberId}`} className="hover:underline">{e.member.lastName} {e.member.firstName}</Link></td>
                   <td className="pr-3"><Badge className={e.status === "ACTIF" ? "bg-emerald-100 text-emerald-700" : e.status === "ATTENTE" ? "bg-amber-100 text-amber-800" : "bg-sky-100 text-sky-800"}>{e.status === "ACTIF" ? "inscrit" : e.status === "ATTENTE" ? "attente" : "essai"}</Badge></td>
                   <td className="pr-3 tabular-nums">{r == null ? "—" : <span className={r < 50 ? "text-amber-700" : ""}>{r} %</span>}</td>
-                  {shown.map((s) => { const a = s.attendances.find((x) => x.memberId === e.memberId); return <td key={s.id} className="px-0.5 text-center">{a ? (a.present ? "" : "") : <span className="text-slate-300">·</span>}</td>; })}
-                  <td className="pl-2 text-right text-xs">{e.status !== "ACTIF" && <form action={setEnrollment.bind(null, e.id, "ACTIF")} className="inline"><button className="text-link-600 hover:underline">inscrire</button></form>} <form action={setEnrollment.bind(null, e.id, "ARRETE")} className="inline"><button className="text-slate-400 hover:text-rose-600">retirer</button></form></td>
+                  {shown.map((s) => { const a = s.attendances.find((x) => x.memberId === e.memberId); return <td key={s.id} className="px-0.5 text-center">{a ? (a.present ? <span className="font-semibold text-emerald-700" title="présent" aria-label="présent">✓</span> : <span className="text-rose-700" title="absent" aria-label="absent">✕</span>) : <span className="text-slate-400" aria-label="non pointé">·</span>}</td>; })}
+                  <td className="pl-2 text-right text-xs">{e.status !== "ACTIF" && <form action={setEnrollment.bind(null, e.id, "ACTIF")} className="inline"><button className="text-link-600 hover:underline">inscrire</button></form>} <form action={setEnrollment.bind(null, e.id, "ARRETE")} className="inline"><button data-confirm="Retirer cette personne du cours ?" className="text-slate-500 hover:text-rose-600">retirer</button></form></td>
                 </tr>); })}
             </tbody>
           </table>
@@ -80,7 +80,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
       {admin && (
         <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold">Modifier le cours</summary>
           <div className="border-t border-slate-100 p-5"><ActionForm action={saveGroup.bind(null, g.id)} submit="Enregistrer"><GroupFields g={g} seasons={seasons} staff={staff} facilities={facilities} /></ActionForm>
-            <form action={toggleGroup.bind(null, g.id)} className="mt-3"><button className="text-xs text-slate-500 hover:underline">{g.active ? "Suspendre ce cours (supprime les séances futures non pointées)" : "Réactiver"}</button></form></div>
+            <form action={toggleGroup.bind(null, g.id)} className="mt-3"><button data-confirm="Suspendre ou réactiver ce cours ? Suspendu, ses séances à venir sont supprimées." className="text-xs text-slate-500 hover:underline">{g.active ? "Suspendre ce cours (supprime les séances futures non pointées)" : "Réactiver"}</button></form></div>
         </details>
       )}
     </div>

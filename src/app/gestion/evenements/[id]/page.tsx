@@ -30,8 +30,8 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const Reg = ({ r }: { r: (typeof e.registrations)[number] }) => { const paid = r.payments.filter((p) => p.paidAt).reduce((a, p) => a + p.amount, 0); return (
     <li className="flex flex-wrap items-center gap-2 py-2 text-sm"><b>{r.name}</b>{r.seats > 1 && <span className="text-xs">× {r.seats}</span>}<span className="text-xs text-slate-500">{[r.email, r.phone].filter(Boolean).join(" · ")}</span>{r.note && <span className="text-xs italic text-slate-500">« {r.note} »</span>}
       <span className="ml-auto flex items-center gap-2 text-xs">{r.amount > 0 && (paid >= r.amount ? <Badge className="bg-emerald-100 text-emerald-700">payé {eur(paid)}</Badge> : <Badge className="bg-amber-100 text-amber-800">reste {eur(r.amount - paid)}</Badge>)}
-        {admin && r.amount > paid && <details><summary className="cursor-pointer text-link-600">encaisser</summary><ActionForm action={payRegistration.bind(null, r.id)} submit="OK" small className="mt-1 flex gap-1"><input name="amount" defaultValue={(r.amount - paid).toFixed(2)} className="input w-20 py-1" /><select name="method" className="input py-1">{Object.entries(PAYMENT_METHODS).filter(([k]) => ["ESPECES", "CHEQUE", "VIREMENT", "CB"].includes(k)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></ActionForm></details>}
-        {admin && <form action={deleteRegistration.bind(null, r.id)}><button className="text-slate-400 hover:text-rose-600">✕</button></form>}</span></li>); };
+        {admin && r.amount > paid && <details><summary className="cursor-pointer text-link-600">encaisser</summary><ActionForm action={payRegistration.bind(null, r.id)} submit="Encaisser" small className="mt-1 flex gap-1"><input name="amount" defaultValue={(r.amount - paid).toFixed(2)} className="input w-20 py-1" /><select name="method" className="input py-1">{Object.entries(PAYMENT_METHODS).filter(([k]) => ["ESPECES", "CHEQUE", "VIREMENT", "CB"].includes(k)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></ActionForm></details>}
+        {admin && <form action={deleteRegistration.bind(null, r.id)}><button data-confirm="Supprimer cette inscription ?" className="text-slate-400 hover:text-rose-600">✕</button></form>}</span></li>); };
   return (
     <div className="max-w-5xl space-y-5">
       <Back href="/gestion/evenements">Événements</Back>
@@ -61,7 +61,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           <p className="mt-2 text-xs text-slate-500">Téléthon : les sommes collectées pour l&apos;AFM sont reversées — saisissez le reversement en dépense pour un solde à zéro.</p>
         </Card>
       )}
-      {admin && <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold">Modifier l&apos;événement</summary><div className="border-t border-slate-100 p-5"><ActionForm action={saveEvent.bind(null, e.id)} submit="Enregistrer"><EventFields e={e} /></ActionForm><form action={deleteEvent.bind(null, e.id)} className="mt-3"><button className="text-xs text-rose-600 hover:underline">Supprimer l&apos;événement</button></form></div></details>}
+      {admin && <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold">Modifier l&apos;événement</summary><div className="border-t border-slate-100 p-5"><ActionForm action={saveEvent.bind(null, e.id)} submit="Enregistrer"><EventFields e={e} /></ActionForm><form action={deleteEvent.bind(null, e.id)} className="mt-3"><button data-confirm="Supprimer cet événement et ses inscriptions ?" className="text-xs text-rose-600 hover:underline">Supprimer l&apos;événement</button></form></div></details>}
     </div>
   );
 }

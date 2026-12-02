@@ -23,6 +23,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <Link href={u ? (u.role === "ADHERENT" ? "/espace" : "/gestion") : "/connexion"} className="ml-auto text-sm text-[#4b5550] hover:text-[var(--site)] md:ml-0">{u ? "Mon espace" : "Se connecter"}</Link>
           <Link href="/adhesion" className="site-btn px-4 py-2 text-sm">Adhérer</Link>
         </div>
+        <nav aria-label="Rubriques" className="flex gap-1 overflow-x-auto px-3 pb-2 text-sm text-[#4b5550] md:hidden [scrollbar-width:none]">
+          {[["/#cours", "Cours"], ...(a.showPrices ? [["/#tarifs", "Tarifs"]] : []), ["/#agenda", "Agenda"], ...pages.map((p) => [`/p/${p.slug}`, p.title]), ["/#contact", "Contact"]].map(([h, l]) => <Link key={h} href={h} className="shrink-0 rounded-full px-3 py-1.5 hover:bg-[rgba(0,0,0,.05)]">{l}</Link>)}
+        </nav>
       </header>
       {children}
       <footer id="contact" className="mt-20 bg-[#1f2a2a] text-[#d7dcd8]">

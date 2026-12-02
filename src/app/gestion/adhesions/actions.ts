@@ -188,7 +188,7 @@ export async function proposeRenewals(seasonId: string, _: Res, f: FormData): Pr
 }
 
 /** Relance par e-mail des préinscriptions non confirmées et des adhésions en attente de règlement. */
-export async function remindPending(seasonId: string): Promise<void> {
+export async function remindPending(seasonId: string, _s?: Res, _f?: FormData): Promise<Res> {
   await requireAdmin();
   const a = await getAsso();
   const list = await db.membership.findMany({ where: { seasonId, status: { in: ["PREINSCRIPTION", "EN_ATTENTE"] }, member: { email: { not: null } } }, include: { member: true, season: true } });
@@ -198,4 +198,5 @@ export async function remindPending(seasonId: string): Promise<void> {
     await sendMail({ to: m.member.email!, subject: `${a.name} : votre adhésion ${m.season.label}`, text: `Bonjour ${m.member.firstName},\n\n${m.status === "PREINSCRIPTION" ? "Votre réinscription n'est pas encore confirmée." : "Il reste un règlement à finaliser pour votre adhésion."}\n\nTout se fait ici : ${baseUrl()}/renouveler/${token}\n\nMerci !\n${a.name}` });
   }
   revalidatePath("/gestion/adhesions");
+  return list.length ? { ok: `${list.length} relance(s) envoyée(s).` } : { ok: "Personne à relancer." };
 }

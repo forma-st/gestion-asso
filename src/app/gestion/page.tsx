@@ -85,7 +85,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             const today = k === tp.key;
             const past = k < tp.key;
             return (
-              <li key={k} data-today={today} className={`week-day flex min-h-[7.5rem] flex-col gap-1.5 p-3 ${past ? "opacity-60" : ""}`}>
+              <li key={k} data-today={today} className={`week-day flex-col gap-1.5 p-3 sm:flex sm:min-h-[7.5rem] ${past ? "hidden opacity-60" : "flex"}`}>
                 <div className="flex items-baseline gap-1.5"><span className="week-date font-display text-xl font-semibold tabular-nums">{dayNum(k)}</span><span className="text-xs first-letter:uppercase text-slate-500 inline-block">{dayLabel(k)}{today ? " · aujourd'hui" : ""}</span></div>
                 {ev.map((e) => <Link key={e.id} href={`/gestion/evenements/${e.id}`} className="rounded-md bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100">{e.title}</Link>)}
                 {list.map((s) => {
@@ -98,21 +98,21 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                     </Link>
                   );
                 })}
-                {!list.length && !ev.length && <span className="text-xs text-slate-400">Pas de cours</span>}
+                {!list.length && !ev.length && <span className="text-xs text-slate-500">Pas de cours</span>}
               </li>
             );
           })}
         </ol>
       </section>
 
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-        {stats.map(([v, l, h]) => <Link key={l} href={h} className="group border-l-2 border-slate-300 pl-3 hover:border-brand-600"><dt className="sr-only">{l}</dt><dd className="font-display text-2xl font-semibold tabular-nums">{v}</dd><dd className="text-sm text-slate-500 group-hover:text-slate-800">{l}</dd></Link>)}
-      </dl>
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+        {stats.map(([v, l, h]) => <li key={l}><Link href={h} className="group block border-l-2 border-slate-300 pl-3 hover:border-brand-600"><span className="block font-display text-2xl font-semibold tabular-nums">{v}</span><span className="block text-sm text-slate-600 group-hover:text-slate-900">{l}</span></Link></li>)}
+      </ul>
 
       {alerts.length > 0 && (
         <section aria-labelledby="a-traiter">
           <h2 id="a-traiter" className="mb-3 text-lg">À traiter</h2>
-          <ul className="grid gap-2 sm:grid-cols-2">{alerts.map((x) => <li key={x.k}><Link href={x.href} className={`flex h-full items-center gap-3 rounded-lg border-l-4 bg-white px-4 py-2.5 text-sm ring-1 ring-slate-200 hover:ring-slate-300 ${tones[x.tone]}`}><span className="flex-1">{x.text}</span><Icon name="chevronRight" className="h-4 w-4 shrink-0 opacity-60" /></Link></li>)}</ul>
+          <ul className="grid gap-2 sm:grid-cols-2">{alerts.map((x) => <li key={x.k}><Link href={x.href} className={`flex h-full items-center gap-3 rounded-lg border-l-4 bg-white px-4 py-2.5 text-sm ring-1 ring-slate-200 hover:ring-slate-300 ${tones[x.tone]}`}><span className="flex-1">{x.tone === "rose" && <b className="mr-1.5">Urgent :</b>}{x.tone === "amber" && <b className="mr-1.5">Bientôt :</b>}{x.text}</span><Icon name="chevronRight" className="h-4 w-4 shrink-0 opacity-60" /></Link></li>)}</ul>
         </section>
       )}
 

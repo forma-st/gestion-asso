@@ -42,7 +42,7 @@ export default async function Memberships({ searchParams }: { searchParams: Prom
           <p className="mb-3 text-sm text-slate-600">Crée une préinscription pour chaque adhérent de {prev.label} pas encore réinscrit : même tarif, place réservée dans les cours équivalents, et un lien personnel pour confirmer et payer (HelloAsso, chèque ou espèces au prochain cours).</p>
           <div className="flex flex-wrap items-center gap-4">
             <ActionForm action={proposeRenewals.bind(null, season.id)} submit="Lancer les préinscriptions" className="flex flex-wrap items-center gap-3"><label className="flex items-center gap-2 text-sm"><input type="checkbox" name="send" defaultChecked /> envoyer l&apos;e-mail aux adhérents</label></ActionForm>
-            <form action={remindPending.bind(null, season.id)}><button className="btn-secondary">Relancer préinscrits et impayés</button></form>
+            <ActionForm action={remindPending.bind(null, season.id)} submit="Relancer préinscrits et impayés" small pendingLabel="Envoi des relances…" confirm="Envoyer un e-mail de relance à toutes les personnes dont l'adhésion n'est pas finalisée ?" className="flex flex-wrap items-center gap-2"><></></ActionForm>
           </div>
         </Card>
       )}

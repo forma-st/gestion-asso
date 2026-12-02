@@ -85,3 +85,18 @@ export async function requireMember() {
   return u;
 }
 export const isAdmin = (u: { role: string } | null | undefined) => u?.role === "ADMIN";
+
+/** Bureau, ou intervenant du cours concerné : seuls autorisés à gérer ses inscrits et ses séances. */
+export async function requireGroupManager(groupId: string | null | undefined) {
+  const u = await requireStaff();
+  if (u.role === "ADMIN") return u;
+  const g = groupId ? await db.group.findUnique({ where: { id: groupId }, select: { intervenantId: true } }) : null;
+  if (!g || g.intervenantId !== u.id) throw new Error("Action réservée au bureau ou à l'intervenant de ce cours.");
+  return u;
+}
+/** Même contrôle à partir d'une séance. */
+export async function requireSessionManager(sessionId: string) {
+  const se = await db.session.findUnique({ where: { id: sessionId }, select: { groupId: true } });
+  if (!se) throw new Error("Séance introuvable.");
+  return requireGroupManager(se.groupId);
+}
