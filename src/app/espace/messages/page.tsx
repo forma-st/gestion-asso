@@ -12,10 +12,10 @@ export default async function MyChannels() {
   rows.sort((a, b) => +(b.c.channel.messages[0]?.createdAt ?? 0) - +(a.c.channel.messages[0]?.createdAt ?? 0));
   return (
     <div className="space-y-3">
-      <h1 className="text-2xl font-semibold">💬 Messages</h1>
+      <h1 className="text-2xl font-semibold">Messages</h1>
       <ul className="card divide-y divide-slate-100">
         {rows.map(({ c, n }) => <li key={c.channelId}><Link href={`/espace/messages/${c.channelId}`} className="flex items-center gap-3 px-4 py-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full text-lg" style={{ background: c.channel.group ? `${c.channel.group.color}22` : "#f1f5f9" }}>{c.channel.kind === "ANNONCES" ? "📣" : c.channel.kind === "GROUP" ? "🧘" : "💬"}</span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-full text-lg" style={{ background: c.channel.group ? `${c.channel.group.color}22` : "#f1f5f9" }}>{c.channel.kind === "ANNONCES" ? "" : c.channel.kind === "GROUP" ? "" : ""}</span>
           <div className="min-w-0 flex-1"><b className="block truncate">{c.channel.name}</b><span className="block truncate text-sm text-slate-500">{c.channel.messages[0] ? `${c.channel.messages[0].user.name.split(" ")[0]} : ${c.channel.messages[0].body}` : "Aucun message"}</span></div>
           <div className="text-right text-[11px] text-slate-400">{c.channel.messages[0] && dateTime(c.channel.messages[0].createdAt)}{n > 0 && <div className="ml-auto mt-1 w-fit rounded-full bg-rose-500 px-2 text-[#fff]">{n}</div>}</div>
         </Link></li>)}

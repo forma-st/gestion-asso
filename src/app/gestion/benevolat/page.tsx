@@ -25,7 +25,7 @@ export default async function Volunteering() {
   const byPerson = [...rows.reduce((m, r) => m.set(r.name, (m.get(r.name) ?? 0) + r.hours), new Map<string, number>())].sort((x, y) => y[1] - x[1]);
   return (
     <div className="max-w-5xl space-y-5">
-      <PageHeader title="🤝 Bénévolat" subtitle={`Heures données à l'association${season ? ` (saison ${season.label})` : ""} : à valoriser dans les comptes (contributions volontaires, comptes 86/87), le rapport d'activité de l'AG et les dossiers de subvention.`} />
+      <PageHeader title="Bénévolat" subtitle={`Heures données à l'association${season ? ` (saison ${season.label})` : ""} : à valoriser dans les comptes (contributions volontaires, comptes 86/87), le rapport d'activité de l'AG et les dossiers de subvention.`} />
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="card p-4"><div className="text-xs text-slate-500">Heures</div><div className="text-2xl font-semibold">{total.toLocaleString("fr-FR")}</div><div className="text-xs text-slate-500">{byPerson.length} bénévole(s) · ≈ {(total / 1607).toFixed(2).replace(".", ",")} ETP</div></div>
         <div className="card p-4"><div className="text-xs text-slate-500">Valorisation</div><div className="text-2xl font-semibold">{rate ? eur(total * rate) : "—"}</div><div className="text-xs text-slate-500">{rate ? `au taux de ${eur(rate)}/h` : "taux horaire à régler dans Réglages"}</div></div>

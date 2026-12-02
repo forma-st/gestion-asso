@@ -31,7 +31,7 @@ export function ClientForm({ c }: { c?: Client | null }) {
       <label className="block sm:col-span-2"><span className="label">Type</span><select name="kind" value={kind} onChange={(e) => setKind(e.target.value)} className="input">{Object.entries(KINDS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
       {F({ k: "siret", label: kind === "PUBLIC" ? "SIRET de la structure destinataire *" : "SIRET" })}
       {F({ k: "siren", label: "SIREN" })}
-      <div className="flex items-end sm:col-span-2"><button type="button" onClick={fill} disabled={busy} className="btn-secondary">{busy ? "Recherche…" : "🔎 Remplir depuis l'annuaire"}</button></div>
+      <div className="flex items-end sm:col-span-2"><button type="button" onClick={fill} disabled={busy} className="btn-secondary">{busy ? "Recherche…" : "Remplir depuis l'annuaire"}</button></div>
       {msg && <p className="text-sm text-slate-600 sm:col-span-4">{msg}</p>}
       {F({ k: "address", label: "Adresse", wide: true })}
       {F({ k: "postalCode", label: "Code postal" })}

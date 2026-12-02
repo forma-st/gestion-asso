@@ -15,7 +15,7 @@ export default async function Profile() {
   const [m, a] = await Promise.all([u.memberId ? db.member.findUnique({ where: { id: u.memberId } }) : null, getAsso()]);
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold">👤 {u.name}</h1>
+      <h1 className="text-2xl font-semibold">{u.name}</h1>
       {m && (
         <section className="card p-4">
           <h2 className="mb-3 font-semibold">Mes coordonnées</h2>
@@ -41,13 +41,13 @@ export default async function Profile() {
       <section className="card space-y-3 p-4">
         <h2 className="font-semibold">Sécurité</h2>
         <ActionForm action={changePassword} submit="Changer le mot de passe" reset small className="grid gap-2 sm:grid-cols-3"><input name="current" type="password" placeholder="Mot de passe actuel" autoComplete="current-password" className="input" /><input name="next" type="password" placeholder="Nouveau mot de passe" autoComplete="new-password" className="input" /><input name="confirm" type="password" placeholder="Confirmation" autoComplete="new-password" className="input" /></ActionForm>
-        {u.role !== "ADHERENT" && <div><h3 className="mb-2 text-sm font-medium">Vérification en deux étapes {u.totpEnabled ? "✅" : "(conseillée pour le bureau)"}</h3><TwoFactorSetup enabled={u.totpEnabled} /></div>}
+        {u.role !== "ADHERENT" && <div><h3 className="mb-2 text-sm font-medium">Vérification en deux étapes {u.totpEnabled ? "" : "(conseillée pour le bureau)"}</h3><TwoFactorSetup enabled={u.totpEnabled} /></div>}
         <div className="flex items-center gap-3 text-sm"><span>Thème</span><ThemeSwitch /></div>
       </section>
       <section className="card space-y-2 p-4 text-sm">
         <h2 className="font-semibold">Mes données</h2>
         <p className="text-slate-500">Vos données servent uniquement à la vie de l&apos;association. Vous pouvez les télécharger ou demander leur effacement.</p>
-        <div className="flex flex-wrap gap-3"><a href="/api/mes-donnees" className="btn-secondary">⬇️ Télécharger mes données</a><form action={requestErasure}><button className="btn-secondary">Demander l&apos;effacement</button></form></div>
+        <div className="flex flex-wrap gap-3"><a href="/api/mes-donnees" className="btn-secondary">Télécharger mes données</a><form action={requestErasure}><button className="btn-secondary">Demander l&apos;effacement</button></form></div>
       </section>
       <a href="/deconnexion" className="block text-center text-sm text-rose-600">Se déconnecter</a>
     </div>

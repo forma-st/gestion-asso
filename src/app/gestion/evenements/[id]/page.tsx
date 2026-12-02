@@ -35,15 +35,15 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="max-w-5xl space-y-5">
       <Back href="/gestion/evenements">Événements</Back>
-      <PageHeader title={e.title} subtitle={<span className="capitalize">{longDate(e.start)} · {time(e.start)}–{time(e.end)}{e.location ? ` · ${e.location}` : ""}</span>} actions={e.publicVisible && <CopyLink url={`${baseUrl()}/evenements/${e.id}`} label="Lien d'inscription public" />} />
+      <PageHeader title={e.title} subtitle={<span className="first-letter:uppercase">{longDate(e.start)} · {time(e.start)}–{time(e.end)}{e.location ? ` · ${e.location}` : ""}</span>} actions={e.publicVisible && <CopyLink url={`${baseUrl()}/evenements/${e.id}`} label="Lien d'inscription public" />} />
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="card p-4"><div className="text-xs text-slate-500">Participants</div><div className="text-2xl font-semibold">{seats}{e.capacity ? <span className="text-base text-slate-400"> / {e.capacity}</span> : ""}</div></div>
         <div className="card p-4"><div className="text-xs text-slate-500">Bénévoles</div><div className="text-2xl font-semibold">{vols.length}<span className="text-base text-slate-400"> / {e.volunteersNeeded}</span></div></div>
         <div className="card p-4"><div className="text-xs text-slate-500">Recettes</div><div className="text-2xl font-semibold text-emerald-700">{eur(income)}</div></div>
         <div className="card p-4"><div className="text-xs text-slate-500">Résultat</div><div className="text-2xl font-semibold">{eur(income + spent)}</div><div className="text-xs text-slate-500">dépenses {eur(-spent)}</div></div>
       </div>
-      <Card title={`🎟️ Participants (${parts.length})`}><ul className="divide-y divide-slate-100">{parts.map((r) => <Reg key={r.id} r={r} />)}{!parts.length && <li className="py-2 text-sm text-slate-500">Aucun inscrit.</li>}</ul></Card>
-      <Card title={`🙋 Bénévoles (${vols.length})`}><ul className="divide-y divide-slate-100">{vols.map((r) => <Reg key={r.id} r={r} />)}{!vols.length && <li className="py-2 text-sm text-slate-500">Aucun bénévole pour l&apos;instant.</li>}</ul></Card>
+      <Card title={`Participants (${parts.length})`}><ul className="divide-y divide-slate-100">{parts.map((r) => <Reg key={r.id} r={r} />)}{!parts.length && <li className="py-2 text-sm text-slate-500">Aucun inscrit.</li>}</ul></Card>
+      <Card title={`Bénévoles (${vols.length})`}><ul className="divide-y divide-slate-100">{vols.map((r) => <Reg key={r.id} r={r} />)}{!vols.length && <li className="py-2 text-sm text-slate-500">Aucun bénévole pour l&apos;instant.</li>}</ul></Card>
       <Card title="+ Inscrire quelqu'un">
         <ActionForm action={addRegistration.bind(null, e.id)} submit="Inscrire" reset className="grid items-end gap-2 sm:grid-cols-4">
           <select name="memberId" className="input"><option value="">Adhérent…</option>{members.map((m) => <option key={m.id} value={m.id}>{m.lastName} {m.firstName}</option>)}</select>
@@ -55,13 +55,13 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         </ActionForm>
       </Card>
       {admin && (
-        <Card title="💶 Recettes et dépenses de l'événement">
+        <Card title="Recettes et dépenses de l'événement">
           <ul className="mb-3 divide-y divide-slate-100 text-sm">{other.map((x) => <li key={x.id} className="flex gap-3 py-1"><span className="w-24 text-xs text-slate-500">{date(x.date)}</span><span className="flex-1">{x.label}</span><span className={`tabular-nums ${x.amount < 0 ? "text-rose-600" : "text-emerald-700"}`}>{eur(x.amount)}</span></li>)}</ul>
           <ActionForm action={addEventIncome.bind(null, e.id)} submit="Ajouter" reset className="grid items-end gap-2 sm:grid-cols-4"><input name="label" placeholder="Buvette, tombola, urne de dons…" className="input" /><input name="amount" inputMode="decimal" placeholder="montant" className="input" /><select name="method" className="input"><option value="ESPECES">Espèces</option><option value="CHEQUE">Chèque</option><option value="CB">Carte</option><option value="VIREMENT">Virement</option></select><label className="flex items-center gap-2 text-sm"><input type="checkbox" name="expense" /> c&apos;est une dépense</label></ActionForm>
           <p className="mt-2 text-xs text-slate-500">Téléthon : les sommes collectées pour l&apos;AFM sont reversées — saisissez le reversement en dépense pour un solde à zéro.</p>
         </Card>
       )}
-      {admin && <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold">⚙️ Modifier l&apos;événement</summary><div className="border-t border-slate-100 p-5"><ActionForm action={saveEvent.bind(null, e.id)} submit="Enregistrer"><EventFields e={e} /></ActionForm><form action={deleteEvent.bind(null, e.id)} className="mt-3"><button className="text-xs text-rose-600 hover:underline">Supprimer l&apos;événement</button></form></div></details>}
+      {admin && <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold">Modifier l&apos;événement</summary><div className="border-t border-slate-100 p-5"><ActionForm action={saveEvent.bind(null, e.id)} submit="Enregistrer"><EventFields e={e} /></ActionForm><form action={deleteEvent.bind(null, e.id)} className="mt-3"><button className="text-xs text-rose-600 hover:underline">Supprimer l&apos;événement</button></form></div></details>}
     </div>
   );
 }

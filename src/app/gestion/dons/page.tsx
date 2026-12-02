@@ -16,8 +16,8 @@ export default async function Donations({ searchParams }: { searchParams: Promis
   const total = list.reduce((x, r) => x + r.amount, 0);
   return (
     <div className="max-w-5xl space-y-5">
-      <PageHeader title="🎁 Reçus de dons" subtitle="Reçus fiscaux Cerfa 11580 (dons, abandons de frais des bénévoles)." actions={<form className="flex gap-2"><select name="y" defaultValue={y} className="input">{[0, 1, 2, 3].map((i) => <option key={i}>{new Date().getFullYear() - i}</option>)}</select><button className="btn-secondary">Voir</button></form>} />
-      {!a.taxDeductible && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">⚠️ Seule une association d&apos;intérêt général peut délivrer des reçus fiscaux (activité non lucrative, gestion désintéressée, pas au profit d&apos;un cercle restreint). En cas de doute : demande de rescrit fiscal auprès des impôts. Activez l&apos;option dans Réglages › Association.</p>}
+      <PageHeader title="Reçus de dons" subtitle="Reçus fiscaux Cerfa 11580 (dons, abandons de frais des bénévoles)." actions={<form className="flex gap-2"><select name="y" defaultValue={y} className="input">{[0, 1, 2, 3].map((i) => <option key={i}>{new Date().getFullYear() - i}</option>)}</select><button className="btn-secondary">Voir</button></form>} />
+      {!a.taxDeductible && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Seule une association d&apos;intérêt général peut délivrer des reçus fiscaux (activité non lucrative, gestion désintéressée, pas au profit d&apos;un cercle restreint). En cas de doute : demande de rescrit fiscal auprès des impôts. Activez l&apos;option dans Réglages › Association.</p>}
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="card p-4"><div className="text-xs text-slate-500">Reçus émis en {y}</div><div className="text-2xl font-semibold">{list.length}</div></div>
         <div className="card p-4"><div className="text-xs text-slate-500">Montant total</div><div className="text-2xl font-semibold">{eur(total)}</div></div>

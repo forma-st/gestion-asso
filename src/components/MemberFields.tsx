@@ -18,7 +18,7 @@ export function MemberFields({ m, households, publicForm = false }: { m?: Partia
         <label><span className="label">Ville</span><input name="city" defaultValue={m?.city ?? ""} className="input" autoComplete="address-level2" /></label>
       </div>
       <details open={!!(m?.emergencyName || m?.guardianName) || publicForm} className="rounded-xl bg-slate-50 p-3">
-        <summary className="cursor-pointer text-sm font-semibold">🚑 Personne à prévenir · responsable légal (mineur)</summary>
+        <summary className="cursor-pointer text-sm font-semibold">Personne à prévenir · responsable légal (mineur)</summary>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label><span className="label">Personne à prévenir</span><input name="emergencyName" defaultValue={m?.emergencyName ?? ""} className="input" /></label>
           <label><span className="label">Son téléphone</span><input name="emergencyPhone" type="tel" defaultValue={m?.emergencyPhone ?? ""} className="input" /></label>

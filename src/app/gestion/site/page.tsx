@@ -18,13 +18,13 @@ export default async function Site() {
   const B = ({ k, label }: { k: "siteEnabled" | "showPrices" | "showPlanning"; label: string }) => <label className="flex items-center gap-2 text-sm"><input type="hidden" name={`${k}__present`} value="1" /><input type="checkbox" name={k} defaultChecked={a[k]} /> {label}</label>;
   return (
     <div className="max-w-5xl space-y-5">
-      <PageHeader title="🌐 Site internet" subtitle="Le mini-site public : accueil, cours, tarifs, agenda, adhésion en ligne." actions={<a href="/" target="_blank" className="btn-primary">Voir le site ↗</a>} />
+      <PageHeader title="Site internet" subtitle="Le mini-site public : accueil, cours, tarifs, agenda, adhésion en ligne." actions={<a href="/" target="_blank" className="btn-primary">Voir le site </a>} />
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="card p-4 text-sm"><div className="text-xs text-slate-500">Adresse du site</div><a href={baseUrl()} target="_blank" className="font-medium text-link-600">{baseUrl()}</a><div className="mt-1 text-xs text-slate-500">Un nom de domaine (ex. yoga-monvillage.fr) se branche dans Vercel › Domains.</div></div>
         <div className="card p-4 text-sm"><div className="text-xs text-slate-500">Adhésion en ligne</div><b>{baseUrl()}/adhesion</b><div className="mt-1 text-xs text-slate-500">Ouverte selon la saison (Réglages › Saisons).</div></div>
         <div className="card p-4 text-sm"><div className="text-xs text-slate-500">Paiement en ligne</div>{ha ? <b className="text-emerald-700">HelloAsso connecté ✓</b> : <b className="text-amber-700">HelloAsso non configuré</b>}<div className="mt-1 text-xs text-slate-500">{ha ? `Notifications : ${baseUrl()}/api/helloasso/webhook` : "Identifiants API HelloAsso à ajouter (voir guide)."}</div></div>
       </div>
-      <Card title="🎨 Apparence">
+      <Card title="Apparence">
         <ActionForm action={saveAsso} submit="Enregistrer">
           <div className="flex flex-wrap gap-2">{THEMES.map(([c, ac, l]) => <span key={l} className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs"><span className="h-4 w-4 rounded-full" style={{ background: c }} /><span className="h-4 w-4 rounded-full" style={{ background: ac }} />{l} <code className="text-[10px] text-slate-400">{c} {ac}</code></span>)}</div>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -42,11 +42,11 @@ export default async function Site() {
         </ActionForm>
         <ActionForm action={uploadHero} submit="Envoyer l'image" small className="mt-4 flex flex-wrap items-center gap-2"><input name="hero" type="file" accept="image/*" className="input max-w-xs" /></ActionForm>
       </Card>
-      <Card title="📰 Actualités">
+      <Card title="Actualités">
         <ul className="mb-3 divide-y divide-slate-100 text-sm">{news.map((n) => <li key={n.id} className="flex items-center gap-3 py-1.5"><span className="text-xs text-slate-500">{date(n.date)}</span><span className="flex-1">{n.title}{!n.published && " (brouillon)"}</span><form action={deleteNews.bind(null, n.id)}><button className="text-xs text-slate-400 hover:text-rose-600">✕</button></form></li>)}</ul>
         <ActionForm action={saveNews.bind(null, null)} submit="Publier" reset className="grid gap-2"><input name="title" placeholder="Titre : reprise des cours le 9 septembre !" className="input" /><textarea name="body" rows={3} placeholder="Texte…" className="input" /><div className="flex flex-wrap items-center gap-3"><input name="image" type="file" accept="image/*" className="input max-w-xs" /><label className="flex items-center gap-2 text-sm"><input type="checkbox" name="published" defaultChecked /> publier</label></div></ActionForm>
       </Card>
-      <Card title="📄 Pages">
+      <Card title="Pages">
         <p className="mb-3 text-xs text-slate-500">Texte simple : une ligne vide entre les paragraphes, « ## » pour un sous-titre, « - » pour une liste. Idées : Le yoga, L&apos;équipe, Questions fréquentes, Stages.</p>
         <div className="space-y-2">{pages.map((p) => <details key={p.id} className="rounded-xl ring-1 ring-slate-200"><summary className="cursor-pointer px-3 py-2 text-sm font-medium">{p.title} <span className="text-xs text-slate-400">/p/{p.slug}{p.published ? "" : " · masquée"}</span></summary><div className="border-t border-slate-100 p-3"><PageForm p={p} /><form action={deletePage.bind(null, p.id)} className="mt-2"><button className="text-xs text-rose-600">Supprimer la page</button></form></div></details>)}</div>
         <details className="mt-3"><summary className="cursor-pointer text-sm text-link-600">+ Nouvelle page</summary><div className="mt-2"><PageForm /></div></details>

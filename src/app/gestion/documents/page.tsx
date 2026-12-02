@@ -6,7 +6,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { addDocument, deleteDocument, setVisibility } from "./actions";
 
 export const metadata = { title: "Documents" };
-const CATS: Record<string, string> = { STATUTS: "📜 Statuts et déclarations", REGLEMENT: "📋 Règlement intérieur", AG: "🗳️ Assemblées générales", CA: "🤝 Bureau / conseil d'administration", CONVENTION: "🏟️ Conventions de mise à disposition", ASSURANCE: "🛡️ Assurances", SUBVENTION: "💰 Subventions", BANQUE: "🏦 Banque", RAPPORT: "📊 Rapports et comptes annuels", AUTRE: "📁 Autres" };
+const CATS: Record<string, string> = { STATUTS: "Statuts et déclarations", REGLEMENT: "Règlement intérieur", AG: "Assemblées générales", CA: "Bureau / conseil d'administration", CONVENTION: "Conventions de mise à disposition", ASSURANCE: "Assurances", SUBVENTION: "Subventions", BANQUE: "Banque", RAPPORT: "Rapports et comptes annuels", AUTRE: "Autres" };
 const VIS: Record<string, [string, string]> = { BUREAU: ["Bureau", "bg-slate-100 text-slate-600"], INTERVENANTS: ["Intervenants", "bg-sky-100 text-sky-800"], ADHERENTS: ["Adhérents", "bg-emerald-100 text-emerald-700"], PUBLIC: ["Public (site)", "bg-amber-100 text-amber-800"] };
 
 /** Pièces qu'une association loi 1901 doit pouvoir produire (contrôle, subvention, banque, fédération). */
@@ -29,17 +29,17 @@ export default async function Documents() {
   const soon = new Date(Date.now() + 60 * 864e5);
   return (
     <div className="max-w-5xl space-y-5">
-      <PageHeader title="📁 Documents" subtitle="Registre administratif de l'association, avec qui peut voir quoi et les dates d'échéance." actions={admin && <a href="/api/ag" target="_blank" className="btn-secondary">🗳️ Kit assemblée générale</a>} />
+      <PageHeader title="Documents" subtitle="Registre administratif de l'association, avec qui peut voir quoi et les dates d'échéance." actions={admin && <a href="/api/ag" target="_blank" className="btn-secondary">Kit assemblée générale</a>} />
       {admin && (
-        <Card title="✔️ Conformité : pièces à tenir à jour">
-          <ul className="grid gap-1 text-sm sm:grid-cols-2">{CHECKLIST.map((c) => { const ok = docs.some((d) => d.category === c.cat && (!d.expiresAt || d.expiresAt > new Date())); return <li key={c.label} className="flex gap-2"><span>{ok ? "✅" : "⬜"}</span><span><b className="font-medium">{c.label}</b> <span className="text-xs text-slate-500">— {c.hint}</span></span></li>; })}</ul>
+        <Card title="Conformité : pièces à tenir à jour">
+          <ul className="grid gap-1 text-sm sm:grid-cols-2">{CHECKLIST.map((c) => { const ok = docs.some((d) => d.category === c.cat && (!d.expiresAt || d.expiresAt > new Date())); return <li key={c.label} className="flex gap-2"><span className={`w-4 shrink-0 font-semibold ${ok ? "text-emerald-700" : "text-slate-300"}`} aria-label={ok ? "à jour" : "manquant"}>{ok ? "✓" : "○"}</span><span><b className="font-medium">{c.label}</b> <span className="text-xs text-slate-500">— {c.hint}</span></span></li>; })}</ul>
         </Card>
       )}
       {Object.entries(CATS).map(([k, label]) => { const list = docs.filter((d) => d.category === k); if (!list.length) return null; return (
         <Card key={k} title={label}>
           <ul className="divide-y divide-slate-100 text-sm">{list.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center gap-2 py-2">
-              <a href={d.fileUrl ?? "#"} target="_blank" className="font-medium text-link-600 hover:underline">📄 {d.title}</a><span className="text-xs text-slate-500">{date(d.date)}</span>
+              <a href={d.fileUrl ?? "#"} target="_blank" className="font-medium text-link-600 hover:underline">{d.title}</a><span className="text-xs text-slate-500">{date(d.date)}</span>
               {d.expiresAt && <Badge className={d.expiresAt < new Date() ? "bg-rose-100 text-rose-700" : d.expiresAt < soon ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-500"}>échéance {date(d.expiresAt)}</Badge>}
               <span className="ml-auto flex items-center gap-2">{admin ? <form className="flex gap-1">{Object.entries(VIS).map(([v, [l, c]]) => <button key={v} formAction={setVisibility.bind(null, d.id, v)} className={`rounded-full px-2 py-0.5 text-[11px] ${d.visibility === v ? c : "text-slate-400 hover:bg-slate-50"}`}>{l}</button>)}</form> : <Badge className={VIS[d.visibility][1]}>{VIS[d.visibility][0]}</Badge>}
                 {admin && <form action={deleteDocument.bind(null, d.id)}><button className="text-xs text-slate-400 hover:text-rose-600">✕</button></form>}</span>

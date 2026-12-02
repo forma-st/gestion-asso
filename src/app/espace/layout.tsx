@@ -17,7 +17,7 @@ export default async function EspaceLayout({ children }: { children: React.React
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/api/logo?mark" alt="" className="h-8 w-8 rounded-lg" />
         <b className="truncate">{a.shortName || a.name}</b>
-        {u.role !== "ADHERENT" && <Link href="/gestion" className="ml-auto rounded-full bg-slate-100 px-3 py-1 text-xs">⚙️ Gestion</Link>}
+        {u.role !== "ADHERENT" && <Link href="/gestion" className="ml-auto rounded-full bg-slate-100 px-3 py-1 text-xs">Gestion</Link>}
       </header>
       <main className="mx-auto max-w-2xl px-4 py-5">{children}</main>
       <EspaceTabs unread={unread} />

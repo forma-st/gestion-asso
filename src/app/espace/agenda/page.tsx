@@ -21,11 +21,11 @@ export default async function Agenda() {
       <div className="card p-4"><AgendaShare token={token} renew={renewCalendarLink} /></div>
       {[...byMonth].map(([k, list]) => (
         <section key={k} className="space-y-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{month(list[0].start)}</h2>
+          <h2 className="text-sm font-semibold text-slate-600">{month(list[0].start)}</h2>
           {list.map((i) => (
             <div key={i.id} className={`card flex items-center gap-3 border-l-4 p-3 text-sm ${i.cancelled ? "opacity-60" : ""}`} style={{ borderLeftColor: i.kind === "EVENEMENT" ? "#f59e0b" : i.color }}>
-              <div className="w-16 shrink-0 text-xs capitalize text-slate-500">{day(i.start)}<div className="font-semibold text-slate-800">{time(i.start)}</div></div>
-              <div className="min-w-0 flex-1"><b className={i.cancelled ? "line-through" : ""}>{i.kind === "EVENEMENT" ? "🎉 " : ""}{i.title}</b>{i.location && <div className="truncate text-xs text-slate-500">{i.location}</div>}{i.description && <div className="text-xs text-amber-700">{i.description.split("\n")[0]}</div>}</div>
+              <div className="w-16 shrink-0 text-xs first-letter:uppercase text-slate-500">{day(i.start)}<div className="font-semibold text-slate-800">{time(i.start)}</div></div>
+              <div className="min-w-0 flex-1"><b className={i.cancelled ? "line-through" : ""}>{i.kind === "EVENEMENT" ? "" : ""}{i.title}</b>{i.location && <div className="truncate text-xs text-slate-500">{i.location}</div>}{i.description && <div className="text-xs text-amber-700">{i.description.split("\n")[0]}</div>}</div>
             </div>
           ))}
         </section>

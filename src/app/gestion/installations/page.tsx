@@ -15,7 +15,7 @@ export default async function Facilities() {
   const soon = new Date(Date.now() + 60 * 864e5);
   return (
     <div className="max-w-5xl space-y-5">
-      <PageHeader title="🏟️ Installations" subtitle="Salles, gymnases, dojos : accès, contacts et conventions de mise à disposition." />
+      <PageHeader title="Installations" subtitle="Salles, gymnases, dojos : accès, contacts et conventions de mise à disposition." />
       <div className="grid gap-3 sm:grid-cols-2">
         {list.map((f) => { const ag = f.agreements[0]; const exp = ag?.endDate; return (
           <Link key={f.id} href={`/gestion/installations/${f.id}`} className={`card block p-4 hover:shadow-md ${f.active ? "" : "opacity-50"}`}>

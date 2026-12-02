@@ -20,11 +20,11 @@ export default async function Messages() {
   const groups = admin ? await db.group.findMany({ where: { active: true, season: { current: true } }, select: { id: true, name: true } }) : [];
   return (
     <div className="max-w-4xl space-y-5">
-      <PageHeader title="💬 Messages" subtitle="Un fil par cours (créé automatiquement), des groupes sur mesure et un fil d'annonces." />
+      <PageHeader title="Messages" subtitle="Un fil par cours (créé automatiquement), des groupes sur mesure et un fil d'annonces." />
       <ul className="card divide-y divide-slate-100">
         {rows.map(({ c, n }) => (
           <li key={c.id}><Link href={`/gestion/messages/${c.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full text-lg" style={{ background: c.group ? `${c.group.color}22` : "#f1f5f9" }}>{c.kind === "ANNONCES" ? "📣" : c.kind === "GROUP" ? "🧘" : "💬"}</span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full text-lg" style={{ background: c.group ? `${c.group.color}22` : "#f1f5f9" }}>{c.kind === "ANNONCES" ? "" : c.kind === "GROUP" ? "" : ""}</span>
             <div className="min-w-0 flex-1"><div className="flex items-center gap-2"><b className="truncate">{c.name}</b><span className="text-xs text-slate-400">{c._count.members} membres</span></div>
               <div className="truncate text-sm text-slate-500">{c.messages[0] ? `${c.messages[0].user.name.split(" ")[0]} : ${c.messages[0].body}` : "Aucun message"}</div></div>
             <div className="text-right text-xs text-slate-400">{c.messages[0] && dateTime(c.messages[0].createdAt)}{n > 0 && <div className="ml-auto mt-1 w-fit rounded-full bg-rose-500 px-2 text-[#fff]">{n}</div>}</div>

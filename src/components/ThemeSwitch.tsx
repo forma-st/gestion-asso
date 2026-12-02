@@ -27,7 +27,7 @@ export function ThemeSwitch({ compact = false, full = false, vertical = false, c
   };
   if (cycle) {
     const next: Record<Mode, Mode> = { light: "dark", dark: "system", system: "light" };
-    return <button type="button" onClick={() => choose(next[mode])} aria-label={`Apparence : ${LABELS[mode]} (cliquer pour changer)`} title={`Apparence : ${LABELS[mode]}`} className="flex h-9 w-9 items-center justify-center rounded-xl text-[rgba(255,255,255,.7)] hover:bg-[rgba(255,255,255,.1)] hover:text-[#fff] [&_svg]:h-4 [&_svg]:w-4">{ICONS[mode]}</button>;
+    return <button type="button" onClick={() => choose(next[mode])} aria-label={`Apparence : ${LABELS[mode]} (cliquer pour changer)`} title={`Apparence : ${LABELS[mode]}`} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 [&_svg]:h-[18px] [&_svg]:w-[18px]">{ICONS[mode]}</button>;
   }
   return (
     <div role="radiogroup" aria-label="Apparence" className={`${full ? "grid w-full grid-cols-3" : vertical ? "inline-flex flex-col" : "inline-flex"} rounded-full border border-slate-200 bg-slate-100/70 p-0.5`}>

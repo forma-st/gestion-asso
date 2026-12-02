@@ -2,10 +2,10 @@ import Link from "next/link";
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {subtitle && <div className="mt-1 text-sm text-slate-500">{subtitle}</div>}
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-3xl">
+        <h1 className="text-[1.85rem] leading-tight">{title}</h1>
+        {subtitle && <div className="mt-1.5 text-[15px] leading-relaxed text-slate-600">{subtitle}</div>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -20,8 +20,8 @@ export function Card({ title, actions, children, className = "" }: { title?: str
   return (
     <section className={`card ${className}`}>
       {title && (
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-          <h2 className="font-semibold">{title}</h2>
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
+          <h2 className="text-[17px] font-semibold">{title}</h2>
           {actions}
         </div>
       )}
@@ -36,8 +36,8 @@ export function Empty({ children }: { children: React.ReactNode }) {
 
 export function Back({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="mb-3 inline-block text-sm text-slate-500 hover:text-slate-800">
-      ← {children}
+    <Link href={href} className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-900">
+      ‹ {children}
     </Link>
   );
 }

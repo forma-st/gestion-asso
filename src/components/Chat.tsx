@@ -21,7 +21,7 @@ export function Chat({ messages, post, canPost, staff, onRead, onPin, onDelete, 
   const pinned = messages.filter((m) => m.pinned);
   return (
     <div className="flex flex-col">
-      {pinned.length > 0 && <div className="mb-3 space-y-1">{pinned.map((m) => <div key={m.id} className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">📌 <span className="whitespace-pre-line">{m.body}</span></div>)}</div>}
+      {pinned.length > 0 && <div className="mb-3 space-y-1">{pinned.map((m) => <div key={m.id} className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900"><span className="whitespace-pre-line">{m.body}</span></div>)}</div>}
       <div className="max-h-[60vh] min-h-[200px] space-y-2 overflow-y-auto pr-1">
         {messages.map((m) => (
           <div key={m.id} className={`group flex ${m.mine ? "justify-end" : ""}`}>

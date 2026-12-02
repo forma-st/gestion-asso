@@ -36,15 +36,15 @@ export default async function Planning({ searchParams }: { searchParams: Promise
   const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(d0); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); });
   return (
     <div className="max-w-5xl space-y-4">
-      <PageHeader title="📅 Séances" subtitle={`Semaine du ${longDate(from)}`} actions={<><Link href={`?w=${w - 1}`} className="btn-secondary">←</Link><Link href="?w=0" className="btn-secondary">Cette semaine</Link><Link href={`?w=${w + 1}`} className="btn-secondary">→</Link></>} />
+      <PageHeader title="Séances" subtitle={`Semaine du ${longDate(from)}`} actions={<><Link href={`?w=${w - 1}`} className="btn-secondary">←</Link><Link href="?w=0" className="btn-secondary">Cette semaine</Link><Link href={`?w=${w + 1}`} className="btn-secondary">→</Link></>} />
       {days.map((k) => {
         const list = byDay.get(k) ?? []; const ev = events.filter((e) => parisParts(e.start).key === k);
         if (!list.length && !ev.length) return null;
         return (
           <section key={k}>
-            <h2 className="mb-2 text-sm font-semibold capitalize text-slate-500">{longDate(fromParis(k, "12:00"))}</h2>
+            <h2 className="mb-2 text-sm font-semibold first-letter:uppercase text-slate-500">{longDate(fromParis(k, "12:00"))}</h2>
             <div className="space-y-2">
-              {ev.map((e) => <Link key={e.id} href={`/gestion/evenements/${e.id}`} className="card flex items-center gap-3 border-l-4 border-amber-400 p-3 text-sm"><span>🎉</span><b>{e.title}</b><span className="text-slate-500">{time(e.start)} · {e.location}</span></Link>)}
+              {ev.map((e) => <Link key={e.id} href={`/gestion/evenements/${e.id}`} className="card flex items-center gap-3 border-l-4 border-amber-500 p-3 text-sm"><b>{e.title}</b><span className="text-slate-500">{time(e.start)} · {e.location}</span></Link>)}
               {list.map((s) => {
                 const cancelled = s.status === "ANNULEE"; const past = s.end < new Date();
                 return (
@@ -54,7 +54,7 @@ export default async function Planning({ searchParams }: { searchParams: Promise
                       <b className={cancelled ? "line-through" : ""}>{s.group?.name ?? s.event?.title ?? s.note ?? "Séance"}</b>
                       <span className="text-slate-500">{s.group?.facility?.name}{s.replacement ? ` · remplacé(e) par ${s.replacement}` : s.group?.intervenant ? ` · ${s.group.intervenant.name}` : ""}</span>
                       {cancelled && <Badge className="bg-rose-100 text-rose-700">annulée{s.note && s.note !== "Annulée" ? ` : ${s.note}` : ""}</Badge>}
-                      <span className="ml-auto text-xs text-slate-500">{past ? `✅ ${s._count.attendances} présent(s)` : `🙋 ${s.rsvps.filter((r) => r.answer === "OUI").length} oui · ${s.rsvps.filter((r) => r.answer === "NON").length} non / ${s.group?._count.enrollments ?? 0}`}</span>
+                      <span className="ml-auto text-xs text-slate-500">{past ? `${s._count.attendances} présent(s)` : `${s.rsvps.filter((r) => r.answer === "OUI").length} oui · ${s.rsvps.filter((r) => r.answer === "NON").length} non / ${s.group?._count.enrollments ?? 0}`}</span>
                       {!cancelled && <Link href={`/pointage?s=${s.id}`} className="rounded-lg bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100">Pointer</Link>}
                     </div>
                     {!past && (
@@ -75,7 +75,7 @@ export default async function Planning({ searchParams }: { searchParams: Promise
         );
       })}
       {!sessions.length && !events.length && <p className="text-sm text-slate-500">Aucune séance cette semaine.</p>}
-      <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold text-link-600">📅 Partager l&apos;agenda</summary>
+      <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold text-link-600">Partager l&apos;agenda</summary>
         <div className="space-y-4 border-t border-slate-100 p-5 text-sm">
           <div><h3 className="mb-1 font-semibold">Mon agenda ({isAdmin(me) ? "tous les cours et événements" : "mes cours"})</h3><AgendaShare token={await calendarTokenFor(me.id)} renew={renewCalendarLink} /></div>
           <div><h3 className="mb-1 font-semibold">Adhérents</h3><p className="text-slate-600">Chaque adhérent retrouve l&apos;onglet <b>Agenda</b> dans son espace, avec son propre lien d&apos;abonnement : {a.agendaMembersAll ? "tous les cours publics de l'association" : "ses cours"} et les événements (sauf réunions internes).</p></div>

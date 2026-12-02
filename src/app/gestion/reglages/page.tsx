@@ -21,13 +21,13 @@ export default async function Settings() {
   ]);
   return (
     <div className="max-w-5xl space-y-6">
-      <PageHeader title="⚙️ Réglages" subtitle="Fiche de l'association, saisons et tarifs, bureau et intervenants." />
-      <Fold id="r-asso" title="🏛️ Association" summary={`${a.name}${a.rna ? ` · ${a.rna}` : ""}`} defaultOpen={!a.rna}><div className="p-4"><AssoForm a={a} hasLogo={!!logo} /></div></Fold>
+      <PageHeader title="Réglages" subtitle="Fiche de l'association, saisons et tarifs, bureau et intervenants." />
+      <Fold id="r-asso" title="Association" summary={`${a.name}${a.rna ? ` · ${a.rna}` : ""}`} defaultOpen={!a.rna}><div className="p-4"><AssoForm a={a} hasLogo={!!logo} /></div></Fold>
 
-      <Fold id="r-seasons" title="📆 Saisons, tarifs et fermetures" summary={seasons.find((x) => x.current)?.label ?? "aucune saison en cours"} defaultOpen={!seasons.length}>
+      <Fold id="r-seasons" title="Saisons, tarifs et fermetures" summary={seasons.find((x) => x.current)?.label ?? "aucune saison en cours"} defaultOpen={!seasons.length}>
         <div className="space-y-5 p-4">
           {seasons.map((se) => (
-            <Card key={se.id} title={`Saison ${se.label}${se.current ? " · en cours" : ""}`} actions={<form action={nextSeason.bind(null, se.id)}><button className="text-sm text-link-600 hover:underline">Préparer la saison suivante →</button></form>}>
+            <Card key={se.id} title={`Saison ${se.label}${se.current ? " · en cours" : ""}`} actions={<form action={nextSeason.bind(null, se.id)}><button className="text-sm text-link-600 hover:underline">Préparer la saison suivante</button></form>}>
               <div className="space-y-4 p-4">
                 <ActionForm action={saveSeason.bind(null, se.id)} submit="Enregistrer la saison" small className="grid items-end gap-2 sm:grid-cols-6">
                   <input name="label" defaultValue={se.label} className="input" aria-label="Nom" />
@@ -66,7 +66,7 @@ export default async function Settings() {
         </div>
       </Fold>
 
-      <Fold id="r-team" title="🧑‍🏫 Bureau et intervenants" summary={`${staff.length} compte(s)`}>
+      <Fold id="r-team" title="Bureau et intervenants" summary={`${staff.length} compte(s)`}>
         <div className="space-y-4 p-4">
           <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
             {staff.map((u) => (
@@ -74,7 +74,7 @@ export default async function Settings() {
                 <div className="min-w-0 flex-1"><div className="font-medium">{u.name}{u.boardRole ? ` · ${u.boardRole}` : ""}</div><div className="text-xs text-slate-500">{u.email}{u.passwordHash ? "" : " · invitation en attente"}</div></div>
                 <Badge className={u.role === "ADMIN" ? "bg-brand-50 text-brand-700" : "bg-emerald-100 text-emerald-700"}>{ROLES[u.role]}</Badge>
                 {u.id !== me.id && <>
-                  <form action={setUserRole.bind(null, u.id, u.role === "ADMIN" ? "INTERVENANT" : "ADMIN")}><button className="text-xs text-link-600 hover:underline">{u.role === "ADMIN" ? "→ intervenant" : "→ bureau"}</button></form>
+                  <form action={setUserRole.bind(null, u.id, u.role === "ADMIN" ? "INTERVENANT" : "ADMIN")}><button className="text-xs text-link-600 hover:underline">{u.role === "ADMIN" ? "intervenant" : "bureau"}</button></form>
                   {!u.passwordHash && <form action={resendInvite.bind(null, u.id)}><button className="text-xs text-link-600 hover:underline">Renvoyer l&apos;invitation</button></form>}
                   <form action={setUserActive.bind(null, u.id, !u.active)}><button className="text-xs text-slate-500 hover:underline">{u.active ? "Désactiver" : "Réactiver"}</button></form>
                 </>}

@@ -16,12 +16,12 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
   const sp = await searchParams;
   const seasons = await db.season.findMany({ orderBy: { start: "desc" } });
   const cur = seasons.find((x) => x.id === sp.s) ?? (await currentSeason());
-  if (!cur) return <PageHeader title="📊 Statistiques" subtitle="Créez d'abord une saison." />;
+  if (!cur) return <PageHeader title="Statistiques" subtitle="Créez d'abord une saison." />;
   const st = await seasonStats(cur.id);
   return (
     <div className="max-w-6xl space-y-5">
-      <PageHeader title="📊 Statistiques" subtitle="Les chiffres demandés par la mairie, le département, l'ANS et la fédération : effectifs, profils, communes, fréquentation, fidélité."
-        actions={<><form className="flex gap-2"><select name="s" defaultValue={cur.id} className="input">{seasons.map((x) => <option key={x.id} value={x.id}>Saison {x.label}</option>)}</select><button className="btn-secondary">Voir</button></form><a href={`/api/export/stats?s=${cur.id}`} className="btn-secondary">⬇️ Export (Excel)</a></>} />
+      <PageHeader title="Statistiques" subtitle="Les chiffres demandés par la mairie, le département, l'ANS et la fédération : effectifs, profils, communes, fréquentation, fidélité."
+        actions={<><form className="flex gap-2"><select name="s" defaultValue={cur.id} className="input">{seasons.map((x) => <option key={x.id} value={x.id}>Saison {x.label}</option>)}</select><button className="btn-secondary">Voir</button></form><a href={`/api/export/stats?s=${cur.id}`} className="btn-secondary">Export (Excel)</a></>} />
       <div className="grid gap-3 sm:grid-cols-5">
         <div className="card p-4"><div className="text-xs text-slate-500">Adhérents</div><div className="text-2xl font-semibold">{st.total}</div></div>
         <div className="card p-4"><div className="text-xs text-slate-500">Nouveaux</div><div className="text-2xl font-semibold">{st.newcomers}</div></div>
@@ -35,7 +35,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
         <Card title="Communes de résidence"><Bars rows={st.cities.slice(0, 8).map(([label, n]) => ({ label, n }))} total={st.total} />{st.cities.length > 8 && <p className="mt-2 text-xs text-slate-500">+ {st.cities.length - 8} autre(s) commune(s)</p>}</Card>
       </div>
       <Card title="Fréquentation des cours">
-        <table className="w-full text-sm"><thead className="text-left text-xs uppercase text-slate-500"><tr><th className="py-1">Cours</th><th className="text-right">Inscrits</th><th className="text-right">Remplissage</th><th className="text-right">Séances tenues</th><th className="text-right">Présents en moyenne</th><th className="text-right">Assiduité</th></tr></thead>
+        <table className="w-full text-sm"><thead className="text-left text-xs text-slate-500"><tr><th className="py-1">Cours</th><th className="text-right">Inscrits</th><th className="text-right">Remplissage</th><th className="text-right">Séances tenues</th><th className="text-right">Présents en moyenne</th><th className="text-right">Assiduité</th></tr></thead>
           <tbody className="divide-y divide-slate-100">{st.attendance.map((g) => <tr key={g.id}><td className="py-1.5">{g.name}</td><td className="text-right">{g.enrolled}{g.capacity ? ` / ${g.capacity}` : ""}</td><td className="text-right">{pct(g.fill)}</td><td className="text-right">{g.held}<span className="text-xs text-slate-400"> ({g.pointed} pointées)</span></td><td className="text-right">{g.avg.toFixed(1).replace(".", ",")}</td><td className={`text-right ${g.rate && g.rate < 0.5 ? "text-amber-700" : ""}`}>{pct(g.rate)}</td></tr>)}</tbody></table>
       </Card>
       {st.events.length > 0 && <Card title="Événements"><ul className="text-sm">{st.events.map((e) => <li key={e.title} className="flex justify-between py-0.5"><span>{e.title}</span><span className="text-slate-500">{e.participants} participant(s) · {e.volunteers} bénévole(s)</span></li>)}</ul></Card>}

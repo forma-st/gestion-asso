@@ -34,10 +34,10 @@ export default async function Bank() {
   const catOptions = CATEGORIES.filter((c) => c.type === "D").map((c) => <option key={c.id} value={c.id}>{c.id} · {c.label}</option>);
   return (
     <div className="max-w-6xl space-y-5">
-      <PageHeader title="🏦 Banque" subtitle="Prélèvements SEPA des cotisations et factures mensuelles, virements groupés aux intervenants, synchronisation du compte." actions={<Link href="/gestion/compta" className="btn-secondary">📒 Comptabilité</Link>} />
+      <PageHeader title="Banque" subtitle="Prélèvements SEPA des cotisations et factures mensuelles, virements groupés aux intervenants, synchronisation du compte." actions={<Link href="/gestion/compta" className="btn-secondary">Comptabilité</Link>} />
       {!ready && <p className="rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-900">Pour les prélèvements, renseignez l&apos;<b>IBAN</b> de l&apos;association et son <b>identifiant créancier SEPA (ICS)</b>, à demander à votre banque, dans <Link href="/gestion/reglages" className="underline">Réglages › Association</Link>.</p>}
 
-      <Card title={`⬇️ Prélèvements à préparer (${debits.length})`}>
+      <Card title={`Prélèvements à préparer (${debits.length})`}>
         {debits.length ? (
           <ActionForm action={prepareDebits} submit="Préparer la remise et prévenir les débiteurs" className="space-y-3">
             <table className="w-full text-sm"><tbody className="divide-y divide-slate-100">{withMandate.map(({ p, ok }) => <tr key={p.id} className={ok ? "" : "opacity-60"}><td className="w-8 py-1.5"><input type="checkbox" name="pid" value={p.id} defaultChecked={ok && (!p.dueDate || p.dueDate <= new Date(Date.now() + (prenotif + 7) * 864e5))} disabled={!ok} /></td><td>{who(p)}</td><td className="text-xs text-slate-500">{p.invoice?.number ?? p.label}</td><td className="text-xs">{p.dueDate ? `échéance ${date(p.dueDate)}` : ""}</td><td className="text-xs">{ok ? "" : <span className="text-amber-700">pas de mandat</span>}</td><td className="text-right tabular-nums">{eur(p.amount)}</td></tr>)}</tbody></table>
@@ -46,14 +46,14 @@ export default async function Bank() {
         ) : <p className="text-sm text-slate-500">Aucune échéance en prélèvement. Choisissez « Prélèvement SEPA » comme moyen de paiement d&apos;une adhésion (en 10 fois par exemple) ou d&apos;un contrat de facturation mensuelle.</p>}
       </Card>
 
-      {rejected.length > 0 && <Card title={`⚠️ Prélèvements rejetés (${rejected.length})`}><ul className="divide-y divide-slate-100 text-sm">{rejected.map((p) => <li key={p.id} className="flex items-center gap-3 py-1.5"><span className="flex-1">{who(p)} · {p.invoice?.number ?? p.label}</span><span className="text-xs text-rose-600">{p.rejectReason} ({date(p.rejectedAt)})</span><span className="tabular-nums">{eur(p.amount)}</span><form action={retryPayment.bind(null, p.id)}><button className="text-xs text-link-600 hover:underline">représenter</button></form></li>)}</ul></Card>}
+      {rejected.length > 0 && <Card title={`Prélèvements rejetés (${rejected.length})`}><ul className="divide-y divide-slate-100 text-sm">{rejected.map((p) => <li key={p.id} className="flex items-center gap-3 py-1.5"><span className="flex-1">{who(p)} · {p.invoice?.number ?? p.label}</span><span className="text-xs text-rose-600">{p.rejectReason} ({date(p.rejectedAt)})</span><span className="tabular-nums">{eur(p.amount)}</span><form action={retryPayment.bind(null, p.id)}><button className="text-xs text-link-600 hover:underline">représenter</button></form></li>)}</ul></Card>}
 
-      <Card title="📤 Remises et ordres de virement">
+      <Card title="Remises et ordres de virement">
         {batches.length ? <ul className="space-y-3">{batches.map((b) => (
           <li key={b.id} className="rounded-xl p-3 ring-1 ring-slate-200">
             <div className="flex flex-wrap items-center gap-2 text-sm"><b>{b.kind === "DEBIT" ? "Prélèvements" : "Virements"} du {date(b.executionDate)}</b><span className="text-xs text-slate-500">{b.count} opération(s) · {b.format} · {b.msgId}</span><span className="ml-auto font-semibold tabular-nums">{eur(b.total)}</span>
               <Badge className={b.status === "EXECUTEE" ? "bg-emerald-100 text-emerald-700" : b.status === "ANNULEE" ? "bg-slate-100 text-slate-500" : "bg-sky-100 text-sky-800"}>{b.status === "EXECUTEE" ? `exécutée${b.executedAt ? ` le ${date(b.executedAt)}` : ""}` : b.status === "ANNULEE" ? "annulée" : "à déposer"}</Badge></div>
-            {b.status === "PREPAREE" && <div className="mt-2 flex flex-wrap gap-3 text-sm"><a href={`/api/banque/${b.id}`} className="btn-secondary py-1.5">⬇️ Fichier XML pour la banque</a><form action={markBatchExecuted.bind(null, b.id)}><button className="btn-secondary py-1.5">✓ {b.kind === "DEBIT" ? "Crédit reçu" : "Virements partis"}</button></form><form action={cancelBatch.bind(null, b.id)}><button className="text-xs text-slate-500 hover:text-rose-600">annuler</button></form></div>}
+            {b.status === "PREPAREE" && <div className="mt-2 flex flex-wrap gap-3 text-sm"><a href={`/api/banque/${b.id}`} className="btn-secondary py-1.5">Fichier XML pour la banque</a><form action={markBatchExecuted.bind(null, b.id)}><button className="btn-secondary py-1.5">✓ {b.kind === "DEBIT" ? "Crédit reçu" : "Virements partis"}</button></form><form action={cancelBatch.bind(null, b.id)}><button className="text-xs text-slate-500 hover:text-rose-600">annuler</button></form></div>}
             {b.kind === "DEBIT" && b.status === "EXECUTEE" && <details className="mt-1 text-xs"><summary className="cursor-pointer text-link-600">détail et rejets</summary><ul className="mt-1">{b.payments.map((p) => <li key={p.id} className="flex flex-wrap items-center gap-2 py-0.5"><span className="flex-1">{who(p)} · {eur(p.amount)}</span>{p.rejectedAt ? <span className="text-rose-600">rejeté</span> : <ActionForm action={rejectPayment.bind(null, p.id)} submit="Rejet" small className="flex items-center gap-1"><input name="reason" placeholder="motif (AM04 provision…)" className="input py-0.5 text-xs" /></ActionForm>}</li>)}</ul></details>}
             {b.kind === "TRANSFER" && <p className="mt-1 text-xs text-slate-500">{b.transfers.map((t) => `${t.beneficiary} ${eur(t.amount)}`).join(" · ")}</p>}
           </li>))}</ul> : <p className="text-sm text-slate-500">Aucune remise.</p>}
@@ -61,7 +61,7 @@ export default async function Bank() {
       </Card>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title={`⬆️ Virements à émettre (${transfers.length})`}>
+        <Card title={`Virements à émettre (${transfers.length})`}>
           {transfers.length > 0 && <ActionForm action={prepareTransfers} submit="Préparer l'ordre de virements" small className="mb-4 space-y-2"><ul className="text-sm">{transfers.map((t) => <li key={t.id} className="flex items-center gap-2 py-1"><input type="checkbox" name="tid" value={t.id} defaultChecked /><span className="flex-1">{t.beneficiary} · <span className="text-xs text-slate-500">{t.label}</span></span><span className="tabular-nums">{eur(t.amount)}</span></li>)}</ul><input name="date" type="date" defaultValue={iso(businessDay(1))} className="input max-w-[11rem]" /></ActionForm>}
           <ActionForm action={addTransfer} submit="Ajouter" small reset className="grid gap-2 sm:grid-cols-2">
             <select name="userId" className="input"><option value="">Bénéficiaire hors équipe…</option>{staff.map((u) => <option key={u.id} value={u.id}>{u.name}{u.iban ? " (IBAN connu)" : ""}</option>)}</select>
@@ -75,7 +75,7 @@ export default async function Bank() {
           {transfers.length > 0 && <details className="mt-3 text-xs"><summary className="cursor-pointer text-slate-500">Retirer un virement de la liste</summary><ul className="mt-1">{transfers.map((t) => <li key={t.id} className="flex items-center gap-2 py-0.5"><span className="flex-1">{t.beneficiary} · {eur(t.amount)}</span><form action={deleteTransfer.bind(null, t.id)}><button className="text-rose-600 hover:underline">retirer</button></form></li>)}</ul></details>}
         </Card>
 
-        <Card title="🔄 Synchronisation du compte">
+        <Card title="Synchronisation du compte">
           {qontoConfigured() ? <>
             <p className="text-sm text-slate-600">Compte Qonto relié : les opérations sont récupérées chaque matin et rapprochées (factures, remises, écritures).{lastSync ? ` Dernière synchronisation : ${dateTime(lastSync.value)}.` : ""}</p>
             <ActionForm action={syncQonto} submit="Synchroniser maintenant" small className="mt-2"><></></ActionForm>
@@ -86,7 +86,7 @@ export default async function Bank() {
         </Card>
       </div>
 
-      <Card title={`✍️ Mandats SEPA actifs (${mandates.length})`}>
+      <Card title={`Mandats SEPA actifs (${mandates.length})`}>
         {mandates.length ? <table className="w-full text-sm"><tbody className="divide-y divide-slate-100">{mandates.map((m) => <tr key={m.id}><td className="py-1.5"><Link href={m.memberId ? `/gestion/adherents/${m.memberId}` : `/gestion/clients/${m.clientId}`} className="text-link-600 hover:underline">{m.member ? `${m.member.firstName} ${m.member.lastName}` : m.client?.name}</Link></td><td className="font-mono text-xs">{m.rum}</td><td className="font-mono text-xs">{maskIban(m.iban)}</td><td className="text-xs">signé le {date(m.signedAt)} · {m.recurrent ? (m.firstDoneAt ? "récurrent" : "1er prélèvement à venir") : "ponctuel"}</td><td className="text-right"><form action={revokeMandate.bind(null, m.id)}><button className="text-xs text-slate-400 hover:text-rose-600">révoquer</button></form></td></tr>)}</tbody></table>
           : <p className="text-sm text-slate-500">Aucun mandat. Ils s&apos;enregistrent depuis la fiche de l&apos;adhérent ou du client.</p>}
       </Card>

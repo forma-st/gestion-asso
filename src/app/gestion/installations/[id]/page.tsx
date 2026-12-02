@@ -19,7 +19,7 @@ export default async function FacilityPage({ params }: { params: Promise<{ id: s
   return (
     <div className="max-w-4xl space-y-5">
       <Back href="/gestion/installations">Installations</Back>
-      <PageHeader title={f.name} subtitle={[f.address, f.city, f.owner].filter(Boolean).join(" · ")} actions={f.address && <a href={`https://www.google.com/maps/search/${encodeURIComponent(`${f.address} ${f.city ?? ""}`)}`} target="_blank" className="btn-secondary">🗺️ Itinéraire</a>} />
+      <PageHeader title={f.name} subtitle={[f.address, f.city, f.owner].filter(Boolean).join(" · ")} actions={f.address && <a href={`https://www.google.com/maps/search/${encodeURIComponent(`${f.address} ${f.city ?? ""}`)}`} target="_blank" className="btn-secondary">Itinéraire</a>} />
       <Card title="Infos pratiques">
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
           <div><dt className="text-xs text-slate-500">Contact</dt><dd>{f.contactName ?? "—"} {f.contactPhone && <a href={`tel:${f.contactPhone}`} className="text-link-600">{f.contactPhone}</a>} {f.contactEmail && <a href={`mailto:${f.contactEmail}`} className="text-link-600">{f.contactEmail}</a>}</dd></div>
@@ -29,12 +29,12 @@ export default async function FacilityPage({ params }: { params: Promise<{ id: s
         <h3 className="mt-4 text-sm font-semibold">Créneaux utilisés</h3>
         <ul className="mt-1 text-sm">{f.groups.map((g) => <li key={g.id}><Link href={`/gestion/groupes/${g.id}`} className="hover:underline">{WEEKDAYS[g.weekday]} {g.startTime}–{g.endTime} · {g.name}</Link> <span className="text-xs text-slate-500">{g.season.label}{g.intervenant ? ` · ${g.intervenant.name}` : ""}</span></li>)}{!f.groups.length && <li className="text-slate-500">Aucun.</li>}</ul>
       </Card>
-      <Card title="📄 Conventions de mise à disposition">
+      <Card title="Conventions de mise à disposition">
         <ul className="divide-y divide-slate-100 text-sm">
           {f.agreements.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center gap-2 py-2"><b>{a.title}</b><span className="text-slate-500">du {date(a.startDate)}{a.endDate ? ` au ${date(a.endDate)}` : ""}</span>{a.endDate && a.endDate < new Date() && <Badge className="bg-rose-100 text-rose-700">expirée</Badge>}{a.fee ? <span className="text-xs">redevance {eur(a.fee)}</span> : <span className="text-xs text-emerald-700">gratuite</span>}
               {a.slots && <span className="w-full text-xs text-slate-500">Créneaux : {a.slots}</span>}
-              <span className="ml-auto flex gap-3 text-xs">{a.fileUrl && <a href={a.fileUrl} target="_blank" className="text-link-600 hover:underline">📎 document</a>}{admin && <form action={deleteAgreement.bind(null, a.id)}><button className="text-slate-400 hover:text-rose-600">supprimer</button></form>}</span></li>
+              <span className="ml-auto flex gap-3 text-xs">{a.fileUrl && <a href={a.fileUrl} target="_blank" className="text-link-600 hover:underline">document</a>}{admin && <form action={deleteAgreement.bind(null, a.id)}><button className="text-slate-400 hover:text-rose-600">supprimer</button></form>}</span></li>
           ))}
           {!f.agreements.length && <li className="py-2 text-slate-500">Aucune convention enregistrée.</li>}
         </ul>
@@ -48,7 +48,7 @@ export default async function FacilityPage({ params }: { params: Promise<{ id: s
             <label className="sm:col-span-2"><span className="label">Document signé (PDF)</span><input name="file" type="file" accept="application/pdf,image/*" className="input" /></label>
           </ActionForm></details>}
       </Card>
-      {admin && <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold">⚙️ Modifier</summary><div className="border-t border-slate-100 p-5"><ActionForm action={saveFacility.bind(null, f.id)} submit="Enregistrer"><FacilityFields f={f} /></ActionForm><form action={toggleFacility.bind(null, f.id)} className="mt-3"><button className="text-xs text-slate-500 hover:underline">{f.active ? "Ne plus utiliser" : "Réactiver"}</button></form></div></details>}
+      {admin && <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold">Modifier</summary><div className="border-t border-slate-100 p-5"><ActionForm action={saveFacility.bind(null, f.id)} submit="Enregistrer"><FacilityFields f={f} /></ActionForm><form action={toggleFacility.bind(null, f.id)} className="mt-3"><button className="text-xs text-slate-500 hover:underline">{f.active ? "Ne plus utiliser" : "Réactiver"}</button></form></div></details>}
     </div>
   );
 }

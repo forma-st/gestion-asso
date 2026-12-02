@@ -17,7 +17,7 @@ export default async function ChannelPage({ params }: { params: Promise<{ id: st
       <Back href="/gestion/messages">Messages</Back>
       <ChannelView id={id} user={me} />
       {ch && (
-        <details className="card"><summary className="cursor-pointer px-5 py-3 text-sm font-semibold">👥 Membres ({ch.members.length}) et réglages</summary>
+        <details className="card"><summary className="cursor-pointer px-5 py-3 text-sm font-semibold">Membres ({ch.members.length}) et réglages</summary>
           <div className="space-y-3 border-t border-slate-100 p-5">
             <ul className="flex flex-wrap gap-1.5 text-xs">{ch.members.map((m) => <li key={m.userId} className="flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5">{m.user.name}{ch.kind !== "GROUP" && <form action={removeFromChannel.bind(null, id, m.userId)}><button className="text-slate-400 hover:text-rose-600">✕</button></form>}</li>)}</ul>
             {ch.kind === "GROUP" ? <p className="text-xs text-slate-500">Fil de cours : les membres suivent automatiquement les inscriptions.</p> : (

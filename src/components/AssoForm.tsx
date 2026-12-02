@@ -26,7 +26,7 @@ export function AssoForm({ a, hasLogo }: { a: Asso; hasLogo: boolean }) {
       <section className="card space-y-3 p-5">
         <h2 className="font-semibold">Retrouver l&apos;association</h2>
         <p className="text-sm text-slate-500">Numéro RNA (W…) ou SIREN : nom, SIRET et adresse sont récupérés depuis les données publiques (data.gouv.fr).</p>
-        <div className="flex flex-wrap gap-2"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="W123456789 ou 123456789" className="input max-w-xs" /><button type="button" onClick={fill} disabled={busy || !q} className="btn-secondary">{busy ? "Recherche…" : "🔎 Remplir automatiquement"}</button></div>
+        <div className="flex flex-wrap gap-2"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="W123456789 ou 123456789" className="input max-w-xs" /><button type="button" onClick={fill} disabled={busy || !q} className="btn-secondary">{busy ? "Recherche…" : "Remplir automatiquement"}</button></div>
         {msg && <p className="text-sm text-slate-600">{msg}</p>}
       </section>
       <section className="card grid gap-4 p-5 sm:grid-cols-2">

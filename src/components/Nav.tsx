@@ -1,41 +1,78 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Icon } from "./Icon";
 import { ThemeSwitch } from "./ThemeSwitch";
 
-export type NavItem = { href: string; label: string; emoji: string; badge?: number };
+export type NavItem = { href: string; label: string; icon: string; badge?: number };
+export type NavGroup = { label: string; items: NavItem[] };
 
-/** Menu du back-office : colonne à gauche (ordinateur), barre défilante en haut (téléphone). */
-export function Nav({ items, user, assoName }: { items: NavItem[]; user: { name: string; role: string }; assoName: string }) {
+/** Menu du bureau : rail groupé à gauche (ordinateur), volet plein écran (téléphone). */
+export function Nav({ groups, user, assoName }: { groups: NavGroup[]; user: { name: string; role: string }; assoName: string }) {
   const path = usePathname();
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => { document.body.style.overflow = open ? "hidden" : ""; }, [open]);
   const on = (h: string) => (h === "/gestion" ? path === h : path === h || path.startsWith(h + "/"));
-  const link = (i: NavItem, mobile = false) => (
-    <Link key={i.href} href={i.href} className={`relative flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm whitespace-nowrap transition ${on(i.href) ? "nav-on font-medium text-white" : "text-[rgba(255,255,255,.82)] hover:bg-[rgba(255,255,255,.12)] hover:text-[#fff]"} ${mobile ? "" : "w-full"}`}>
-      <span aria-hidden className="text-base leading-none">{i.emoji}</span>{i.label}
-      {!!i.badge && <span className="ml-auto rounded-full bg-rose-500 px-1.5 text-[10px] font-semibold text-white">{i.badge}</span>}
+  const role = user.role === "ADMIN" ? "Bureau" : user.role === "INTERVENANT" ? "Intervenant" : "Adhérent";
+  const total = groups.flatMap((g) => g.items).reduce((a, i) => a + (i.badge ?? 0), 0);
+
+  const list = (
+    <nav aria-label="Menu" className="space-y-5">
+      {groups.map((g) => (
+        <div key={g.label}>
+          <p className="mb-1 px-2.5 text-xs font-medium text-slate-500">{g.label}</p>
+          <ul className="space-y-0.5">
+            {g.items.map((i) => (
+              <li key={i.href}>
+                <Link href={i.href} aria-current={on(i.href) ? "page" : undefined} className="rail-link">
+                  <Icon name={i.icon} className="h-[18px] w-[18px] shrink-0" />
+                  <span className="truncate">{i.label}</span>
+                  {!!i.badge && <span className="ml-auto rounded-md bg-rose-600 px-1.5 text-[11px] font-semibold leading-5 text-white" aria-label={`${i.badge} à traiter`}>{i.badge}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+  const account = (
+    <div className="flex items-center gap-2 border-t border-slate-200 pt-3">
+      <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold">{user.name}</div><div className="truncate text-xs text-slate-500">{role}</div></div>
+      <ThemeSwitch cycle />
+      <a href="/espace" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900" title="Mon espace adhérent" aria-label="Mon espace adhérent"><Icon name="user" className="h-[18px] w-[18px]" /></a>
+      <form action="/deconnexion" method="post"><button className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900" title="Se déconnecter" aria-label="Se déconnecter"><Icon name="logout" className="h-[18px] w-[18px]" /></button></form>
+    </div>
+  );
+  const brand = (
+    <Link href="/gestion" className="flex items-center gap-2.5 px-1.5">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/api/logo?mark=1" alt="" className="h-8 w-8 rounded-lg ring-1 ring-slate-200" />
+      <span className="min-w-0 truncate font-display text-[15px] font-semibold leading-tight">{assoName}</span>
     </Link>
   );
+
   return (
     <>
-      <header className="nav-navy sticky top-0 z-30 print:hidden md:hidden">
-        <div className="flex items-center justify-between px-4 pt-3 pb-2"><span className="font-semibold text-white">{assoName}</span><ThemeSwitch compact /></div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3">{items.map((i) => link(i, true))}</nav>
+      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-[color:var(--page-bg)]/95 px-4 py-2.5 backdrop-blur print:hidden md:hidden">
+        <div className="min-w-0 flex-1">{brand}</div>
+        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="menu-volet" className="relative flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold">
+          <Icon name="menu" className="h-4 w-4" />Menu{total > 0 && <span className="absolute -top-1.5 -right-1.5 h-3 w-3 rounded-full bg-rose-600 ring-2 ring-[color:var(--page-bg)]" aria-hidden />}
+        </button>
       </header>
-      <aside className="nav-navy sticky top-3 z-30 m-3 mr-0 hidden h-[calc(100vh-1.5rem)] w-60 shrink-0 flex-col rounded-[28px] py-4 shadow-[0_20px_50px_-20px_rgba(11,22,48,.7)] print:hidden md:flex">
-        <Link href="/gestion" className="mx-3 flex items-center gap-3 rounded-2xl bg-[#fff] p-2 shadow">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/api/logo?mark=1" alt="" className="h-9 w-9 rounded-xl" />
-          <span className="min-w-0 truncate text-sm font-semibold text-[#14213d]">{assoName}</span>
-        </Link>
-        <nav className="mt-4 flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-4 [scrollbar-width:none]">{items.map((i) => link(i))}</nav>
-        <div className="space-y-2 border-t border-[rgba(255,255,255,.12)] px-4 pt-3">
-          <ThemeSwitch full />
-          <div className="flex items-center gap-2 text-sm">
-            <div className="min-w-0 flex-1"><div className="truncate font-medium text-white">{user.name}</div><div className="truncate text-xs text-[rgba(255,255,255,.6)]">{user.role === "ADMIN" ? "Bureau" : user.role === "INTERVENANT" ? "Intervenant" : "Adhérent"}</div></div>
-            <a href="/espace" className="rounded-lg px-2 py-1 text-xs text-[rgba(255,255,255,.7)] hover:bg-[rgba(255,255,255,.1)]" title="Mon espace adhérent">👤</a>
-            <form action="/deconnexion" method="post"><button className="rounded-lg px-2 py-1 text-xs text-[rgba(255,255,255,.7)] hover:bg-[rgba(255,255,255,.1)]" title="Se déconnecter">⎋</button></form>
-          </div>
+      {open && (
+        <div id="menu-volet" role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-[color:var(--page-bg)] px-4 pt-3 pb-6 md:hidden">
+          <div className="mb-4 flex items-center gap-3"><div className="min-w-0 flex-1">{brand}</div><button type="button" onClick={() => setOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white" aria-label="Fermer le menu"><Icon name="close" className="h-5 w-5" /></button></div>
+          <div className="flex-1">{list}</div>
+          <div className="mt-6">{account}</div>
         </div>
+      )}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-5 border-r border-slate-200 px-3 py-4 print:hidden md:flex">
+        {brand}
+        <div className="-mx-1 flex-1 overflow-y-auto px-1 pl-3 [scrollbar-width:thin]">{list}</div>
+        {account}
       </aside>
     </>
   );

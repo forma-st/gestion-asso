@@ -48,7 +48,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
     <div className="max-w-5xl space-y-5">
       <Back href="/gestion/adherents">Adhérents</Back>
       <PageHeader title={`${m.firstName} ${m.lastName}`} subtitle={<>{age != null && `${age} ans · `}{m.city ?? ""}{m.archived && " · archivé"}{household.length > 0 && <> · foyer : {household.map((h, i) => <span key={h.id}>{i ? ", " : ""}<Link href={`/gestion/adherents/${h.id}`} className="text-link-600 hover:underline">{h.firstName}</Link></span>)}</>}</>}
-        actions={<>{m.phone && <a href={`tel:${m.phone}`} className="btn-secondary">📞 Appeler</a>}{m.email && <a href={`mailto:${m.email}`} className="btn-secondary">✉️ E-mail</a>}</>} />
+        actions={<>{m.phone && <a href={`tel:${m.phone}`} className="btn-secondary">Appeler</a>}{m.email && <a href={`mailto:${m.email}`} className="btn-secondary">E-mail</a>}</>} />
 
       <div className="grid gap-4 sm:grid-cols-4">
         <div className="card p-4"><div className="text-xs text-slate-500">Adhésion {season?.label}</div><div className="mt-1">{(() => { const ms = m.memberships.find((x) => x.seasonId === season?.id && x.status !== "ANNULEE"); return ms ? <Badge className={MEMBERSHIP_STATUSES[ms.status].color}>{MEMBERSHIP_STATUSES[ms.status].label}</Badge> : <span className="text-sm text-rose-600">non adhérent</span>; })()}</div></div>
@@ -58,7 +58,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           {admin && !m.user?.passwordHash && m.email && <form action={inviteMember.bind(null, m.id)}><button className="mt-1 text-xs text-link-600 hover:underline">{m.user ? "Renvoyer l'invitation" : "Inviter dans l'espace adhérent"}</button></form>}</div>
       </div>
 
-      <Card title="📝 Adhésions et règlements">
+      <Card title="Adhésions et règlements">
         <div className="space-y-4">
           {m.memberships.map((ms) => {
             const paid = ms.payments.filter((p) => p.paidAt).reduce((x, p) => x + p.amount, 0);
@@ -108,7 +108,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         </div>
       </Card>
 
-      <Card title="🧘 Cours">
+      <Card title="Cours">
         <ul className="divide-y divide-slate-100 text-sm">
           {m.enrollments.map((e) => (
             <li key={e.id} className="flex flex-wrap items-center gap-2 py-2"><span className="h-3 w-3 rounded-full" style={{ background: e.group.color }} /><Link href={`/gestion/groupes/${e.group.id}`} className="font-medium hover:underline">{e.group.name}</Link><span className="text-slate-500">{WEEKDAYS[e.group.weekday]} {e.group.startTime} · {e.group.season.label}</span><Badge className="bg-slate-100 text-slate-600">{ENR[e.status]}</Badge>
@@ -120,18 +120,18 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
       </Card>
 
       {admin && (
-        <Card title="🏦 Prélèvement et paiement au mois">
+        <Card title="Prélèvement et paiement au mois">
           {m.mandates.length > 0 && <ul className="mb-3 space-y-1 text-sm">{m.mandates.map((x) => <li key={x.id} className={`flex flex-wrap items-center gap-2 ${x.status === "ACTIF" ? "" : "opacity-50"}`}><span className="font-mono text-xs">{x.rum}</span><span>{x.debtorName}</span><span className="font-mono text-xs">{maskIban(x.iban)}</span><span className="text-xs text-slate-500">signé le {date(x.signedAt)}{x.status !== "ACTIF" ? " · révoqué" : x.firstDoneAt ? " · déjà utilisé" : ""}</span>{x.status === "ACTIF" && <form action={revokeMandate.bind(null, x.id)}><button className="text-xs text-slate-400 hover:text-rose-600">révoquer</button></form>}</li>)}</ul>}
           <MandateForm memberId={m.id} defaultName={`${m.firstName} ${m.lastName}`} />
           <div className="mt-3 border-t border-slate-100 pt-3 text-sm">
-            {m.contracts.length ? <ul>{m.contracts.map((k) => <li key={k.id}>🔁 <Link href={`/gestion/facturation/${k.id}`} className="text-link-600 hover:underline">{k.label}</Link> <span className="text-xs text-slate-500">{MODES[k.mode]} · {eur(k.unitPrice)}{k.active ? "" : " · arrêté"}</span></li>)}</ul> : <p className="text-slate-500">Cours payés au mois (au lieu d&apos;une cotisation annuelle) : <Link href={`/gestion/facturation?member=${m.id}`} className="text-link-600 underline">créer une facturation mensuelle</Link>.</p>}
+            {m.contracts.length ? <ul>{m.contracts.map((k) => <li key={k.id}><Link href={`/gestion/facturation/${k.id}`} className="text-link-600 hover:underline">{k.label}</Link> <span className="text-xs text-slate-500">{MODES[k.mode]} · {eur(k.unitPrice)}{k.active ? "" : " · arrêté"}</span></li>)}</ul> : <p className="text-slate-500">Cours payés au mois (au lieu d&apos;une cotisation annuelle) : <Link href={`/gestion/facturation?member=${m.id}`} className="text-link-600 underline">créer une facturation mensuelle</Link>.</p>}
             {m.invoices.length > 0 && <p className="mt-1 text-xs text-slate-500">Factures : {m.invoices.map((i, k) => <span key={i.id}>{k ? ", " : ""}<Link href={`/gestion/factures/${i.id}`} className="text-link-600 hover:underline">{i.number ?? "brouillon"}</Link></span>)}</p>}
           </div>
         </Card>
       )}
 
       {admin ? (
-        <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold">🪪 Fiche et coordonnées</summary>
+        <details className="card"><summary className="cursor-pointer px-5 py-3 font-semibold">Fiche et coordonnées</summary>
           <div className="border-t border-slate-100 p-5"><ActionForm action={saveMember.bind(null, m.id)} submit="Enregistrer"><MemberFields m={m} households={(await db.member.findMany({ where: { archived: false, id: { not: m.id } }, orderBy: { lastName: "asc" }, select: { id: true, firstName: true, lastName: true } })).map((x) => ({ id: x.id, name: `${x.lastName} ${x.firstName}` }))} /></ActionForm>
             <p className="mt-3 text-xs text-slate-500">Consentement RGPD : {m.rgpdConsentAt ? dateTime(m.rgpdConsentAt) : "non recueilli"} · fiche créée le {date(m.createdAt)}</p>
             <div className="mt-3 flex gap-4 text-xs"><form action={archiveMember.bind(null, m.id, !m.archived)}><button className="text-slate-500 hover:underline">{m.archived ? "Désarchiver" : "Archiver (ne fait plus partie de l'asso)"}</button></form>
@@ -139,7 +139,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           </div>
         </details>
       ) : (
-        <Card title="Contacts"><p className="text-sm">{m.phone ?? "—"} · {m.email ?? "—"}</p>{m.emergencyName && <p className="mt-1 text-sm">🚑 {m.emergencyName} {m.emergencyPhone}</p>}{m.guardianName && <p className="mt-1 text-sm">👪 {m.guardianName} {m.guardianPhone}</p>}</Card>
+        <Card title="Contacts"><p className="text-sm">{m.phone ?? "—"} · {m.email ?? "—"}</p>{m.emergencyName && <p className="mt-1 text-sm">{m.emergencyName} {m.emergencyPhone}</p>}{m.guardianName && <p className="mt-1 text-sm">{m.guardianName} {m.guardianPhone}</p>}</Card>
       )}
     </div>
   );

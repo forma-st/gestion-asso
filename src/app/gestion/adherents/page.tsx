@@ -32,8 +32,8 @@ export default async function Members({ searchParams }: { searchParams: Promise<
   const mails = list.map((m) => m.email).filter(Boolean).join(",");
   return (
     <div className="max-w-6xl">
-      <PageHeader title="👥 Adhérents" subtitle={`${list.length} fiche(s)${season ? ` · saison ${season.label}` : ""}`} actions={isAdmin(me) && <>
-        <a href={`/api/export/adherents?f=${f}`} className="btn-secondary">⬇️ Export CSV</a>
+      <PageHeader title="Adhérents" subtitle={`${list.length} fiche(s)${season ? ` · saison ${season.label}` : ""}`} actions={isAdmin(me) && <>
+        <a href={`/api/export/adherents?f=${f}`} className="btn-secondary">Export CSV</a>
         <Link href="/gestion/adherents/nouveau" className="btn-primary">+ Nouvel adhérent</Link>
       </>} />
       <form className="mb-3 flex flex-wrap items-center gap-2">
@@ -45,13 +45,13 @@ export default async function Members({ searchParams }: { searchParams: Promise<
       <div className="mb-4 flex flex-wrap gap-2">{tab("saison", "Saison en cours")}{tab("tous", "Tous")}{tab("anciens", "À relancer (non réinscrits)")}{tab("sante", "Certificat manquant / ancien")}{isAdmin(me) && tab("archives", "Archives")}</div>
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500"><tr><th className="px-4 py-2">Nom</th><th className="px-4 py-2">Contact</th><th className="px-4 py-2">Cours</th><th className="px-4 py-2">Adhésion</th><th className="px-4 py-2">Santé</th></tr></thead>
+          <thead className="bg-slate-50 text-left text-xs text-slate-500"><tr><th className="px-4 py-2">Nom</th><th className="px-4 py-2">Contact</th><th className="px-4 py-2">Cours</th><th className="px-4 py-2">Adhésion</th><th className="px-4 py-2">Santé</th></tr></thead>
           <tbody className="divide-y divide-slate-100">
             {list.map((m) => {
               const st = m.memberships[0]?.status; const age = ageAt(m.birthDate);
               return (
                 <tr key={m.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-2"><Link href={`/gestion/adherents/${m.id}`} className="font-medium text-link-600 hover:underline">{m.lastName} {m.firstName}</Link>{age != null && age < 18 && <Badge className="ml-2 bg-violet-100 text-violet-700">mineur</Badge>}{m.user?.passwordHash && <span title="Compte en ligne activé" className="ml-1">📱</span>}</td>
+                  <td className="px-4 py-2"><Link href={`/gestion/adherents/${m.id}`} className="font-medium text-link-600 hover:underline">{m.lastName} {m.firstName}</Link>{age != null && age < 18 && <Badge className="ml-2 bg-violet-100 text-violet-700">mineur</Badge>}{m.user?.passwordHash && <span title="Compte en ligne activé" className="ml-2 text-xs text-emerald-700">en ligne</span>}</td>
                   <td className="px-4 py-2 text-slate-600">{m.email && <a href={`mailto:${m.email}`} className="hover:underline">{m.email}</a>}<div className="text-xs">{m.phone}</div></td>
                   <td className="px-4 py-2"><div className="flex flex-wrap gap-1">{m.enrollments.map((e) => <span key={e.id} className="rounded-full px-2 py-0.5 text-xs" style={{ background: `${e.group.color}22`, color: e.group.color }}>{e.group.name}{e.status !== "ACTIF" ? ` (${e.status.toLowerCase()})` : ""}</span>)}</div></td>
                   <td className="px-4 py-2">{st ? <Badge className={MEMBERSHIP_STATUSES[st].color}>{MEMBERSHIP_STATUSES[st].label}</Badge> : <span className="text-xs text-slate-400">—</span>}</td>
@@ -63,7 +63,7 @@ export default async function Members({ searchParams }: { searchParams: Promise<
           </tbody>
         </table>
       </div>
-      {mails && <p className="mt-3 text-sm"><a href={`mailto:?bcc=${mails}`} className="text-link-600 hover:underline">✉️ Écrire à cette sélection ({list.filter((m) => m.email).length})</a> <span className="text-slate-400">· en copie cachée</span></p>}
+      {mails && <p className="mt-3 text-sm"><a href={`mailto:?bcc=${mails}`} className="text-link-600 hover:underline">Écrire à cette sélection ({list.filter((m) => m.email).length})</a> <span className="text-slate-400">· en copie cachée</span></p>}
       {isAdmin(me) && (
         <details className="mt-6"><summary className="cursor-pointer text-sm text-link-600">Importer un fichier d&apos;adhérents (CSV / Excel enregistré en CSV)</summary>
           <div className="card mt-2 p-4"><p className="mb-2 text-xs text-slate-500">Première ligne : Prénom ; Nom ; E-mail ; Téléphone ; Naissance (jj/mm/aaaa) ; Adresse ; CP ; Ville. Les doublons sont ignorés.</p>

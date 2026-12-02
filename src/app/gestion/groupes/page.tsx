@@ -24,10 +24,10 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
   const days = [...new Set(groups.map((g) => g.weekday))];
   return (
     <div className="max-w-6xl space-y-5">
-      <PageHeader title="🧘 Cours et groupes" subtitle="Créneaux hebdomadaires : les séances de la saison sont créées automatiquement (hors vacances)." actions={<form className="flex gap-2"><select name="s" defaultValue={seasonId} className="input">{seasons.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select><button className="btn-secondary">Voir</button></form>} />
+      <PageHeader title="Cours et groupes" subtitle="Créneaux hebdomadaires : les séances de la saison sont créées automatiquement (hors vacances)." actions={<form className="flex gap-2"><select name="s" defaultValue={seasonId} className="input">{seasons.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select><button className="btn-secondary">Voir</button></form>} />
       {days.map((d) => (
         <section key={d}>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">{WEEKDAYS[d]}</h2>
+          <h2 className="mb-2 text-sm font-semibold text-slate-600">{WEEKDAYS[d]}</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {groups.filter((g) => g.weekday === d).map((g) => {
               const done = g.sessions.length; const avg = done ? g.sessions.reduce((a, x) => a + x._count.attendances, 0) / done : 0;
@@ -37,9 +37,9 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
                   <div className="mt-1 text-sm text-slate-500">{[g.activity, g.level, g.facility?.name].filter(Boolean).join(" · ")}</div>
                   <div className="mt-1 text-sm text-slate-500">{g.intervenant ? `avec ${g.intervenant.name}` : "intervenant à définir"}</div>
                   <div className="mt-3 flex flex-wrap gap-3 text-xs">
-                    <span className={g.capacity && g._count.enrollments >= g.capacity ? "font-semibold text-rose-600" : ""}>👥 {g._count.enrollments}{g.capacity ? ` / ${g.capacity}` : ""} inscrits</span>
-                    {g.enrollments.length > 0 && <span className="text-amber-700">⏳ {g.enrollments.length} en attente</span>}
-                    {done > 0 && <span>✅ {avg.toFixed(1)} présents en moyenne</span>}
+                    <span className={g.capacity && g._count.enrollments >= g.capacity ? "font-semibold text-rose-600" : ""}>{g._count.enrollments}{g.capacity ? ` / ${g.capacity}` : ""} inscrits</span>
+                    {g.enrollments.length > 0 && <span className="text-amber-700">{g.enrollments.length} en attente</span>}
+                    {done > 0 && <span>{avg.toFixed(1)} présents en moyenne</span>}
                   </div>
                 </Link>
               );
