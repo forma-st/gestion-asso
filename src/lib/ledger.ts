@@ -39,7 +39,7 @@ export async function syncPaymentEntry(paymentId: string) {
   if (!p.paidAt) { await db.entry.deleteMany({ where: { paymentId } }); return; }
   const who = p.membership?.member ?? p.member;
   const label = p.registration ? `${p.registration.event.title} — ${p.registration.name}` : p.invoice ? `Facture ${p.invoice.number} — ${p.invoice.clientName}` : `${p.label}${who ? ` — ${who.firstName} ${who.lastName}` : ""}`;
-  const category = p.registration ? "7088" : p.membership ? "756" : p.invoice ? (p.invoice.contract?.category ?? "706") : "758";
+  const category = p.registration ? "7088" : p.membership ? "756" : p.invoice ? (p.invoice.contract?.category ?? "706") : p.giftCardId ? "706" : "758";
   const data = { date: p.paidAt, label: label.slice(0, 200), amount: p.amount, category, account: accountOf(p.method), method: p.method, reference: p.reference, seasonId: p.membership?.seasonId ?? null, invoiceId: p.invoiceId };
   await db.entry.upsert({ where: { paymentId }, update: data, create: { ...data, paymentId } });
 }

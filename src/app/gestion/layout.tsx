@@ -9,9 +9,10 @@ export default async function GestionLayout({ children }: { children: React.Reac
   const u = await requireStaff();
   const a = await getAsso();
   const admin = u.role === "ADMIN";
-  const [pending, unread] = await Promise.all([
+  const [pending, unread, giftReq] = await Promise.all([
     admin ? db.membership.count({ where: { status: { in: ["PREINSCRIPTION", "EN_ATTENTE"] } } }) : 0,
     db.channelMember.findMany({ where: { userId: u.id }, select: { channelId: true, lastReadAt: true } }).then((m) => m.length ? db.message.count({ where: { OR: m.map((x) => ({ channelId: x.channelId, createdAt: { gt: x.lastReadAt } })), NOT: { userId: u.id } } }) : 0),
+    db.giftBooking.count({ where: { status: "DEMANDE" } }),
   ]);
   const groups: NavGroup[] = [
     { label: "Au quotidien", items: [
@@ -25,6 +26,7 @@ export default async function GestionLayout({ children }: { children: React.Reac
       ...(admin ? [{ href: "/gestion/adhesions", label: "Adhésions", icon: "form", badge: pending }] : []),
       { href: "/gestion/groupes", label: "Cours et groupes", icon: "lotus" },
       { href: "/gestion/evenements", label: "Événements", icon: "star" },
+      { href: "/gestion/bons-cadeaux", label: "Bons cadeaux", icon: "gift", badge: giftReq },
       ...(admin ? [{ href: "/gestion/benevolat", label: "Bénévolat", icon: "hand" }] : []),
     ] },
     ...(admin ? [{ label: "L'argent", items: [

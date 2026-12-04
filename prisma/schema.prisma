@@ -206,8 +206,10 @@ model Payment {
   batch           BankBatch?  @relation(fields: [batchId], references: [id], onDelete: SetNull)
   rejectedAt      DateTime?   // prélèvement rejeté / contesté
   rejectReason    String?
+  giftCardId      String?     // vente d'un bon cadeau
   createdAt       DateTime    @default(now())
 
+  @@index([giftCardId])
   @@index([paidAt])
   @@index([batchId])
   @@index([token])
@@ -662,4 +664,76 @@ model News {
   imageUrl  String?
   published Boolean  @default(true)
   date      DateTime @default(now())
+}
+
+// ---------------------------------------------------------------- bons cadeaux
+
+/// Modèle de bon cadeau (cours d'essai, carte de séances, cours particulier…)
+model GiftTemplate {
+  id             String     @id @default(cuid())
+  title          String
+  description    String?
+  price          Float
+  sessions       Int        @default(1)
+  validityMonths Int        @default(12)
+  mode           String     @default("COURS") // COURS : choisir une séance d'un cours | DEMANDE : dates souhaitées, fixées par le bureau
+  groupIds       String     @default("")      // cours accessibles (vide = tous)
+  emoji          String     @default("🎁")
+  color          String     @default("#3f6f5e")
+  active         Boolean    @default(true)
+  position       Int        @default(0)
+  createdAt      DateTime   @default(now())
+  cards          GiftCard[]
+}
+
+model GiftCard {
+  id             String        @id @default(cuid())
+  code           String        @unique
+  token          String        @unique
+  templateId     String?
+  template       GiftTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  title          String
+  description    String?
+  amount         Float
+  mode           String        @default("COURS")
+  groupIds       String        @default("")
+  sessions       Int           @default(1)
+  used           Int           @default(0)
+  status         String        @default("EN_ATTENTE") // EN_ATTENTE | ACTIF | UTILISE | ANNULE
+  buyerName      String
+  buyerEmail     String
+  buyerPhone     String?
+  recipientName  String
+  recipientEmail String?
+  message        String?
+  sendTo         String        @default("ACHETEUR")
+  sentAt         DateTime?
+  paidAt         DateTime?
+  method         String?
+  expiresAt      DateTime
+  source         String        @default("SITE")
+  memberId       String?       // fiche créée à la première réservation (pour le pointage)
+  notes          String?
+  createdAt      DateTime      @default(now())
+  bookings       GiftBooking[]
+
+  @@index([status])
+}
+
+model GiftBooking {
+  id        String    @id @default(cuid())
+  cardId    String
+  card      GiftCard  @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  sessionId String?   // séance de cours choisie
+  status    String    @default("CONFIRME") // DEMANDE | CONFIRME | FAIT | ANNULE
+  start     DateTime?
+  wishes    String?
+  name      String
+  email     String?
+  phone     String?
+  message   String?
+  createdAt DateTime  @default(now())
+
+  @@index([cardId])
+  @@index([sessionId])
 }
