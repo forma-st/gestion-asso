@@ -22,7 +22,7 @@ export default async function PublicEvent({ params, searchParams }: { params: Pr
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {e.imageUrl && <img src={e.imageUrl} alt="" className="mt-4 h-64 w-full rounded-3xl object-cover" />}
       <h1 className="mt-4 text-4xl font-semibold">{e.title}</h1>
-      <p className="mt-2 text-lg capitalize text-[#6b7570]">{longDate(e.start)} · {time(e.start)} – {time(e.end)}{e.location ? ` · 📍 ${e.location}` : ""}</p>
+      <p className="mt-2 text-lg capitalize text-[#6b7570]">{longDate(e.start)} · {time(e.start)} – {time(e.end)}{e.location ? ` · ${e.location}` : ""}</p>
       <div className="mt-4 flex flex-wrap gap-2 text-sm"><span className="rounded-full bg-[#f6f4ef] px-3 py-1">{e.price > 0 ? `${eur(e.price)} / personne` : "Gratuit"}</span>{left != null && <span className="rounded-full bg-[#f6f4ef] px-3 py-1">{left} place(s) restante(s)</span>}{e.volunteersNeeded > 0 && <span className="rounded-full bg-[#fff4e0] px-3 py-1">🙋 {vols} / {e.volunteersNeeded} bénévoles</span>}</div>
       {e.description && <p className="mt-6 whitespace-pre-line leading-relaxed text-[#36403c]">{e.description}</p>}
       {ok && <p className="mt-6 rounded-2xl bg-[#e7f4ee] px-4 py-3 text-[#1e6b4b]">✓ {ok === "benevole" ? "Merci pour votre aide ! Nous revenons vers vous pour l'organisation." : "Inscription enregistrée, à bientôt !"}</p>}

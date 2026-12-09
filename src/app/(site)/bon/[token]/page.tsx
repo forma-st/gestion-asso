@@ -23,14 +23,14 @@ export default async function GiftPage({ params }: { params: Promise<{ token: st
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-10">
       <section aria-label="Bon cadeau" className="relative overflow-hidden rounded-[28px] p-7 text-white shadow-xl" style={{ background: `radial-gradient(ellipse at 90% 0%, color-mix(in srgb, ${a.siteAccent} 55%, transparent), transparent 55%), linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 50%, #0e1a17))` }}>
-        <div aria-hidden className="absolute -top-4 -right-2 text-[110px] leading-none opacity-20">{g.template?.emoji ?? "🎁"}</div>
+        <div aria-hidden className="absolute -top-4 -right-2 text-[110px] leading-none opacity-20">{g.template?.emoji ?? ""}</div>
         <p className="text-xs tracking-[.25em] uppercase opacity-80">Bon cadeau · {a.name}</p>
         <h1 className="mt-3 max-w-md text-3xl leading-tight font-semibold">{g.title}</h1>
         <p className="mt-2 opacity-90">Pour <b>{g.recipientName}</b>, de la part de {g.buyerName}</p>
         {g.message && <p className="mt-4 max-w-md rounded-2xl bg-[rgba(255,255,255,.14)] p-3 text-sm italic">« {g.message} »</p>}
         <div className="mt-6 flex flex-wrap items-end justify-between gap-3"><div><div className="text-xs opacity-75">Code</div><div className="font-mono text-xl tracking-widest">{g.code}</div></div><div className="text-right text-sm opacity-90">{g.sessions > 1 ? `${g.sessions} séances · ` : ""}valable jusqu&apos;au {date(g.expiresAt)}</div></div>
       </section>
-      <div className="flex justify-center"><a href={`/api/bon/${g.token}/pdf`} className="site-btn-ghost">📄 Carte à imprimer (PDF)</a></div>
+      <div className="flex justify-center"><a href={`/api/bon/${g.token}/pdf`} className="site-btn-ghost">Carte à imprimer (PDF)</a></div>
       {g.status === "EN_ATTENTE" && <p className="site-card p-4 text-sm">Ce bon sera valable dès réception du règlement ({eur(g.amount)}).</p>}
       {g.status === "ANNULE" && <p className="site-card p-4 text-sm text-[#b42318]">Ce bon a été annulé.</p>}
       {g.status === "UTILISE" && <p className="site-card p-4 text-sm">Ce bon a été utilisé. Merci, et au plaisir de vous revoir sur le tapis !</p>}

@@ -17,18 +17,36 @@ export default async function Home() {
     db.document.findMany({ where: { visibility: "PUBLIC" }, orderBy: { date: "desc" }, take: 6 }),
   ]);
   const days = [...new Set(groups.map((g) => g.weekday))];
+  // la semaine à venir : ce qu'un visiteur veut savoir en premier (quel cours, quand, reste-t-il de la place)
+  const week = await db.session.findMany({ where: { groupId: { in: groups.map((g) => g.id) }, start: { gte: new Date(), lte: new Date(Date.now() + 7 * 864e5) } }, orderBy: { start: "asc" }, take: 6 });
   return (
     <main>
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0" style={{ background: a.heroImage ? `linear-gradient(90deg, rgba(20,30,28,.75), rgba(20,30,28,.2)), url(${a.heroImage}) center/cover` : `radial-gradient(ellipse at 80% 0%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 55%), linear-gradient(135deg, var(--site), color-mix(in srgb, var(--site) 60%, #0e1a17))` }} />
-        <div className="relative mx-auto max-w-6xl px-4 py-24 text-[#fff] sm:py-32">
-          <p className="text-sm uppercase tracking-[.25em] opacity-80">{a.name}</p>
-          <h1 className="mt-4 max-w-2xl text-4xl font-semibold leading-tight sm:text-6xl">{a.heroTitle}</h1>
-          <p className="mt-5 max-w-xl text-lg opacity-90">{a.heroText}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/adhesion" className="site-btn bg-[#fff] text-[var(--site)]" style={{ background: "#fff", color: "var(--site)" }}>{target?.preOpen && !target.openOnline ? "Je me préinscris" : "J'adhère en ligne"} →</Link>
-            <Link href="#cours" className="inline-flex items-center rounded-full border border-[rgba(255,255,255,.5)] px-5 py-3 font-semibold">Voir les cours</Link>
+      <section className="relative overflow-hidden text-[#fff]" style={{ background: a.heroImage ? `linear-gradient(90deg, color-mix(in srgb, var(--site) 92%, #000), color-mix(in srgb, var(--site) 55%, transparent)), url(${a.heroImage}) center/cover` : "var(--site)" }}>
+        <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 py-16 sm:py-20 lg:grid-cols-[1.1fr_minmax(0,1fr)]">
+          <div>
+            <p className="text-base font-medium opacity-85">{a.name}{a.city ? `, ${a.city}` : ""}</p>
+            <h1 className="mt-3 max-w-2xl text-4xl font-semibold leading-[1.05] sm:text-6xl">{a.heroTitle}</h1>
+            <p className="mt-5 max-w-xl text-lg opacity-90">{a.heroText}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/adhesion" className="site-btn" style={{ background: "#fff", color: "var(--site)" }}>{target?.preOpen && !target.openOnline ? "Me préinscrire" : "Adhérer en ligne"}</Link>
+              <Link href="#cours" className="inline-flex items-center rounded-full border border-[rgba(255,255,255,.55)] px-5 py-3 font-semibold hover:bg-[rgba(255,255,255,.1)]">Essayer un cours</Link>
+            </div>
           </div>
+          {week.length > 0 && (
+            <div className="rounded-2xl bg-[#fff] p-5 text-[#1f2a2a] shadow-[0_24px_60px_-30px_rgba(0,0,0,.55)]">
+              <h2 className="text-lg font-semibold">Cette semaine</h2>
+              <ul className="mt-3 divide-y divide-[#ece8df]">
+                {week.map((s) => { const g = groups.find((x) => x.id === s.groupId)!; const left = g.capacity != null ? g.capacity - g._count.enrollments : null; const off = s.status === "ANNULEE"; return (
+                  <li key={s.id} className={`flex items-center gap-4 py-3 ${off ? "opacity-55" : ""}`}>
+                    <div className="w-16 shrink-0 text-right"><div className="text-xs first-letter:uppercase text-[#6b7570]">{new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", timeZone: "Europe/Paris" }).format(s.start)}</div><div className="text-xl font-semibold tabular-nums">{time(s.start)}</div></div>
+                    <span className="h-10 w-1 shrink-0 rounded-full" style={{ background: g.color }} />
+                    <div className="min-w-0 flex-1"><div className={`font-semibold ${off ? "line-through" : ""}`}>{g.name}</div><div className="truncate text-sm text-[#6b7570]">{g.facility?.name}{g.level ? `, ${g.level.toLowerCase()}` : ""}</div></div>
+                    <span className="shrink-0 text-sm font-medium" style={{ color: off ? "#8a3b62" : left === 0 ? "#8a5f22" : "var(--site)" }}>{off ? "annulé" : left == null ? "" : left <= 0 ? "complet" : `${left} place${left > 1 ? "s" : ""}`}</span>
+                  </li>); })}
+              </ul>
+              <p className="mt-3 text-sm text-[#6b7570]">Premier cours d&apos;essai offert, tapis prêtés.</p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -45,7 +63,7 @@ export default async function Home() {
                     <li key={g.id} className="border-l-4 pl-3" style={{ borderColor: g.color }}>
                       <div className="flex items-baseline justify-between gap-2"><b>{g.name}</b><span className="text-sm tabular-nums text-[#6b7570]">{g.startTime} – {g.endTime}</span></div>
                       <div className="text-sm text-[#6b7570]">{[g.activity, g.level].filter(Boolean).join(" · ")}{g.intervenant ? ` · avec ${g.intervenant.name.split(" ")[0]}` : ""}</div>
-                      {g.facility && <div className="text-xs text-[#6b7570]">📍 {g.facility.name}{g.facility.city ? `, ${g.facility.city}` : ""}</div>}
+                      {g.facility && <div className="text-xs text-[#6b7570]">{g.facility.name}{g.facility.city ? `, ${g.facility.city}` : ""}</div>}
                       {g.description && <p className="mt-1 text-sm text-[#4b5550]">{g.description}</p>}
                       {full && <span className="mt-1 inline-block rounded-full bg-[#fdecea] px-2 py-0.5 text-xs text-[#b42318]">complet · liste d&apos;attente</span>}
                     </li>); })}
@@ -85,7 +103,7 @@ export default async function Home() {
             ))}
             {!events.length && <p className="text-[#6b7570]">Pas d&apos;événement prévu pour le moment.</p>}
           </div>
-          {a.agendaPublic && <p className="mt-4 text-sm text-[#6b7570]">📅 <a href={`${baseUrl().replace(/^https?:/, "webcal:")}/api/agenda/public.ics`} className="underline">Ajouter les cours et événements à mon agenda</a> (téléphone, Google Agenda, Outlook : mis à jour automatiquement).</p>}
+          {a.agendaPublic && <p className="mt-4 text-sm text-[#6b7570]"><a href={`${baseUrl().replace(/^https?:/, "webcal:")}/api/agenda/public.ics`} className="underline">Ajouter les cours et événements à mon agenda</a> (téléphone, Google Agenda, Outlook : mis à jour automatiquement).</p>}
         </div>
         <div>
           <h2 className="text-3xl font-semibold">Actualités</h2>
@@ -99,14 +117,14 @@ export default async function Home() {
       {docs.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-20">
           <h2 className="text-2xl font-semibold">Documents</h2>
-          <ul className="mt-4 flex flex-wrap gap-3">{docs.map((d) => <li key={d.id}><a href={d.fileUrl ?? "#"} target="_blank" className="site-btn-ghost text-sm">📄 {d.title}</a></li>)}</ul>
+          <ul className="mt-4 flex flex-wrap gap-3">{docs.map((d) => <li key={d.id}><a href={d.fileUrl ?? "#"} target="_blank" className="site-btn-ghost text-sm">{d.title}</a></li>)}</ul>
         </section>
       )}
 
       <section className="mx-auto max-w-6xl px-4 pt-20">
         <div className="site-card flex flex-wrap items-center gap-6 p-8" style={{ background: "color-mix(in srgb, var(--accent) 18%, #fff)" }}>
           <div className="flex-1"><h2 className="text-2xl font-semibold">Envie de nous rejoindre ?</h2><p className="mt-1 text-[#4b5550]">L&apos;adhésion se fait en ligne en 3 minutes. Vous pouvez aussi venir faire un cours d&apos;essai.</p></div>
-          <Link href="/adhesion" className="site-btn">J&apos;adhère →</Link>
+          <Link href="/adhesion" className="site-btn">Adhérer en ligne</Link>
         </div>
       </section>
     </main>

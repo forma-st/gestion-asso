@@ -25,7 +25,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <Link href="/adhesion" className="site-btn px-4 py-2 text-sm">Adhérer</Link>
         </div>
         <nav aria-label="Rubriques" className="flex gap-1 overflow-x-auto px-3 pb-2 text-sm text-[#4b5550] md:hidden [scrollbar-width:none]">
-          {[["/#cours", "Cours"], ...(a.showPrices ? [["/#tarifs", "Tarifs"]] : []), ["/#agenda", "Agenda"], ...pages.map((p) => [`/p/${p.slug}`, p.title]), ["/#contact", "Contact"]].map(([h, l]) => <Link key={h} href={h} className="shrink-0 rounded-full px-3 py-1.5 hover:bg-[rgba(0,0,0,.05)]">{l}</Link>)}
+          {[["/#cours", "Cours"], ...(a.showPrices ? [["/#tarifs", "Tarifs"]] : []), ["/#agenda", "Agenda"], ["/cadeau", "Offrir"], ...pages.map((p) => [`/p/${p.slug}`, p.title]), ["/#contact", "Contact"]].map(([h, l]) => <Link key={h} href={h} className="shrink-0 rounded-full px-3 py-1.5 hover:bg-[rgba(0,0,0,.05)]">{l}</Link>)}
         </nav>
       </header>
       {children}

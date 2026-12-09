@@ -15,7 +15,7 @@ export default async function Thanks({ searchParams }: { searchParams: Promise<{
   const paid = g.status !== "EN_ATTENTE";
   return (
     <main className="mx-auto max-w-xl px-4 py-16 text-center">
-      <div aria-hidden className="text-6xl">🎁</div>
+      
       <h1 className="mt-4 text-3xl font-semibold">Merci {g.buyerName.split(" ")[0]} !</h1>
       {paid ? <p className="mt-4 text-lg">Le bon « {g.title} » pour {g.recipientName} est réglé et {g.sendTo === "BENEFICIAIRE" ? `vient de partir chez ${g.recipientName}` : "vient de vous être envoyé par e-mail"}.</p>
         : paiement === "ok" || paiement === "verif" ? <p className="mt-4 text-lg">Paiement en cours de vérification : le bon arrive par e-mail dans un instant.</p>

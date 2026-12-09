@@ -8,7 +8,7 @@ export default async function Thanks({ searchParams }: { searchParams: Promise<{
   const a = await getAsso();
   return (
     <main className="mx-auto max-w-2xl px-4 py-20 text-center">
-      <div className="text-6xl">🙏</div>
+      
       <h1 className="mt-4 text-4xl font-semibold">Merci et bienvenue !</h1>
       {paye === "1" && <p className="mt-4 text-lg">Votre paiement est confirmé : votre adhésion est <b>validée</b>.</p>}
       {paye === "verif" && <p className="mt-4 text-lg">Votre paiement est en cours de vérification ; vous recevrez une confirmation par e-mail.</p>}
