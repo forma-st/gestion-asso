@@ -737,3 +737,18 @@ model GiftBooking {
   @@index([cardId])
   @@index([sessionId])
 }
+
+/// Échéancier de la vie associative (AG, déclarations, assurance, subventions…) avec rappels au bureau
+model Deadline {
+  id         String    @id @default(cuid())
+  title      String
+  category   String    @default("AUTRE") // AG | PREFECTURE | FINANCES | ASSURANCE | SUBVENTION | ADHESIONS | AUTRE
+  dueDate    DateTime
+  recurrence String    @default("ANNUELLE") // ANNUELLE | AUCUNE
+  docKind    String?   // document à générer pour cette échéance
+  notes      String?
+  doneAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([dueDate])
+}

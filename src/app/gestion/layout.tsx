@@ -40,6 +40,7 @@ export default async function GestionLayout({ children }: { children: React.Reac
     ] }] : []),
     { label: "L'association", items: [
       { href: "/gestion/installations", label: "Salles", icon: "pin" },
+      ...(admin ? [{ href: "/gestion/secretariat", label: "Secrétariat", icon: "clipboard" }] : []),
       { href: "/gestion/documents", label: "Documents", icon: "folder" },
       ...(admin ? [
         { href: "/gestion/statistiques", label: "Statistiques", icon: "pie" },

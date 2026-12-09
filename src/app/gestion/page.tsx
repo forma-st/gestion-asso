@@ -34,6 +34,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     db.event.findMany({ where: { end: { gte: now } }, orderBy: { start: "asc" }, take: 3, include: { _count: { select: { registrations: true } } } }),
     db.enrollment.count({ where: { status: "ATTENTE", group: { season: { current: true }, ...(me.role === "INTERVENANT" ? { intervenantId: me.id } : {}) } } }),
   ]);
+  const soonDeadlines = admin ? await db.deadline.findMany({ where: { doneAt: null, dueDate: { lte: new Date(+now + 30 * 864e5) } }, orderBy: { dueDate: "asc" } }) : [];
   const [lateInvoices, debitsToPrepare, draftInvoices, lr] = admin ? await Promise.all([
     db.invoice.count({ where: { kind: "FACTURE", status: "EMISE", dueDate: { lt: now } } }),
     db.payment.count({ where: { method: "PRELEVEMENT", paidAt: null, batchId: null, rejectedAt: null, dueDate: { lte: new Date(+now + 14 * 864e5) } } }),
@@ -48,6 +49,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     ...(toDeposit ? [{ k: "dep", href: "/gestion/paiements", text: `${toDeposit} chèque(s) / espèces à remettre en banque`, tone: "sky" }] : []),
     ...(dueSoon ? [{ k: "due", href: "/gestion/paiements", text: `${dueSoon} échéance(s) de paiement dépassée(s)`, tone: "amber" }] : []),
     ...(healthMissing ? [{ k: "h", href: "/gestion/adherents?f=sante", text: `${healthMissing} adhérent(s) sans certificat / attestation de santé`, tone: "amber" }] : []),
+    ...soonDeadlines.map((d) => ({ k: `dl${d.id}`, href: "/gestion/secretariat", text: `${d.title} : ${d.dueDate < now ? "en retard" : `le ${longDate(d.dueDate)}`}`, tone: d.dueDate < now ? "rose" : "amber" })),
     ...(lateInvoices ? [{ k: "li", href: "/gestion/factures?f=impayees", text: `${lateInvoices} facture(s) en retard de paiement`, tone: "rose" }] : []),
     ...(draftInvoices ? [{ k: "di", href: "/gestion/factures?f=brouillons", text: `${draftInvoices} facture(s) mensuelle(s) à vérifier et émettre`, tone: "sky" }] : []),
     ...(debitsToPrepare ? [{ k: "pr", href: "/gestion/banque", text: `${debitsToPrepare} prélèvement(s) SEPA à préparer`, tone: "sky" }] : []),

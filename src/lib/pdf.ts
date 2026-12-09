@@ -11,7 +11,8 @@ export type Block =
   | { t: "kv"; rows: [string, string][] }
   | { t: "table"; head: string[]; rows: string[][]; widths: number[]; right?: number[] }
   | { t: "space"; h: number }
-  | { t: "sign"; label: string };
+  | { t: "sign"; label: string }
+  | { t: "page" };
 
 /** Document A4 à l'en-tête de l'association (attestations, factures, reçus). */
 export async function buildPdf(blocks: Block[], opts: { footer?: string } = {}) {
@@ -76,13 +77,18 @@ export async function buildPdf(blocks: Block[], opts: { footer?: string } = {}) 
       row(b.head, bold, true);
       b.rows.forEach((r) => row(r, r[0]?.startsWith("Total") ? bold : font));
       y -= 8;
-    } else if (b.t === "sign") { need(70); page.drawText(clean(b.label), { x: M + W - 220, y, size: 10, font }); y -= 60; }
+    } else if (b.t === "page") { page = doc.addPage([595, 842]); y = 790; }
+    else if (b.t === "sign") { need(70); page.drawText(clean(b.label), { x: M + W - 220, y, size: 10, font }); y -= 60; }
   }
   doc.getPages().forEach(footer);
   return Buffer.from(await doc.save());
 }
 
-export const pdfResponse = (bytes: Buffer, name: string) => new Response(new Uint8Array(bytes), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${name}"` } });
+/** Nom de fichier : version ASCII de secours + nom accentué (RFC 5987), pour éviter « Ã » dans les navigateurs. */
+export const pdfResponse = (bytes: Buffer, name: string) => {
+  const ascii = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7e]/g, "").replace(/"/g, "");
+  return new Response(new Uint8Array(bytes), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}` } });
+};
 
 /** Montant en toutes lettres (reçus fiscaux). */
 export function inWords(n: number) {

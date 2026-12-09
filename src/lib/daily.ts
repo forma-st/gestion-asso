@@ -80,6 +80,13 @@ export async function runDaily() {
     }
   }
 
+  // 10 bis. échéancier de la vie associative : rappel 30 et 7 jours avant, puis le jour même
+  for (const dl of await db.deadline.findMany({ where: { doneAt: null, dueDate: { lte: new Date(+now + 30 * 864e5) } } })) {
+    const days = Math.ceil((+dl.dueDate - +now) / 864e5);
+    const step = days <= 0 ? "jour" : days <= 7 ? "7" : "30";
+    await once(`deadline:${dl.id}:${step}`, () => notify(admins, { type: "SYSTEM", title: days <= 0 ? `Échéance aujourd'hui ou dépassée : ${dl.title}` : `${dl.title} : dans ${days} jour(s), le ${longDate(dl.dueDate)}`, body: dl.notes, link: "/gestion/secretariat" }));
+  }
+
   // 10. seuil des recettes lucratives (franchise des impôts commerciaux) : alerte à 80 % puis au dépassement
   const lr = await lucrativeRevenue(now.getFullYear());
   for (const lvl of [0.8, 1]) if (lr.threshold && lr.ratio >= lvl) await once(`lucratif:${now.getFullYear()}:${lvl}`, () => notify(admins, { type: "SYSTEM", title: `Recettes lucratives ${now.getFullYear()} : ${eur(lr.amount)} (${Math.round(lr.ratio * 100)} % du seuil de ${eur(lr.threshold)})`, body: lvl === 1 ? "Seuil dépassé : l'association devient assujettie à la TVA pour ces activités. Voyez votre expert-comptable." : "Surveillez ces recettes : au-delà du seuil, TVA et facturation électronique s'appliquent.", link: "/gestion/factures" }));

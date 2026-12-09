@@ -29,7 +29,7 @@ export default async function Documents() {
   const soon = new Date(Date.now() + 60 * 864e5);
   return (
     <div className="max-w-5xl space-y-5">
-      <PageHeader title="Documents" subtitle="Registre administratif de l'association, avec qui peut voir quoi et les dates d'échéance." actions={admin && <a href="/api/ag" target="_blank" className="btn-secondary">Kit assemblée générale</a>} />
+      <PageHeader title="Documents" subtitle="Registre administratif de l'association, avec qui peut voir quoi et les dates d'échéance." actions={admin && <a href="/gestion/secretariat" className="btn-primary">Générer un document officiel</a>} />
       {admin && (
         <Card title="Conformité : pièces à tenir à jour">
           <ul className="grid gap-1 text-sm sm:grid-cols-2">{CHECKLIST.map((c) => { const ok = docs.some((d) => d.category === c.cat && (!d.expiresAt || d.expiresAt > new Date())); return <li key={c.label} className="flex gap-2"><span className={`w-4 shrink-0 font-semibold ${ok ? "text-emerald-700" : "text-slate-300"}`} aria-label={ok ? "à jour" : "manquant"}>{ok ? "✓" : "○"}</span><span><b className="font-medium">{c.label}</b> <span className="text-xs text-slate-500">— {c.hint}</span></span></li>; })}</ul>
