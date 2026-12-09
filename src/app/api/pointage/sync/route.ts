@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
-import { consumeBooking } from "@/lib/gifts";
+import { consumeBooking, releaseBooking } from "@/lib/gifts";
 
 type Mark = { sessionId: string; memberId: string; present: boolean; at: string };
 
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     if (ex && ex.markedAt > when) continue;
     await db.attendance.upsert({ where: { sessionId_memberId: { sessionId: m.sessionId, memberId: m.memberId } }, update: { present: m.present, markedBy: u.name, markedAt: when }, create: { sessionId: m.sessionId, memberId: m.memberId, present: m.present, markedBy: u.name, markedAt: when } }).catch(() => null);
     // invité avec un bon cadeau : présent = une séance du bon consommée
-    if (m.present) { const gb = await db.giftBooking.findFirst({ where: { sessionId: m.sessionId, status: "CONFIRME", card: { memberId: m.memberId } } }); if (gb) await consumeBooking(gb.id); }
+    if (m.present) { const gb = await db.giftBooking.findFirst({ where: { sessionId: m.sessionId, status: "CONFIRME", card: { memberId: m.memberId } } }); if (gb) await consumeBooking(gb.id); } else await releaseBooking(m.sessionId, m.memberId);
     saved++;
   }
   return Response.json({ ok: true, saved });

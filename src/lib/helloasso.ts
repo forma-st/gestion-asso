@@ -33,7 +33,7 @@ export async function createCheckout(p: { amount: number; label: string; payer: 
     method: "POST",
     body: JSON.stringify({
       totalAmount: Math.round(p.amount * 100), initialAmount: Math.round(p.amount * 100), itemName: p.label.slice(0, 250),
-      backUrl: `${baseUrl()}${p.backPath}`, errorUrl: `${baseUrl()}${p.backPath}?paiement=erreur`, returnUrl: `${baseUrl()}/paiement/retour?k=${p.kind}&id=${p.id}`,
+      backUrl: `${baseUrl()}${p.backPath}`, errorUrl: `${baseUrl()}${p.backPath}${p.backPath.includes("?") ? "&" : "?"}paiement=erreur`, returnUrl: `${baseUrl()}/paiement/retour?k=${p.kind}&id=${p.id}`,
       containsDonation: false, payer: p.payer, metadata: { kind: p.kind, id: p.id },
     }),
   });
@@ -54,6 +54,10 @@ export async function confirmCheckout(checkoutId: string) {
   for (const pay of paid) {
     const ref = `HA:${pay.id}`;
     if (await db.payment.findFirst({ where: { externalRef: ref } })) continue;
+    // verrou : la page de retour et le webhook arrivent souvent à la même seconde
+    const lock = `lock:${ref}`;
+    try { await db.setting.create({ data: { key: lock, value: new Date().toISOString() } }); } catch { continue; }
+    try {
     const amount = pay.amount / 100;
     if (it.metadata.kind === "membership") {
       const m = await db.membership.findUnique({ where: { id: it.metadata.id } });
@@ -69,6 +73,7 @@ export async function confirmCheckout(checkoutId: string) {
       if (!r) continue;
       await addPayment({ registrationId: r.id, memberId: r.memberId, label: r.event.title, amount, method: "HELLOASSO", reference: `commande ${it.order?.id}`, paidAt: new Date(pay.date), externalRef: ref });
     }
+    } catch (e) { await db.setting.delete({ where: { key: lock } }).catch(() => {}); throw e; }
   }
   return { ok: true as const, kind: it.metadata.kind, id: it.metadata.id };
 }

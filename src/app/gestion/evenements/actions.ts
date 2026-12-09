@@ -19,7 +19,7 @@ export async function saveEvent(id: string | null, _: Res, f: FormData): Promise
   const ev = id ? await db.event.update({ where: { id }, data }) : await db.event.create({ data });
   if (!id && bool(f, "announce")) {
     const users = await db.user.findMany({ where: { active: true }, select: { id: true } });
-    await notify(users.map((u) => u.id), { type: "EVENT", title: `Nouvel événement : ${title}`, body: data.location, link: `/espace/evenements/${ev.id}` }, me.id);
+    await notify(users.map((u) => u.id), { type: "EVENT", title: `Nouvel événement : ${title}`, body: data.location, link: `/evenements/${ev.id}` }, me.id);
     const ann = await db.channel.findFirst({ where: { kind: "ANNONCES" } });
     if (ann) await db.message.create({ data: { channelId: ann.id, userId: me.id, body: `🎉 ${title}\n${data.description ?? ""}\nInscriptions dans votre espace.` } });
   }

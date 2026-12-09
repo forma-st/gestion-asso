@@ -39,7 +39,9 @@ export async function addDeadline(_: Res, f: FormData): Promise<Res> {
 /** Échéance faite : une échéance annuelle se reporte d'un an. */
 export async function completeDeadline(id: string) {
   await requireAdmin();
-  const d = await db.deadline.update({ where: { id }, data: { doneAt: new Date() } });
+  const r = await db.deadline.updateMany({ where: { id, doneAt: null }, data: { doneAt: new Date() } });
+  if (!r.count) return done();
+  const d = await db.deadline.findUniqueOrThrow({ where: { id } });
   if (d.recurrence === "ANNUELLE") {
     const next = new Date(d.dueDate); next.setUTCFullYear(next.getUTCFullYear() + 1);
     await db.deadline.create({ data: { title: d.title, category: d.category, dueDate: next, recurrence: d.recurrence, docKind: d.docKind, notes: d.notes } });

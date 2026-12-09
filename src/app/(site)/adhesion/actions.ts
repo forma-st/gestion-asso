@@ -11,7 +11,7 @@ import { rateLimit, requestInfo, tooMany } from "@/lib/security";
 import { notify } from "@/lib/notify";
 import { sendMail } from "@/lib/mail";
 import { baseUrl } from "@/lib/urls";
-import { syncGroupChannel } from "@/app/gestion/adherents/actions";
+import { syncGroupChannel } from "@/lib/channels";
 
 export type Res = { error?: string } | null;
 

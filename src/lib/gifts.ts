@@ -65,10 +65,15 @@ export async function sendGiftCard(cardId: string) {
 
 /** Bon réglé (au bureau ou en ligne) : valable, écriture en comptabilité, envoi. Idempotent. */
 export async function activateGiftCard(cardId: string, method: string, extra: { externalRef?: string; reference?: string } = {}) {
-  const upd = await db.giftCard.updateMany({ where: { id: cardId, status: "EN_ATTENTE" }, data: { status: "ACTIF", paidAt: new Date(), method } });
-  if (!upd.count) return false;
-  const g = await db.giftCard.findUniqueOrThrow({ where: { id: cardId } });
-  const pay = await db.payment.create({ data: { giftCardId: g.id, label: `Bon cadeau ${g.code} — ${g.title}`, amount: g.amount, method, paidAt: new Date(), reference: extra.reference ?? null, externalRef: extra.externalRef ?? null, token: randomBytes(18).toString("base64url") } });
+  // statut + paiement ensemble : jamais un bon « réglé » sans recette enregistrée
+  const res = await db.$transaction(async (tx) => {
+    const upd = await tx.giftCard.updateMany({ where: { id: cardId, status: "EN_ATTENTE" }, data: { status: "ACTIF", paidAt: new Date(), method } });
+    if (!upd.count) return null;
+    const g = await tx.giftCard.findUniqueOrThrow({ where: { id: cardId } });
+    return { g, pay: await tx.payment.create({ data: { giftCardId: g.id, label: `Bon cadeau ${g.code} — ${g.title}`, amount: g.amount, method, paidAt: new Date(), reference: extra.reference ?? null, externalRef: extra.externalRef ?? null, token: randomBytes(18).toString("base64url") } }) };
+  });
+  if (!res) return false;
+  const { g, pay } = res;
   await syncPaymentEntry(pay.id);
   await sendGiftCard(g.id);
   await notify(await admins(), { type: "SYSTEM", title: `🎁 Bon cadeau réglé : ${g.title}`, body: `${g.buyerName} pour ${g.recipientName} · ${eur(g.amount)}`, link: `/gestion/bons-cadeaux/${g.id}` });
@@ -117,4 +122,28 @@ export async function consumeBooking(bookingId: string) {
   const row = await db.giftBooking.findUniqueOrThrow({ where: { id: bookingId } });
   const g = await db.giftCard.update({ where: { id: row.cardId }, data: { used: { increment: 1 } } });
   if (g.used >= g.sessions) await db.giftCard.update({ where: { id: g.id }, data: { status: "UTILISE" } });
+}
+
+/** Pointage corrigé (présent -> absent) : la séance du bon est rendue. */
+export async function releaseBooking(sessionId: string, memberId: string) {
+  const b = await db.giftBooking.findFirst({ where: { sessionId, status: "FAIT", card: { memberId } } });
+  if (!b) return;
+  const r = await db.giftBooking.updateMany({ where: { id: b.id, status: "FAIT" }, data: { status: "CONFIRME" } });
+  if (!r.count) return;
+  const g = await db.giftCard.update({ where: { id: b.cardId }, data: { used: { decrement: 1 } } });
+  if (g.status === "UTILISE" && g.used < g.sessions) await db.giftCard.update({ where: { id: g.id }, data: { status: "ACTIF" } });
+}
+
+/** Séances annulées (annulation, fermeture) : les invités avec un bon sont libérés et prévenus pour choisir une autre date. */
+export async function releaseCancelledSessions(sessionIds: string[]) {
+  if (!sessionIds.length) return 0;
+  const list = await db.giftBooking.findMany({ where: { sessionId: { in: sessionIds }, status: "CONFIRME" }, include: { card: true } });
+  const sessions = await db.session.findMany({ where: { id: { in: [...new Set(list.map((b) => b.sessionId!))] } }, include: { group: true } });
+  for (const b of list) {
+    const se = sessions.find((x) => x.id === b.sessionId);
+    await db.giftBooking.update({ where: { id: b.id }, data: { status: "ANNULE" } });
+    if (b.card.memberId && b.sessionId) await db.rsvp.deleteMany({ where: { sessionId: b.sessionId, memberId: b.card.memberId } });
+    if (b.email && se) await sendMail({ to: b.email, subject: `Séance annulée : ${se.group?.name ?? "cours"}, ${longDate(se.start)}`, text: `Bonjour ${b.name.split(" ")[0]},\n\nLa séance ${se.group?.name ?? ""} du ${longDate(se.start)} à ${time(se.start)} est annulée. Votre bon reste valable : choisissez une autre date ici :\n${baseUrl()}/bon/${b.card.token}` });
+  }
+  return list.length;
 }

@@ -49,7 +49,7 @@ export async function billNow(id: string | null, _: Res, f: FormData): Promise<R
   const ids = id ? [id] : (await db.billingContract.findMany({ where: { active: true }, select: { id: true } })).map((c) => c.id);
   const out = { created: 0, skipped: [] as string[] };
   for (const cid of ids) {
-    const r = await billContract(cid, period);
+    const r = await billContract(cid, period, { rebill: !!id });
     if (r.created) out.created++; else if (id) out.skipped.push(r.reason ?? "");
   }
   revalidatePath("/gestion/facturation");

@@ -41,7 +41,7 @@ export default async function GiftPage({ params }: { params: Promise<{ token: st
           <ul className="space-y-3">{active.map((b) => { const s = sessionsOf.find((x) => x.id === b.sessionId); return (
             <li key={b.id} className="flex flex-wrap items-center gap-3 text-sm">
               <span className={`badge ${BOOKING_STATUSES[b.status].color}`}>{BOOKING_STATUSES[b.status].label}</span>
-              <span className="flex-1">{s ? <><b className="first-letter:uppercase">{longDate(s.start)} à {time(s.start)}</b> · {s.group?.name}{s.group?.facility ? ` · ${s.group.facility.name}` : ""}</> : `Disponibilités envoyées : ${b.wishes}`}</span>
+              <span className="flex-1">{s ? <><b className="first-letter:uppercase">{longDate(s.start)} à {time(s.start)}</b> · {s.group?.name}{s.group?.facility ? ` · ${s.group.facility.name}` : ""}</> : b.start ? <b className="first-letter:uppercase">{longDate(b.start)} à {time(b.start)}</b> : `Disponibilités envoyées : ${b.wishes}`}</span>
               {(!b.start || b.start.getTime() - Date.now() > 24 * 3600e3) && <form action={cancelMyBooking.bind(null, g.token, b.id)}><button className="text-xs text-[#6b7570] underline">changer de séance</button></form>}
             </li>); })}</ul>
           {active.some((b) => b.status === "CONFIRME") && <p className="mt-3 text-sm text-[#1e6b4b]">✓ Votre place est réservée. Arrivez 10 minutes avant, en tenue souple : les tapis sont prêtés.</p>}

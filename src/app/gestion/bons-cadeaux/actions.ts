@@ -57,7 +57,13 @@ export async function extendGift(id: string, _: Res, f: FormData): Promise<Res> 
   revalidatePath(`/gestion/bons-cadeaux/${id}`);
   return { ok: "Validité prolongée." };
 }
-export async function cancelGift(id: string) { await requireAdmin(); await db.giftCard.update({ where: { id }, data: { status: "ANNULE" } }); revalidatePath(`/gestion/bons-cadeaux/${id}`); }
+export async function cancelGift(id: string) {
+  await requireAdmin();
+  const g = await db.giftCard.update({ where: { id }, data: { status: "ANNULE" }, include: { bookings: { where: { status: { in: ["DEMANDE", "CONFIRME"] } } } } });
+  await db.giftBooking.updateMany({ where: { cardId: id, status: { in: ["DEMANDE", "CONFIRME"] } }, data: { status: "ANNULE" } });
+  if (g.memberId) await db.rsvp.deleteMany({ where: { memberId: g.memberId, sessionId: { in: g.bookings.map((b) => b.sessionId).filter((x): x is string => !!x) } } });
+  revalidatePath(`/gestion/bons-cadeaux/${id}`);
+}
 
 /** Inscription faite par le bureau (bénéficiaire qui appelle ou vient au cours). */
 export async function bookForRecipient(cardId: string, _: Res, f: FormData): Promise<Res> {

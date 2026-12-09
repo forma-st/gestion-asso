@@ -14,5 +14,10 @@ export async function GET(req: Request) {
     const g = await db.giftCard.findUnique({ where: { id: u.searchParams.get("id") ?? "" }, select: { token: true } });
     if (g) redirect(`/cadeau/merci?b=${g.token}&paiement=${ok ? "ok" : code === "succeeded" ? "verif" : "annule"}`);
   }
+  const state = ok ? "ok" : code === "succeeded" ? "verif" : "annule";
+  if (u.searchParams.get("k") === "registration") {
+    const r = await db.eventRegistration.findUnique({ where: { id: u.searchParams.get("id") ?? "" }, select: { eventId: true } });
+    if (r) redirect(`/evenements/${r.eventId}?paiement=${state}`);
+  }
   redirect(ok ? "/adhesion/merci?paye=1" : `/adhesion/merci?paye=${code === "succeeded" ? "verif" : "0"}`);
 }

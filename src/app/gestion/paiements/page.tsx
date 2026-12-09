@@ -21,8 +21,8 @@ export default async function Payments() {
     season ? db.payment.groupBy({ by: ["method"], where: { paidAt: { not: null }, membership: { seasonId: season.id } }, _sum: { amount: true }, _count: true }) : [],
   ]);
   const passSport = await db.payment.findMany({ where: { method: "PASS_SPORT", depositedAt: null }, include: inc });
-  const who = (p: (typeof recent)[number]) => p.membership ? `${p.membership.member.lastName} ${p.membership.member.firstName}` : p.registration ? `${p.registration.name} (${p.registration.event.title})` : p.member ? `${p.member.lastName} ${p.member.firstName}` : "—";
-  const link = (p: (typeof recent)[number]) => p.membership ? `/gestion/adherents/${p.membership.memberId}` : p.registration ? `/gestion/evenements/${p.registration.eventId}` : "#";
+  const who = (p: (typeof recent)[number]) => p.membership ? `${p.membership.member.lastName} ${p.membership.member.firstName}` : p.registration ? `${p.registration.name} (${p.registration.event.title})` : p.member ? `${p.member.lastName} ${p.member.firstName}` : p.label || "—";
+  const link = (p: (typeof recent)[number]) => p.membership ? `/gestion/adherents/${p.membership.memberId}` : p.registration ? `/gestion/evenements/${p.registration.eventId}` : p.giftCardId ? `/gestion/bons-cadeaux/${p.giftCardId}` : "#";
   const cash = toDeposit.filter((p) => p.method !== "PASS_SPORT");
   return (
     <div className="max-w-6xl space-y-5">

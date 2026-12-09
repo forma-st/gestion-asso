@@ -14,14 +14,15 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
   await requireAdmin();
   const sp = await searchParams;
   const period = previousPeriod();
-  const [contracts, clients, members, groups, recent] = await Promise.all([
+  const [contracts, clients, members, groups, recent, billed] = await Promise.all([
     db.billingContract.findMany({ orderBy: [{ active: "desc" }, { label: "asc" }], include: { client: true, member: true, group: true } }),
     db.client.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     db.member.findMany({ where: { archived: false }, orderBy: [{ lastName: "asc" }], select: { id: true, firstName: true, lastName: true } }),
     db.group.findMany({ where: { active: true, season: { end: { gte: new Date() } } }, orderBy: [{ weekday: "asc" }, { startTime: "asc" }], select: { id: true, name: true } }),
     db.invoice.findMany({ where: { contractId: { not: null } }, orderBy: { createdAt: "desc" }, take: 20 }),
+    db.invoice.findMany({ where: { period, contractId: { not: null }, status: { not: "ANNULEE" } }, select: { contractId: true } }),
   ]);
-  const preview = await Promise.all(contracts.filter((c) => c.active).map(async (c) => ({ c, ...(await contractLines(c, period)), done: recent.some((i) => i.contractId === c.id && i.period === period && i.status !== "ANNULEE") })));
+  const preview = await Promise.all(contracts.filter((c) => c.active).map(async (c) => ({ c, ...(await contractLines(c, period)), done: billed.some((i) => i.contractId === c.id) })));
   const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - i); return d.toISOString().slice(0, 7); });
   return (
     <div className="max-w-5xl space-y-5">

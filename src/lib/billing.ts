@@ -55,10 +55,10 @@ export async function contractLines(c: Contract, period: string) {
 }
 
 /** Facture le mois d'un contrat (une seule facture par contrat et par mois). */
-export async function billContract(contractId: string, period: string, opts: { force?: boolean } = {}) {
+export async function billContract(contractId: string, period: string, opts: { force?: boolean; rebill?: boolean } = {}) {
   const c = await db.billingContract.findUniqueOrThrow({ where: { id: contractId }, include: { client: true, member: true, group: true } });
-  const existing = await db.invoice.findFirst({ where: { contractId, period, status: { not: "ANNULEE" } } });
-  if (existing) return { invoice: existing, created: false, reason: "déjà facturé" };
+  const existing = await db.invoice.findFirst({ where: { contractId, period, ...(opts.rebill ? { status: { not: "ANNULEE" } } : {}) } });
+  if (existing) return { invoice: existing, created: false, reason: existing.status === "ANNULEE" ? "facture annulée par un avoir" : "déjà facturé" };
   const { lines, notes, total } = await contractLines(c, period);
   if (!lines.length || total <= 0) return { invoice: null, created: false, reason: notes[0] ?? "rien à facturer" };
   const who = c.clientId ? await clientSnapshot(c.clientId) : c.member ? {

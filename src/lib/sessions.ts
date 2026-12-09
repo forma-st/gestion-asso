@@ -31,7 +31,12 @@ export async function generateSessions(groupId: string, fromDate = new Date()) {
 
 /** Applique une fermeture : annule les séances concernées (sans supprimer les présences déjà pointées). */
 export async function applyClosure(seasonId: string, start: Date, end: Date) {
-  return db.session.updateMany({ where: { group: { seasonId }, start: { gte: start, lte: end }, attendances: { none: {} } }, data: { status: "ANNULEE", note: "Fermeture" } });
+  const where = { group: { seasonId }, start: { gte: start, lte: end }, attendances: { none: {} } };
+  const ids = (await db.session.findMany({ where, select: { id: true } })).map((x) => x.id);
+  const r = await db.session.updateMany({ where: { id: { in: ids } }, data: { status: "ANNULEE", note: "Fermeture" } });
+  const { releaseCancelledSessions } = await import("./gifts");
+  await releaseCancelledSessions(ids);
+  return r;
 }
 
 /** Prochaine séance prévue d'un cours. */

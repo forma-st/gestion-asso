@@ -30,7 +30,7 @@ export default async function Bank() {
   ]);
   const who = (p: { member: { firstName: string; lastName: string } | null; membership: { member: { firstName: string; lastName: string } } | null; invoice: { clientName: string } | null }) => p.invoice?.clientName ?? (p.member ? `${p.member.firstName} ${p.member.lastName}` : p.membership ? `${p.membership.member.firstName} ${p.membership.member.lastName}` : "—");
   const ready = icsOk(a.sepaIcs) && ibanOk(a.iban);
-  const withMandate = await Promise.all(debits.map(async (p) => ({ p, ok: !!p.mandate || !!(await db.sepaMandate.findFirst({ where: { status: "ACTIF", OR: [...(p.memberId ?? p.membership?.memberId ?? p.invoice?.memberId ? [{ memberId: (p.memberId ?? p.membership?.memberId ?? p.invoice?.memberId)! }] : []), ...(p.invoice?.clientId ? [{ clientId: p.invoice.clientId }] : [])] } })) })));
+  const withMandate = debits.map((p) => { const mid = p.memberId ?? p.membership?.memberId ?? p.invoice?.memberId ?? null; const cid = p.invoice?.clientId ?? null; return { p, ok: !!p.mandate || mandates.some((m) => (mid && m.memberId === mid) || (cid && m.clientId === cid)) }; });
   const catOptions = CATEGORIES.filter((c) => c.type === "D").map((c) => <option key={c.id} value={c.id}>{c.id} · {c.label}</option>);
   return (
     <div className="max-w-6xl space-y-5">

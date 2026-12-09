@@ -1,4 +1,5 @@
 "use server";
+import { releaseCancelledSessions } from "@/lib/gifts";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -9,7 +10,7 @@ import { generateSessions } from "@/lib/sessions";
 import { notify } from "@/lib/notify";
 import { sendMail } from "@/lib/mail";
 import { getAsso } from "@/lib/association";
-import { syncGroupChannel } from "../adherents/actions";
+import { syncGroupChannel } from "@/lib/channels";
 
 export type Res = { error?: string; ok?: string } | null;
 
@@ -71,6 +72,7 @@ export async function cancelSession(sessionId: string, _: Res, f: FormData): Pro
   if (me.role !== "ADMIN" && se.group?.intervenantId !== me.id) return { error: "Seul l'intervenant du cours ou le bureau peut annuler." };
   const reason = s(f, "reason", 300) ?? "";
   await db.session.update({ where: { id: sessionId }, data: { status: "ANNULEE", note: reason || "Annulée" } });
+  await releaseCancelledSessions([sessionId]);
   const a = await getAsso();
   const label = `${se.group?.name ?? "Séance"} du ${date(se.start)} à ${time(se.start)}`;
   await notify(se.group?.enrollments.map((e) => e.member.user?.id) ?? [], { type: "EVENT", title: `Séance annulée : ${label}`, body: reason, link: "/espace" }, me.id);

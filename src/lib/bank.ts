@@ -70,7 +70,7 @@ export async function reconcile(rows: BankRow[]) {
   for (const r of rows) {
     const date0 = fromParis(r.day);
     const ref = r.ref ?? `BANK:${r.day}:${r.amount.toFixed(2)}:${r.label.slice(0, 40)}`;
-    if (await db.entry.findFirst({ where: { reference: ref } })) { dup++; continue; }
+    if (await db.entry.findFirst({ where: { OR: [{ bankRef: ref }, { reference: ref }] } })) { dup++; continue; }
     const near = { gte: new Date(+date0 - 10 * 864e5), lte: new Date(+date0 + 10 * 864e5) };
     if (r.amount > 0) {
       const batch = await db.bankBatch.findFirst({ where: { kind: "DEBIT", status: "PREPAREE", total: { gte: r.amount - 0.005, lte: r.amount + 0.005 }, executionDate: near } });
@@ -79,16 +79,16 @@ export async function reconcile(rows: BankRow[]) {
       const byNum = num ? await db.invoice.findFirst({ where: { number: num, status: "EMISE", kind: "FACTURE" } }) : null;
       const sameAmount = byNum ? [] : await db.invoice.findMany({ where: { status: "EMISE", kind: "FACTURE", total: { gte: r.amount - 0.005, lte: r.amount + 0.005 }, paymentMethod: { not: "PRELEVEMENT" } }, take: 2 });
       const inv = byNum && Math.abs(byNum.total - r.amount) < 0.01 ? byNum : sameAmount.length === 1 ? sameAmount[0] : null;
-      if (inv) { await markInvoicePaidCore(inv.id, "VIREMENT", date0, undefined, { reconciled: true, reference: ref }); invoices++; continue; }
+      if (inv) { await markInvoicePaidCore(inv.id, "VIREMENT", date0, undefined, { reconciled: true, reference: ref, bankRef: ref }); invoices++; continue; }
     }
     if (r.amount < 0) {
       const tb = await db.bankBatch.findFirst({ where: { kind: "TRANSFER", status: "PREPAREE", total: { gte: -r.amount - 0.005, lte: -r.amount + 0.005 }, executionDate: near } });
       if (tb) { await executeBatch(tb.id, date0, ref); batches++; continue; }
     }
     const m = await db.entry.findFirst({ where: { account: "BANQUE", reconciled: false, amount: { gte: r.amount - 0.005, lte: r.amount + 0.005 }, date: { gte: new Date(+date0 - 7 * 864e5), lte: new Date(+date0 + 7 * 864e5) } }, orderBy: { date: "asc" } });
-    if (m) { await db.entry.update({ where: { id: m.id }, data: { reconciled: true } }); matched++; continue; }
+    if (m) { await db.entry.update({ where: { id: m.id }, data: { reconciled: true, bankRef: ref } }); matched++; continue; }
     const fees = /frais|commission|cotisation carte|abonnement/i.test(r.label);
-    await db.entry.create({ data: { date: date0, label: r.label || "Opération bancaire", amount: r.amount, category: fees && r.amount < 0 ? "627" : r.amount < 0 ? "658" : "758", account: "BANQUE", method: "BANQUE", reference: ref, reconciled: true } });
+    await db.entry.create({ data: { date: date0, label: r.label || "Opération bancaire", amount: r.amount, category: fees && r.amount < 0 ? "627" : r.amount < 0 ? "658" : "758", account: "BANQUE", method: "BANQUE", reference: ref, bankRef: ref, reconciled: true } });
     created++;
   }
   return { read: rows.length, matched, created, dup, invoices, batches };
@@ -199,14 +199,14 @@ export async function executeBatch(batchId: string, when = new Date(), bankRef?:
       await db.payment.update({ where: { id: p.id }, data: { paidAt: when, receiptNumber: p.receiptNumber ?? await nextReceiptNumber() } });
       await syncPaymentEntry(p.id);
       // la ligne unique du relevé (crédit global de la remise) est rapprochée de chaque recette ventilée
-      if (bankRef) await db.entry.updateMany({ where: { paymentId: p.id }, data: { reconciled: true, reference: bankRef } });
+      if (bankRef) await db.entry.updateMany({ where: { paymentId: p.id }, data: { reconciled: true, reference: bankRef, bankRef } });
       if (p.mandateId) await db.sepaMandate.updateMany({ where: { id: p.mandateId, firstDoneAt: null }, data: { firstDoneAt: when } });
       if (p.membershipId) await refreshMembership(p.membershipId);
       if (p.invoiceId) await refreshInvoice(p.invoiceId);
     }
   } else {
     for (const t of b.transfers) {
-      const e = await db.entry.create({ data: { date: when, label: `${t.label} — ${t.beneficiary}`.slice(0, 200), amount: -Math.abs(t.amount), category: t.category, account: "BANQUE", method: "VIREMENT", reference: bankRef ?? b.msgId, reconciled: !!bankRef } });
+      const e = await db.entry.create({ data: { date: when, label: `${t.label} — ${t.beneficiary}`.slice(0, 200), amount: -Math.abs(t.amount), category: t.category, account: "BANQUE", method: "VIREMENT", reference: bankRef ?? b.msgId, bankRef, reconciled: !!bankRef } });
       await db.bankTransfer.update({ where: { id: t.id }, data: { status: "PAYE", entryId: e.id } });
     }
   }

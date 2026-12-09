@@ -10,7 +10,7 @@ import { addPayment, linesFor, refreshMembership, splitInstallments, nextReceipt
 import { syncPaymentEntry } from "@/lib/ledger";
 import { sendMail } from "@/lib/mail";
 import { baseUrl } from "@/lib/urls";
-import { syncGroupChannel } from "../adherents/actions";
+import { syncGroupChannel } from "@/lib/channels";
 
 export type Res = { error?: string; ok?: string } | null;
 

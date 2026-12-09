@@ -17,7 +17,7 @@ export default async function Gifts({ searchParams }: { searchParams: Promise<{ 
   const admin = me.role === "ADMIN";
   const { f = "" } = await searchParams;
   const [cards, templates, groups, requests] = await Promise.all([
-    db.giftCard.findMany({ where: f === "attente" ? { status: "EN_ATTENTE" } : f === "valables" ? { status: "ACTIF" } : f === "termines" ? { status: { in: ["UTILISE", "ANNULE"] } } : {}, orderBy: { createdAt: "desc" }, take: 200, include: { bookings: { where: { status: { in: ["DEMANDE", "CONFIRME"] } }, orderBy: { createdAt: "desc" }, take: 1 } } }),
+    db.giftCard.findMany({ where: f === "attente" ? { status: "EN_ATTENTE" } : f === "valables" ? { status: "ACTIF" } : f === "termines" ? { status: { in: ["UTILISE", "ANNULE"] } } : f === "demandes" ? { bookings: { some: { status: "DEMANDE" } } } : {}, orderBy: { createdAt: "desc" }, take: 200, include: { bookings: { where: { status: { in: ["DEMANDE", "CONFIRME"] } }, orderBy: { createdAt: "desc" }, take: 1 } } }),
     db.giftTemplate.findMany({ orderBy: [{ active: "desc" }, { position: "asc" }, { price: "asc" }], include: { _count: { select: { cards: true } } } }),
     db.group.findMany({ where: { active: true, season: { end: { gte: new Date() } } }, orderBy: [{ weekday: "asc" }, { startTime: "asc" }], select: { id: true, name: true } }),
     db.giftBooking.count({ where: { status: "DEMANDE" } }),
@@ -26,7 +26,7 @@ export default async function Gifts({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="max-w-6xl space-y-6">
       <PageHeader title="Bons cadeaux" subtitle="Cours d'essai, cartes de séances, cours particuliers à offrir : le bénéficiaire choisit ensuite sa séance en ligne." actions={<><CopyLink url={`${baseUrl()}/cadeau`} label="Lien de la boutique" /><a href="/cadeau" target="_blank" className="btn-secondary">Voir la boutique ↗</a></>} />
-      {requests > 0 && <Link href="?f=valables" className="block rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-900">{requests} demande(s) de rendez-vous à fixer →</Link>}
+      {requests > 0 && <Link href="?f=demandes" className="block rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-900">{requests} demande(s) de rendez-vous à fixer →</Link>}
       <div className="flex flex-wrap gap-2">{tab("", "Tous")}{tab("attente", "À encaisser")}{tab("valables", "Valables")}{tab("termines", "Utilisés / annulés")}</div>
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">

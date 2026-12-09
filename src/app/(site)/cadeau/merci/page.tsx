@@ -12,7 +12,7 @@ export default async function Thanks({ searchParams }: { searchParams: Promise<{
   const g = b ? await db.giftCard.findUnique({ where: { token: b } }) : null;
   if (!g) notFound();
   const a = await getAsso();
-  const paid = g.status !== "EN_ATTENTE";
+  const paid = g.status === "ACTIF" || g.status === "UTILISE";
   return (
     <main className="mx-auto max-w-xl px-4 py-16 text-center">
       

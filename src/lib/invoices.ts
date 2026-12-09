@@ -49,11 +49,11 @@ async function queueDirectDebit(inv: Invoice) {
 }
 
 /** Règlement complet d'une facture (virement, chèque…) : statut payé et recette en comptabilité. */
-export async function markInvoicePaidCore(id: string, method: string, paidAt: Date, category?: string, extra: { reconciled?: boolean; reference?: string } = {}) {
+export async function markInvoicePaidCore(id: string, method: string, paidAt: Date, category?: string, extra: { reconciled?: boolean; reference?: string; bankRef?: string } = {}) {
   const inv = await db.invoice.findUniqueOrThrow({ where: { id }, include: { contract: true } });
   if (inv.status === "PAYEE") return inv;
   await db.invoice.update({ where: { id }, data: { status: "PAYEE", paidAt } });
-  await db.entry.create({ data: { date: paidAt, label: `Facture ${inv.number} — ${inv.clientName}`.slice(0, 200), amount: inv.total, category: category ?? inv.contract?.category ?? "706", account: accountOf(method), method, reference: extra.reference ?? inv.number, invoiceId: inv.id, reconciled: extra.reconciled ?? false } });
+  await db.entry.create({ data: { date: paidAt, label: `Facture ${inv.number} — ${inv.clientName}`.slice(0, 200), amount: inv.total, category: category ?? inv.contract?.category ?? "706", account: accountOf(method), method, reference: extra.reference ?? inv.number, invoiceId: inv.id, bankRef: extra.bankRef, reconciled: extra.reconciled ?? false } });
   // une échéance de prélèvement encore en attente n'a plus lieu d'être
   await db.payment.deleteMany({ where: { invoiceId: id, paidAt: null, batchId: null } });
   return inv;

@@ -453,9 +453,11 @@ model Entry {
   receiptUrl String?
   reconciled Boolean  @default(false)
   seasonId   String?
+  bankRef    String?  // identifiant de la ligne de relevé rapprochée (anti-doublon des imports)
   createdAt  DateTime @default(now())
 
   @@index([date])
+  @@index([bankRef])
 }
 
 model Invoice {
