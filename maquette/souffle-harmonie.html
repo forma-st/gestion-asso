@@ -1,27 +1,31 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Souffle &amp; Harmonie</title>
+<meta name="claude:search" content="Maquette interactive d'une application de gestion d'association de yoga, avec des données de démonstration. On y passe du bureau à l'intervenante, à l'adhérente sur téléphone et au site public : adhésions, paiements, séances, pointage, facturation mensuelle, prélèvements SEPA, agenda, statistiques. Interface claire aux tons sauge et vert eucalyptus.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,750&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,750&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap">
 <style>
 /* Layout : barre de rôles en haut ; back-office = rail sombre + plan de travail ; adhérent = téléphone ; site = pleine largeur aux couleurs de l'asso */
 :root {
-  --bg: #f2f5f1; --surface: #ffffff; --surface-2: #eaefe9; --ink: #18211d; --muted: #5d6a63; --line: #d9e1da;
-  --accent: #3f6f5e; --accent-ink: #ffffff; --accent-soft: #e1ede7;
-  --nav: #17231e; --nav-ink: #d8e4dd; --nav-on: #2c4a3e;
-  --good: #23784e; --good-soft: #dff1e6; --warn: #96600f; --warn-soft: #fbefd9; --bad: #b2392b; --bad-soft: #fbe3df; --info: #1f5f86; --info-soft: #e0eef7;
+  --bg: #edf0ea; --surface: #ffffff; --surface-2: #e9ede6; --ink: #1c2a24; --muted: #5f6e65; --line: #dce3da;
+  --accent: #2f5d50; --accent-ink: #ffffff; --accent-soft: #e6efea; --today: #b9853f;
+  --nav: #edf0ea; --nav-ink: #4a5850; --nav-on: #ffffff;
+  --good: #2c6a48; --good-soft: #e8f2ec; --warn: #8a5f22; --warn-soft: #f7efe2; --bad: #8a3b62; --bad-soft: #f6e9ef; --info: #2d5f70; --info-soft: #e6eff2;
   --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
-  --body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
   --r: 14px; --shadow: 0 1px 2px rgba(20,35,28,.05), 0 12px 30px -20px rgba(20,35,28,.35);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #101513; --surface: #18201c; --surface-2: #212b26; --ink: #e5ece8; --muted: #9aa9a1; --line: #2b3631;
-  --accent: #82bca5; --accent-ink: #0d1512; --accent-soft: #1f3a30; --nav: #0a0f0d; --nav-ink: #c6d4cc; --nav-on: #23392f;
+  --accent: #8cc3ae; --accent-ink: #0d1512; --accent-soft: #1f3029; --nav: #101513; --nav-ink: #b3bfb6; --nav-on: #19211d; --today: #d6a35c;
   --good: #7fcda2; --good-soft: #193326; --warn: #e5ad5c; --warn-soft: #362a15; --bad: #f19082; --bad-soft: #3b1e1a; --info: #8cc4ea; --info-soft: #172c3a;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 14px 30px -18px rgba(0,0,0,.6); color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #101513; --surface: #18201c; --surface-2: #212b26; --ink: #e5ece8; --muted: #9aa9a1; --line: #2b3631;
-  --accent: #82bca5; --accent-ink: #0d1512; --accent-soft: #1f3a30; --nav: #0a0f0d; --nav-ink: #c6d4cc; --nav-on: #23392f;
+  --accent: #8cc3ae; --accent-ink: #0d1512; --accent-soft: #1f3029; --nav: #101513; --nav-ink: #b3bfb6; --nav-on: #19211d; --today: #d6a35c;
   --good: #7fcda2; --good-soft: #193326; --warn: #e5ad5c; --warn-soft: #362a15; --bad: #f19082; --bad-soft: #3b1e1a; --info: #8cc4ea; --info-soft: #172c3a;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 14px 30px -18px rgba(0,0,0,.6); color-scheme: dark; }
 * { box-sizing: border-box; }
@@ -162,6 +166,36 @@ textarea.in { resize: vertical; }
   .phone { border-width: 0; border-radius: 0; height: calc(100vh - 120px); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* ---- identité « Souffle » (alignée sur l'application) ---- */
+body { font-size: 15px; }
+.side { border-right: 1px solid var(--line); }
+.side .who { opacity: 1; color: var(--muted); }
+.side .who b { color: var(--ink) !important; }
+.side .grp { padding: .9rem .65rem .25rem; font-size: .78rem; color: var(--muted); font-weight: 600; }
+.side button { color: var(--nav-ink); position: relative; }
+.side button:hover { background: rgba(28,42,36,.05); color: var(--ink); }
+.side button[aria-current="page"] { background: var(--nav-on); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+.side button[aria-current="page"]::before { content: ""; position: absolute; left: -.55rem; top: .45rem; bottom: .45rem; width: 3px; border-radius: 2px; background: var(--accent); }
+.side button[aria-current="page"] .ico { color: var(--accent); }
+.side .badge-n { background: var(--bad); }
+.hero-tile { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.hero-tile .kp { background: var(--surface-2); }
+.card { box-shadow: none !important; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.week > div { border-top: 3px solid var(--line); padding: .6rem; min-height: 7rem; display: flex; flex-direction: column; gap: .35rem; }
+.week > div + div { border-left: 1px solid var(--line); }
+.week > div.today { border-top-color: var(--today); }
+.week > div.today .wd { color: var(--today); }
+.week > div.past { opacity: .55; }
+.week .wd { font-family: var(--display); font-size: 1.25rem; font-weight: 650; }
+.week .chip { display: block; width: 100%; text-align: left; border: 0; border-left: 3px solid; background: var(--surface-2); border-radius: 6px; padding: .25rem .4rem; font-size: .75rem; }
+.week .ev { background: var(--warn-soft); color: var(--warn); border-left-color: var(--today); font-weight: 650; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+.stats button { text-align: left; border: 0; border-left: 2px solid var(--line); background: none; padding: 0 0 0 .75rem; }
+.stats button:hover { border-left-color: var(--accent); }
+.stats b { display: block; font-family: var(--display); font-size: 1.55rem; }
+.bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--accent); }
+@media (max-width: 760px) { .week { grid-template-columns: 1fr; } .week > div + div { border-left: 0; } .week > div.past { display: none; } .week > div { min-height: 0; } }
 </style>
 
 <div id="root"></div>
@@ -170,7 +204,7 @@ textarea.in { resize: vertical; }
 <script>
 "use strict";
 /* ============================ utilitaires ============================ */
-const KEY = "souffle-harmonie-demo-v1";
+const KEY = "souffle-harmonie-demo-v2";
 const DAY = 864e5;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const eur = (n) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(n || 0);
@@ -206,6 +240,7 @@ const ICONS = {
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
   cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/>',
+  chart: '<path d="M21 12A9 9 0 1 1 12 3"/><path d="M21 12a9 9 0 0 0-9-9v9z"/>',
 };
 const ico = (n, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 function inWords(n) {
@@ -318,6 +353,42 @@ function seed() {
     { id: uid(), day: iso(new Date(SY, 9, 31)), label: "Frais de tenue de compte", amount: -6.5, cat: "627", acct: "BANQUE", rec: false },
   ];
   S.opening = { BANQUE: 2350, CAISSE: 85 };
+  // facturation mensuelle, clients, banque, bénévolat, bureau
+  S.clients = [
+    { id: "cl1", name: "Mairie de Montreuil-sur-Loir", kind: "Collectivité (Chorus Pro)", ident: "SIRET 214 902 145 00018", extra: "Code service SPORTS · engagement EJ-2026-42", email: "compta@mairie-montreuil.test" },
+    { id: "cl2", name: "Centre social Les Tilleuls", kind: "Association", ident: "SIREN 532 418 907", extra: "", email: "accueil@tilleuls.test" },
+    { id: "cl3", name: "Atelier Lumen (entreprise)", kind: "Entreprise", ident: "SIREN 881 204 377", extra: "", email: "rh@lumen.test" },
+  ];
+  S.contracts = [
+    { id: "k1", label: "Yoga seniors (mairie)", client: "cl1", member: null, gid: "g3", mode: "SEANCE", price: 45, pay: "VIREMENT", bday: 1, auto: true, send: true, active: true },
+    { id: "k2", label: "Yoga au centre social", client: "cl2", member: null, gid: null, mode: "FORFAIT", price: 180, pay: "VIREMENT", bday: 5, auto: true, send: false, active: true },
+    { id: "k3", label: "Cours au mois", client: null, member: "m0", gid: "g1", mode: "FORFAIT", price: 28, pay: "PRELEVEMENT", bday: 1, auto: true, send: true, active: true },
+  ];
+  S.billed = {};
+  S.mandates = [
+    { id: "md1", member: "m0", rum: "RUM-2026-0001", name: "Julie Martin", iban: "FR76 •••• •••• 0189", signed: iso(new Date(SY, 8, 6)), used: true },
+    { id: "md2", member: "m8", rum: "RUM-2026-0002", name: "Hélène Leroy", iban: "FR76 •••• •••• 4421", signed: iso(new Date(SY, 8, 20)), used: false },
+  ];
+  S.debits = [
+    { id: uid(), who: "Julie Martin", label: "Cours au mois — novembre", amount: 28, due: iso(new Date(+TODAY + 6 * DAY)), mandate: "md1", batch: null, paid: null },
+    { id: uid(), who: "Hélène Leroy", label: "Adhésion, échéance 3/9", amount: 23.33, due: iso(new Date(+TODAY + 6 * DAY)), mandate: "md2", batch: null, paid: null },
+    { id: uid(), who: "Nicolas Laurent", label: "Adhésion, échéance 2/9", amount: 23.33, due: iso(new Date(+TODAY + 6 * DAY)), mandate: null, batch: null, paid: null },
+  ];
+  S.batches = [];
+  S.transfers = [{ id: uid(), to: "Claire Landon", amount: 360, label: "Cours de novembre", cat: "604", status: "A_PAYER" }, { id: uid(), to: "Paul Lemoine", amount: 42.6, label: "Remboursement : impressions AG", cat: "623", status: "A_PAYER" }];
+  S.vols = [
+    { id: uid(), name: "Marie Durand", day: iso(new Date(+TODAY - 20 * DAY)), hours: 6, act: "Bureau, AG" },
+    { id: uid(), name: "Paul Lemoine", day: iso(new Date(+TODAY - 12 * DAY)), hours: 4.5, act: "Comptabilité" },
+    { id: uid(), name: "Camille Bernard", day: iso(new Date(+TODAY - 5 * DAY)), hours: 3, act: "Événements" },
+    { id: uid(), name: "Hélène Leroy", day: iso(new Date(+TODAY - 3 * DAY)), hours: 2, act: "Accueil des cours" },
+  ];
+  S.staff = [
+    { id: "u1", name: "Marie Durand", role: "Administrateur", fn: "Présidente" },
+    { id: "u2", name: "Paul Lemoine", role: "Administrateur", fn: "Trésorier" },
+    { id: "u3", name: "Claire Landon", role: "Intervenant", fn: "" },
+  ];
+  S.invoices.push({ id: uid(), kind: "FACTURE", num: `FAC-${TODAY.getFullYear()}-0001`, status: "PAYEE", client: "Mairie de Montreuil-sur-Loir", label: "Yoga seniors (mairie) — mois précédent", lines: [{ label: "Séances tenues", q: 3, p: 45 }], total: 135, issued: iso(new Date(+TODAY - 38 * DAY)), monthly: true });
+  S.counter.fac = 1;
   S.news = [{ id: uid(), title: "C'est la rentrée !", body: "Les cours ont repris. Il reste quelques places dans le cours de yoga doux du jeudi matin : venez essayer !", day: iso(new Date(SY, 8, 2)) }];
   return S;
 }
@@ -388,9 +459,12 @@ function backOffice() {
   const n = unread(V.persona);
   const items = prof
     ? [["dash", "home", "Accueil"], ["cours", "lotus", "Mes cours"], ["seances", "cal", "Séances"], ["pointage", "check", "Pointage"], ["messages", "chat", "Messages", n], ["adherents", "users", "Mes adhérents"]]
-    : [["dash", "home", "Tableau de bord"], ["adherents", "users", "Adhérents"], ["adhesions", "file", "Adhésions", pend], ["paiements", "euro", "Paiements"], ["cours", "lotus", "Cours et groupes"], ["seances", "cal", "Séances"], ["pointage", "check", "Pointage"], ["evenements", "star", "Événements"], ["messages", "chat", "Messages", n], ["installations", "build", "Installations"], ["documents", "folder", "Documents"], "sep", ["compta", "book", "Comptabilité"], ["factures", "receipt", "Devis et factures"], ["dons", "gift", "Reçus de dons"], ["site", "globe", "Site internet"], ["reglages", "cog", "Réglages"]];
+    : ["Au quotidien", ["dash", "home", "Tableau de bord"], ["seances", "cal", "Séances"], ["pointage", "check", "Pointage"], ["messages", "chat", "Messages", n],
+      "Les membres", ["adherents", "users", "Adhérents"], ["adhesions", "file", "Adhésions", pend], ["cours", "lotus", "Cours et groupes"], ["evenements", "star", "Événements"], ["benevolat", "users", "Bénévolat"],
+      "L'argent", ["paiements", "euro", "Paiements"], ["banque", "build", "Banque"], ["factures", "receipt", "Devis et factures"], ["facturation", "cal", "Facturation mensuelle"], ["clients", "build", "Clients"], ["compta", "book", "Comptabilité"], ["dons", "gift", "Reçus de dons"],
+      "L'association", ["installations", "build", "Salles"], ["documents", "folder", "Documents"], ["statistiques", "chart", "Statistiques"], ["site", "globe", "Site internet"], ["reglages", "cog", "Réglages"]];
   const cur = ["adherent"].includes(V.page) ? "adherents" : V.page === "groupe" ? "cours" : V.page === "evenement" ? "evenements" : V.page === "canal" ? "messages" : V.page;
-  const nav = items.map((it) => it === "sep" ? `<div class="sep"></div>` : `<button data-a="go|${it[0]}" ${cur === it[0] ? 'aria-current="page"' : ""}>${ico(it[1])}${it[2]}${it[3] ? `<span class="badge-n">${it[3]}</span>` : ""}</button>`).join("");
+  const nav = items.map((it) => typeof it === "string" ? (it === "sep" ? `<div class="sep"></div>` : `<div class="grp">${it}</div>`) : `<button data-a="go|${it[0]}" ${cur === it[0] ? 'aria-current="page"' : ""}>${ico(it[1])}${it[2]}${it[3] ? `<span class="badge-n">${it[3]}</span>` : ""}</button>`).join("");
   const page = (PAGES[V.page] || PAGES.dash)();
   return `<div class="app"><nav class="side" aria-label="Menu"><div class="who"><b style="color:#fff">${PERSONAS[V.persona].name}</b><br>${PERSONAS[V.persona].role}</div>${nav}</nav><main class="main">${page}</main></div>`;
 }
@@ -411,13 +485,9 @@ const PAGES = {
     const online = S.members.filter((m) => m.online);
     const next = S.sessions.filter((s) => sStart(s) >= new Date(+TODAY - 6 * 3600e3) && sStart(s) < new Date(+TODAY + 8 * DAY)).sort((a, b) => sStart(a) - sStart(b)).slice(0, 6);
     return `<div class="stack">
-      <div class="hero-tile"><div class="small" style="opacity:.75">${longD(TODAY)}</div><h1 style="margin:.2rem 0 .1rem">Bonjour Marie</h1><p style="opacity:.8">Saison ${SEASON} · ${S.members.filter((m) => m.ms).length} adhésions enregistrées</p>
-        <div class="grid g4" style="margin-top:1rem">
-          <button class="kp" data-a="go|adherents"><b>${valid}</b><span class="small">adhérents validés</span></button>
-          <button class="kp" data-a="go|adhesions"><b>${pend}</b><span class="small">adhésions à finaliser</span></button>
-          <button class="kp" data-a="go|paiements"><b>${eur(cash)}</b><span class="small">encaissé cette saison</span></button>
-          <button class="kp" data-a="go|pointage"><b>${ico("check", "ico")} </b><span class="small">pointer une séance</span></button>
-        </div></div>
+      <div class="row" style="align-items:flex-end"><div class="grow"><div class="small muted" style="text-transform:capitalize">${longD(TODAY)} · saison ${SEASON}</div><h1 style="font-size:2.2rem;margin-top:.2rem">Bonjour Marie</h1></div><button class="btn" data-a="go|adherents">+ Nouvel adhérent</button><button class="btn ghost" data-a="go|compta">Saisir une dépense</button></div>
+      ${weekStrip()}
+      <div class="stats"><button data-a="go|adherents"><b>${valid}</b><span class="small muted">adhérents validés</span></button><button data-a="go|adhesions"><b>${pend}</b><span class="small muted">adhésions à finaliser</span></button><button data-a="go|paiements"><b>${eur(cash)}</b><span class="small muted">encaissés en ${SEASON}</span></button><button data-a="go|banque"><b>${S.debits.filter((d) => !d.batch && !d.paid).length}</b><span class="small muted">prélèvements à préparer</span></button></div>
       ${online.length ? `<button class="alert good" data-a="open|${online[online.length - 1].id}">Nouvelle adhésion en ligne : ${online.map((m) => fname(m)).join(", ")} →</button>` : ""}
       <div class="stack-s">
         ${new Date(dojo.end) < new Date(+TODAY + 60 * DAY) ? `<button class="alert warn" data-a="go|installations">Convention « Dojo municipal » : fin le ${longD(dojo.end)}. Demandez son renouvellement à la mairie →</button>` : ""}
@@ -600,9 +670,71 @@ const PAGES = {
   reglages() {
     return head("Réglages", "Fiche de l'association, saison, tarifs, comptes.") + `<div class="stack">${card("Association", `<div class="formgrid"><label class="f">Nom<input class="in" value="${esc(S.asso.name)}" readonly></label><label class="f">RNA<input class="in" value="${S.asso.rna}" readonly></label><label class="f">Présidente<input class="in" value="${S.asso.president}" readonly></label><label class="f">Trésorier<input class="in" value="${S.asso.treasurer}" readonly></label></div><p class="small muted" style="margin-top:.6rem">Dans l'application, un bouton remplit la fiche depuis le répertoire national des associations à partir du numéro RNA ou SIREN.</p>`)}
       ${card(`Tarifs ${SEASON}`, `<form data-f="prices"><div class="list">${S.formulas.map((f) => `<div class="li"><span class="grow">${esc(f.label)}</span><input name="${f.id}" value="${f.price}" class="in num" style="width:90px" aria-label="Prix"> €</div>`).join("")}</div><div class="row" style="margin-top:.7rem"><label class="f" style="flex-direction:row;align-items:center;gap:.5rem">Remise famille dès le 2e membre <input name="family" value="${S.asso.family}" class="in" style="width:70px"> %</label><span class="grow"></span><button class="btn">Enregistrer</button></div></form>`)}
-      ${card("Bureau et intervenants", `<div class="list"><div class="li"><b class="grow">Marie Durand</b><span class="pill info">Bureau · Présidente</span></div><div class="li"><b class="grow">Paul Lemoine</b><span class="pill info">Bureau · Trésorier</span></div><div class="li"><b class="grow">Claire Landon</b><span class="pill good">Intervenante</span></div></div>`)}</div>`;
+      ${card("Bureau et intervenants", `<form data-f="roles"><div class="list">${S.staff.map((u) => `<div class="li"><b class="grow">${esc(u.name)}${u.id === "u1" ? " (vous)" : ""}</b><input name="${u.id}" class="in" style="max-width:200px" value="${esc(u.fn)}" placeholder="Fonction au bureau" aria-label="Fonction au bureau de ${esc(u.name)}" list="fns"><span class="pill ${u.role === "Administrateur" ? "info" : "good"}">Accès ${u.role.toLowerCase()}</span></div>`).join("")}</div><datalist id="fns"><option>Présidente</option><option>Président</option><option>Trésorière</option><option>Trésorier</option><option>Secrétaire</option><option>Vice-présidente</option><option>Membre du bureau</option></datalist><div class="row" style="margin-top:.7rem"><button class="btn sm">Enregistrer les fonctions</button><span class="small muted">La fonction (présidente, trésorier…) est distincte de l'accès. Le président et le trésorier signent automatiquement attestations et reçus.</span></div></form>`)}</div>`;
   },
 };
+
+/* ---------------- nouveaux écrans ---------------- */
+function weekStrip() {
+  const d0 = new Date(TODAY); d0.setDate(d0.getDate() - ((d0.getDay() || 7) - 1));
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(d0); d.setDate(d.getDate() + i); return iso(d); });
+  const cols = days.map((k) => {
+    const ss = S.sessions.filter((x) => x.day === k).sort((a, b) => grp(a.gid).start.localeCompare(grp(b.gid).start));
+    const ev = S.events.filter((e) => e.day === k);
+    const dn = new Date(k + "T12:00:00");
+    return `<div class="${k === iso(TODAY) ? "today" : k < iso(TODAY) ? "past" : ""}"><div><span class="wd">${dn.getDate()}</span> <span class="small muted">${fmt(dn, { weekday: "short" })}${k === iso(TODAY) ? " · aujourd'hui" : ""}</span></div>
+      ${ev.map((e) => `<button class="chip ev" data-a="event|${e.id}">${esc(e.title)}</button>`).join("")}
+      ${ss.map((x) => { const g = grp(x.gid), rv = S.rsvp[x.id] || {}; const yes = Object.values(rv).filter((v) => v === "OUI").length; return `<button class="chip" style="border-left-color:${g.color};${x.status === "ANNULEE" ? "text-decoration:line-through;opacity:.6" : ""}" data-a="go|pointage"><b>${g.start}</b> ${esc(g.name)}<span class="muted" style="display:block">${S.att[x.id] ? `${Object.values(S.att[x.id]).filter(Boolean).length} pointé(s)` : `${yes} oui / ${roster(x.gid).length}`}</span></button>`; }).join("")}
+      ${!ss.length && !ev.length ? '<span class="small muted">Pas de cours</span>' : ""}</div>`;
+  }).join("");
+  return `<section class="card"><div class="ch"><h2>La semaine</h2><button class="link small" data-a="go|seances">Planning complet</button></div><div class="week">${cols}</div></section>`;
+}
+const prevMonth = () => { const d = new Date(TODAY.getFullYear(), TODAY.getMonth() - 1, 1); return { key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, label: fmt(d, { month: "long", year: "numeric" }), from: iso(d), to: iso(new Date(d.getFullYear(), d.getMonth() + 1, 0)) }; };
+function contractCalc(k) {
+  const pm = prevMonth();
+  if (k.mode === "FORFAIT") return { q: 1, total: k.price, detail: `forfait ${pm.label}` };
+  const held = S.sessions.filter((x) => x.gid === k.gid && x.day >= pm.from && x.day <= pm.to && x.status !== "ANNULEE" && x.day < iso(TODAY));
+  const cancelled = S.sessions.filter((x) => x.gid === k.gid && x.day >= pm.from && x.day <= pm.to && x.status === "ANNULEE");
+  return { q: held.length, total: held.length * k.price, detail: `${held.length} séance(s) tenue(s)${cancelled.length ? `, ${cancelled.length} annulée(s) non facturée(s)` : ""}` };
+}
+const payer = (k) => k.client ? S.clients.find((c) => c.id === k.client).name : fname(mem(k.member));
+Object.assign(PAGES, {
+  facturation() {
+    const pm = prevMonth();
+    const rows = S.contracts.map((k) => { const c = contractCalc(k), done = S.billed[k.id + pm.key]; return `<div class="li"><div class="grow"><b>${esc(k.label)}</b><div class="small muted">${esc(payer(k))} · ${k.mode === "SEANCE" ? `${eur(k.price)} par séance` : `forfait ${eur(k.price)}`} · ${k.pay === "PRELEVEMENT" ? "prélèvement SEPA" : "virement"}</div></div><span class="small muted">${c.detail}</span><b class="num" style="min-width:80px;text-align:right">${eur(c.total)}</b>${done ? `<span class="pill good">facturé</span>` : `<span class="pill">le ${k.bday}</span>`}</div>`; }).join("");
+    return head("Facturation mensuelle", "Un cours régulier facturé chaque mois, automatiquement : au client qui l'accueille (mairie, centre social, entreprise) ou à l'adhérent qui paie au mois. Les séances annulées ne sont pas facturées.") + `<div class="stack">
+      ${card(`Aperçu : ${pm.label}`, `<div class="list">${rows}</div><p class="small muted" style="margin-top:.7rem">Chaque matin, le mois écoulé est facturé le jour prévu de chaque contrat. Jamais deux factures pour le même mois.</p>`, `<button class="btn sm" data-a="billMonth">Facturer ${pm.label}</button>`)}
+      ${card("Nouveau contrat", `<form data-f="contract" class="formgrid"><label class="f span2">Libellé<input name="label" class="in" value="Yoga en entreprise, le lundi midi" required></label><label class="f">Facturé à<select name="client" class="in">${S.clients.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></label><label class="f">Calcul<select name="mode" class="in"><option value="SEANCE">Par séance tenue</option><option value="FORFAIT">Forfait mensuel</option></select></label><label class="f">Cours<select name="gid" class="in">${S.groups.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select></label><label class="f">Prix (€)<input name="price" class="in" value="60"></label><div class="span2"><button class="btn">Créer le contrat</button></div></form>`)}
+    </div>`;
+  },
+  clients() {
+    return head("Clients", "Les structures auxquelles l'association facture des prestations.") + card("", `<div class="list">${S.clients.map((c) => `<div class="li"><div class="grow"><b>${esc(c.name)}</b><div class="small muted">${esc(c.kind)} · ${esc(c.ident)}${c.extra ? ` · ${esc(c.extra)}` : ""}</div></div><span class="small muted">${S.contracts.filter((k) => k.client === c.id).length} facturation(s) mensuelle(s)</span></div>`).join("")}</div><p class="small muted" style="margin-top:.7rem">Pour une mairie, la facture se dépose sur Chorus Pro avec le SIRET, le code service et le n° d'engagement. Chaque facture contient aussi sa version électronique Factur-X.</p>`);
+  },
+  banque() {
+    const pend = S.debits.filter((d) => !d.batch && !d.paid);
+    const md = (id) => S.mandates.find((m) => m.id === id);
+    return head("Banque", "Prélèvements SEPA des cotisations et factures mensuelles, virements groupés, relevés.") + `<div class="stack">
+      ${card(`Prélèvements à préparer (${pend.length})`, pend.length ? `<form data-f="prepDebits"><div class="list">${pend.map((d) => `<label class="li"><input type="checkbox" name="d" value="${d.id}" ${d.mandate ? "checked" : "disabled"}><span class="grow">${esc(d.who)} <span class="small muted">· ${esc(d.label)}</span></span>${d.mandate ? `<span class="small muted">mandat ${md(d.mandate).rum}</span>` : `<span class="pill warn">pas de mandat</span>`}<b class="num">${eur(d.amount)}</b></label>`).join("")}</div><div class="row" style="margin-top:.7rem"><button class="btn">Préparer la remise et prévenir les débiteurs</button><span class="small muted">Chacun reçoit un e-mail avec le montant et la date.</span></div></form>` : '<p class="muted">Aucune échéance en attente.</p>')}
+      ${card("Remises", S.batches.length ? `<div class="list">${S.batches.map((b) => `<div class="li"><b class="grow">${b.kind === "DEBIT" ? "Prélèvements" : "Virements"} du ${shortD(b.day)}</b><span class="small muted">${b.n} opération(s)</span><b class="num">${eur(b.total)}</b>${b.done ? '<span class="pill good">exécutée</span>' : `<button class="btn sm ghost" data-a="xml|${b.id}">Fichier pour la banque</button><button class="btn sm" data-a="batchDone|${b.id}">Crédit reçu</button>`}</div>`).join("")}</div>` : '<p class="muted">Aucune remise pour l\'instant.</p>')}
+      <div class="grid g2">${card("Virements à émettre", `<form data-f="prepTransfers"><div class="list">${S.transfers.filter((t) => t.status === "A_PAYER").map((t) => `<label class="li"><input type="checkbox" name="t" value="${t.id}" checked><span class="grow">${esc(t.to)} <span class="small muted">· ${esc(t.label)}</span></span><b class="num">${eur(t.amount)}</b></label>`).join("") || '<p class="muted">Rien à payer.</p>'}</div>${S.transfers.some((t) => t.status === "A_PAYER") ? '<button class="btn sm" style="margin-top:.7rem">Préparer l\'ordre de virements</button>' : ""}</form>`)}
+      ${card("Mandats SEPA", `<div class="list">${S.mandates.map((m) => `<div class="li"><span class="grow">${esc(m.name)}</span><span class="small muted">Réf. ${m.rum} · ${m.iban}</span></div>`).join("")}</div><p class="small muted" style="margin-top:.6rem">Le mandat s'enregistre sur la fiche de l'adhérent ; le formulaire à faire signer est imprimable.</p>`)}</div>
+      ${card("Relevé bancaire", `<p class="small">Importez le relevé (CSV, OFX ou camt.053) : un virement qui cite « FAC-… » solde la facture, le crédit d'une remise la valide. Avec Qonto, la synchronisation est automatique chaque matin.</p>`)}
+    </div>`;
+  },
+  statistiques() {
+    const valid = S.members.filter((m) => m.ms && m.ms.status !== "ANNULEE");
+    const rows = S.groups.map((g) => { const ss = S.sessions.filter((x) => x.gid === g.id && S.att[x.id]); const pres = ss.reduce((a, x) => a + Object.values(S.att[x.id]).filter(Boolean).length, 0); const avg = ss.length ? pres / ss.length : 0; const n = roster(g.id).length; return `<tr><td>${esc(g.name)}</td><td class="n">${n} / ${g.cap}</td><td><div class="bar"><i style="width:${Math.round((n / g.cap) * 100)}%"></i></div></td><td class="n">${ss.length}</td><td class="n">${avg.toFixed(1).replace(".", ",")}</td><td class="n">${n ? Math.round((avg / n) * 100) : 0} %</td></tr>`; }).join("");
+    const hours = S.vols.reduce((a, v) => a + v.hours, 0);
+    return head("Statistiques", "Les chiffres demandés par la mairie, l'ANS et la fédération.") + `<div class="stack"><div class="stats"><button><b>${valid.length}</b><span class="small muted">adhérents</span></button><button><b>${valid.filter((m) => m.prev).length}</b><span class="small muted">réinscrits</span></button><button><b>${valid.filter((m) => !m.prev).length}</b><span class="small muted">nouveaux</span></button><button data-a="go|benevolat"><b>${String(hours).replace(".", ",")} h</b><span class="small muted">de bénévolat</span></button></div>
+      <section class="card tbl-wrap"><table><thead><tr><th>Cours</th><th class="n">Inscrits</th><th>Remplissage</th><th class="n">Séances pointées</th><th class="n">Présents en moyenne</th><th class="n">Assiduité</th></tr></thead><tbody>${rows}</tbody></table></section></div>`;
+  },
+  benevolat() {
+    const h = S.vols.reduce((a, v) => a + v.hours, 0);
+    return head("Bénévolat", "Heures données à l'association : à valoriser dans les comptes et les dossiers de subvention.") + `<div class="stack"><div class="stats"><button><b>${String(h).replace(".", ",")} h</b><span class="small muted">cette saison</span></button><button><b>${eur(h * 15)}</b><span class="small muted">valorisation à 15 €/h</span></button></div>
+      ${card("Saisir des heures", `<form data-f="vol" class="formgrid"><label class="f">Bénévole<input name="name" class="in" value="Sophie Thomas" required></label><label class="f">Heures<input name="hours" class="in" value="2" required></label><label class="f span2">Activité<input name="act" class="in" value="Buvette du Téléthon"></label><div class="span2"><button class="btn">Enregistrer</button></div></form>`)}
+      ${card("Détail", `<div class="list">${S.vols.map((v) => `<div class="li"><span class="small muted">${shortD(v.day)}</span><b class="grow">${esc(v.name)}</b><span class="small muted">${esc(v.act)}</span><b class="num">${String(v.hours).replace(".", ",")} h</b></div>`).join("")}</div>`)}</div>`;
+  },
+});
 function sessionLine(s) {
   const g = grp(s.gid), rv = S.rsvp[s.id] || {}, c = s.status === "ANNULEE";
   return `<div class="li" style="${c ? "opacity:.55" : ""}"><span class="dot" style="background:${g.color};height:28px;width:5px;border-radius:3px"></span><div class="grow"><b>${esc(g.name)}${c ? " (annulée)" : ""}</b><div class="small muted" style="text-transform:capitalize">${longD(sStart(s))} · ${g.start}</div></div><span class="small"><span style="color:var(--good)">${Object.values(rv).filter((x) => x === "OUI").length} oui</span> · <span style="color:var(--bad)">${Object.values(rv).filter((x) => x === "NON").length} non</span><span class="muted"> / ${roster(g.id).length}</span></span>${c ? "" : `<button class="btn sm ghost" data-a="pointSession|${s.id}">${S.att[s.id] ? "Pointé" : "Pointer"}</button>`}</div>`;
@@ -644,6 +776,10 @@ function phoneView() {
       ${S.channels[0].msgs.slice(-2).map((x) => `<button class="card small" style="padding:.75rem;text-align:left" data-a="pchat|c0">${esc(x.text)}</button>`).join("")}
       <h3 class="muted tiny" style="text-transform:uppercase;letter-spacing:.08em">Événements</h3>
       ${S.events.filter((e) => e.pub && e.day >= iso(TODAY)).map((e) => { const reg = e.regs.some((r) => r.name === "Julie Martin"); return `<div class="card row" style="padding:.75rem"><div class="grow"><b class="small">${esc(e.title)}</b><div class="tiny muted">${longD(e.day)} · ${e.start}</div></div>${reg ? '<span class="pill good">inscrite</span>' : `<button class="btn sm" data-a="julieReg|${e.id}">S'inscrire</button>`}</div>`; }).join("")}`;
+  } else if (V.ptab === "agenda") {
+    const items = [...S.sessions.filter((x) => j.groups.includes(x.gid) && x.day >= iso(TODAY)).map((x) => ({ day: x.day, t: grp(x.gid).start, title: grp(x.gid).name, color: grp(x.gid).color, off: x.status === "ANNULEE" })), ...S.events.filter((e) => e.pub && e.day >= iso(TODAY)).map((e) => ({ day: e.day, t: e.start, title: e.title, color: "var(--today)", ev: true }))].sort((a, b) => (a.day + a.t).localeCompare(b.day + b.t)).slice(0, 12);
+    body = `<h1 style="font-size:1.35rem">Agenda</h1><div class="card" style="padding:.85rem"><button class="btn" style="width:100%" data-a="calSub">Ajouter à mon téléphone</button><p class="tiny muted" style="margin-top:.5rem">L'agenda se met à jour tout seul : cours annulés, remplacements, événements.</p></div>
+      ${items.map((i) => `<div class="card row" style="padding:.7rem;border-left:4px solid ${i.color};${i.off ? "opacity:.55" : ""}"><div style="width:62px" class="small muted">${fmt(i.day + "T12:00", { weekday: "short", day: "numeric" })}<b style="display:block;color:var(--ink)">${i.t}</b></div><div class="grow">${i.ev ? '<span class="tiny" style="color:var(--warn);font-weight:700">Événement</span><br>' : ""}<b class="small" style="${i.off ? "text-decoration:line-through" : ""}">${esc(i.title)}</b></div></div>`).join("")}`;
   } else if (V.ptab === "msg") {
     if (V.chat) { const c = S.channels.find((x) => x.id === V.chat); markRead(c, "julie"); body = `<button class="link dim small" data-a="pchat|">← Messages</button>${chatView(c, "julie")}`; }
     else body = `<h1 style="font-size:1.35rem">Messages</h1><div class="card"><div class="cb list" style="padding-block:.1rem">${S.channels.filter((c) => canSee(c, "julie")).map((c) => { const k = Math.max(0, c.msgs.filter((x) => x.role !== "julie").length - (S.read.julie[c.id] || 0)); const l = c.msgs[c.msgs.length - 1]; return `<button class="li" style="width:100%;border:0;background:none;text-align:left" data-a="pchat|${c.id}"><div class="grow"><b class="small">${esc(c.name)}</b><div class="tiny muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px">${l ? esc(l.who.split(" ")[0] + " : " + l.text) : "Aucun message"}</div></div>${k ? `<span class="pill bad">${k}</span>` : ""}</button>`; }).join("")}</div></div>`;
@@ -654,7 +790,7 @@ function phoneView() {
   } else {
     body = `<h1 style="font-size:1.35rem">Julie Martin</h1><div class="card"><div class="cb stack-s"><label class="f">Téléphone<input class="in" value="${esc(j.phone)}" readonly></label><label class="f">Personne à prévenir<input class="in" value="Conjoint · 06 00 00 00 00" readonly></label><div class="small">Santé : ${j.health ? `attestation du ${fullD(j.health)}` : "aucun document"}</div><label class="check"><input type="checkbox" ${j.imageOk ? "checked" : ""} data-ch="image"> J'autorise les photos où j'apparais</label></div></div><div class="card"><div class="cb stack-s small"><b>Mes données</b><p class="muted">Téléchargement de toutes mes données ou demande d'effacement (RGPD).</p><div class="row"><button class="btn sm ghost" data-a="rgpd">Télécharger</button><button class="btn sm ghost" data-a="rgpd">Demander l'effacement</button></div></div></div>`;
   }
-  return `<div class="phone-stage"><div class="phone" aria-label="Espace adhérent sur téléphone"><div class="ph-top"><span class="mark" style="width:26px;height:26px;font-size:.66rem">SH</span><b class="small">${esc(S.asso.name)}</b></div><div class="ph-body">${body}</div><nav class="tabs">${tab("home", "home", "Accueil")}${tab("msg", "chat", "Messages", n)}${tab("docs", "folder", "Documents")}${tab("me", "user", "Profil")}</nav></div>
+  return `<div class="phone-stage"><div class="phone" aria-label="Espace adhérent sur téléphone"><div class="ph-top"><span class="mark" style="width:26px;height:26px;font-size:.66rem">SH</span><b class="small">${esc(S.asso.name)}</b></div><div class="ph-body">${body}</div><nav class="tabs">${tab("home", "home", "Accueil")}${tab("agenda", "cal", "Agenda")}${tab("msg", "chat", "Messages", n)}${tab("docs", "folder", "Documents")}${tab("me", "user", "Profil")}</nav></div>
     <aside class="phone-notes"><h2>L'espace de Julie</h2><p class="muted">Ce que voit une adhérente sur son téléphone. L'espace s'installe sur l'écran d'accueil comme une appli.</p><div class="card" style="padding:.9rem"><b class="small">À essayer</b><ul class="small muted" style="margin:.4rem 0 0;padding-left:1.1rem;display:flex;flex-direction:column;gap:.3rem"><li>Répondez « Je viens » ou « Absente » à un cours, puis passez en <b>Intervenante</b> : la réponse apparaît dans « Qui vient au prochain cours ».</li><li>Écrivez dans la discussion du Hatha : le bureau et Claire voient le message non lu.</li><li>Inscrivez-vous au Téléthon depuis l'accueil.</li></ul></div></aside></div>`;
 }
 
@@ -695,6 +831,9 @@ function eventPublic(e) {
 
 /* ============================ actions ============================ */
 const A = {
+  billMonth() { const pm = prevMonth(); let n = 0; for (const k of S.contracts.filter((x) => x.active)) { if (S.billed[k.id + pm.key]) continue; const c = contractCalc(k); if (!c.total) continue; S.billed[k.id + pm.key] = true; S.invoices.unshift({ id: uid(), kind: "FACTURE", num: `FAC-${TODAY.getFullYear()}-${String(++S.counter.fac).padStart(4, "0")}`, status: "EMISE", client: payer(k), label: `${k.label} — ${pm.label}`, lines: [{ label: c.detail, q: c.q || 1, p: c.q ? k.price : c.total }], total: c.total, issued: iso(TODAY), monthly: true }); if (k.pay === "PRELEVEMENT") S.debits.push({ id: uid(), who: payer(k), label: `${k.label} — ${pm.label}`, amount: c.total, due: iso(new Date(+TODAY + 10 * DAY)), mandate: S.mandates.find((x) => x.member === k.member)?.id || null, batch: null, paid: null }); n++; } render(); toast(n ? `${n} facture(s) émise(s) pour ${pm.label}, avec leur XML Factur-X` : "Ce mois est déjà facturé"); },
+  xml(id) { const b = S.batches.find((x) => x.id === id); const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<Document xmlns="urn:iso:std:iso:20022:tech:xsd:${b.kind === "DEBIT" ? "pain.008.001.08" : "pain.001.001.09"}"><!-- Maquette : fichier de démonstration, ${b.n} opération(s), ${b.total.toFixed(2)} EUR --></Document>\n`; V.modal = `<div class="cb stack" style="padding:1.3rem"><h2>Fichier pour la banque</h2><p class="small muted">Dans l'application, ce fichier (${b.kind === "DEBIT" ? "prélèvements SEPA" : "virements groupés"}) se télécharge puis se dépose dans la banque en ligne. Aperçu :</p><pre style="white-space:pre-wrap;font-size:.75rem;background:var(--surface-2);padding:.8rem;border-radius:8px">${esc(xml)}</pre><button class="btn" data-a="closeModal">Fermer</button></div>`; render(); },
+  batchDone(id) { const b = S.batches.find((x) => x.id === id); b.done = true; if (b.kind === "DEBIT") S.debits.filter((d) => d.batch === id).forEach((d) => (d.paid = iso(TODAY))); else S.transfers.filter((t) => t.batch === id).forEach((t) => { t.status = "PAYE"; S.entries.push({ id: uid(), day: iso(TODAY), label: `${t.label} · ${t.to}`, amount: -t.amount, cat: t.cat, acct: "BANQUE", rec: true }); }); render(); toast(b.kind === "DEBIT" ? "Remise exécutée : échéances payées et inscrites en comptabilité" : "Virements inscrits en comptabilité"); },
   persona(p) { V.persona = p; V.page = "dash"; V.param = null; V.spage = "home"; V.flash = null; V.chat = null; render(); scrollTo(0, 0); },
   go(p) { V.page = p; V.param = null; V.invForm = false; render(); scrollTo(0, 0); },
   open(id) { V.page = "adherent"; V.param = id; render(); scrollTo(0, 0); },
@@ -753,6 +892,7 @@ const A = {
   invView(id) { const i = S.invoices.find((x) => x.id === id); V.modal = paper(`${i.kind === "DEVIS" ? "Devis" : "Facture"} ${i.num || "(brouillon)"}`, `<table><tbody><tr><td>Date</td><td>${fullD(i.issued || TODAY)}</td></tr><tr><td>Client</td><td>${esc(i.client)}</td></tr><tr><td>Objet</td><td>${esc(i.label)}</td></tr></tbody></table><table style="margin-top:.8rem"><thead><tr><th>Désignation</th><th>Qté</th><th>P.U.</th><th>Total</th></tr></thead><tbody>${i.lines.map((l) => `<tr><td>${esc(l.label)}</td><td>${l.q}</td><td>${eur(l.p)}</td><td>${eur(l.q * l.p)}</td></tr>`).join("")}<tr><td colspan="3"><b>Total net à payer</b></td><td><b>${eur(i.total)}</b></td></tr></tbody></table><p style="margin-top:.8rem"><b>TVA non applicable, article 261-7-1° b du CGI.</b></p><p class="small" style="color:#6b6b6b;margin-top:.4rem">Règlement par virement ou chèque à l'ordre de ${esc(S.asso.name)}. Pas d'escompte. Clients professionnels : pénalités de retard au taux de 3 fois le taux d'intérêt légal et indemnité forfaitaire de 40 € (art. L441-10 du code de commerce).</p><p class="small" style="color:#6b6b6b;margin-top:.6rem">${esc(S.asso.name)} · association loi 1901 · RNA ${S.asso.rna}</p>`); render(); },
   donView(num) { const d = S.dons.find((x) => x.num === num); V.modal = paper("Reçu au titre des dons à certains organismes d'intérêt général", `<p class="small" style="color:#6b6b6b">Articles 200, 238 bis et 978 du CGI · modèle Cerfa n° 11580*05 · reçu n° ${d.num}</p><h3>Bénéficiaire</h3><p>${esc(S.asso.name)} · ${S.asso.city} · RNA ${S.asso.rna}<br>Association loi 1901 d'intérêt général à caractère sportif et éducatif.</p><h3>Donateur</h3><p>${esc(d.name)}<br>${esc(d.addr)}</p><p style="margin-top:.8rem">Le bénéficiaire reconnaît avoir reçu au titre des dons ouvrant droit à réduction d'impôt la somme de <b>${eur(d.amount)}</b>, soit <i>${inWords(d.amount)}</i>.</p><table style="margin-top:.6rem"><tbody><tr><td>Date du don</td><td>${fullD(d.day)}</td></tr><tr><td>Nature</td><td>${esc(d.nature)}</td></tr><tr><td>Mode de versement</td><td>${esc(d.mode)}</td></tr><tr><td>Forme</td><td>Don manuel</td></tr></tbody></table><p class="small" style="margin-top:.8rem">Réduction d'impôt pour un particulier : 66 % du montant, soit ${eur(d.amount * 0.66)}.</p><p style="margin-top:1.2rem;text-align:right">Le ${fullD(TODAY)}, ${S.asso.treasurer}, trésorier</p>`); render(); },
   theme(a, b) { S.asso.siteColor = a; S.asso.siteAccent = b; render(); toast("Couleurs du site mises à jour"); },
+  calSub() { toast("Abonnement ajouté : l'agenda du club apparaît dans votre téléphone"); },
   ptab(k) { V.ptab = k; V.chat = null; render(); },
   pchat(id) { V.ptab = "msg"; V.chat = id || null; render(); },
   rsvp(sid, ans) { S.rsvp[sid] = S.rsvp[sid] || {}; S.rsvp[sid].m0 = ans; render(); toast(ans === "OUI" ? "C'est noté, à bientôt sur le tapis !" : "Merci d'avoir prévenu"); },
@@ -770,6 +910,11 @@ function paper(title, body) { return `<div class="cb" style="padding:1.2rem"><di
 /* ============================ formulaires ============================ */
 const num = (v) => Number(String(v || "0").replace(",", ".")) || 0;
 const F = {
+  contract(fd) { S.contracts.push({ id: uid(), label: fd.get("label"), client: fd.get("client"), member: null, gid: fd.get("gid"), mode: fd.get("mode"), price: num(fd.get("price")), pay: "VIREMENT", bday: 1, auto: true, send: true, active: true }); render(); toast("Contrat créé : il sera facturé chaque mois"); },
+  prepDebits(fd) { const ids = fd.getAll("d"); if (!ids.length) return toast("Cochez au moins une échéance"); const b = { id: uid(), kind: "DEBIT", day: iso(new Date(+TODAY + 5 * DAY)), n: ids.length, total: 0 }; S.debits.filter((d) => ids.includes(d.id)).forEach((d) => { d.batch = b.id; b.total += d.amount; }); S.batches.unshift(b); render(); toast(`Remise préparée : ${ids.length} prélèvement(s), débiteurs prévenus par e-mail`); },
+  prepTransfers(fd) { const ids = fd.getAll("t"); if (!ids.length) return toast("Cochez au moins un virement"); const b = { id: uid(), kind: "TRANSFER", day: iso(new Date(+TODAY + DAY)), n: ids.length, total: 0 }; S.transfers.filter((t) => ids.includes(t.id)).forEach((t) => { t.batch = b.id; t.status = "PREPARE"; b.total += t.amount; }); S.batches.unshift(b); render(); toast("Ordre de virements préparé"); },
+  vol(fd) { S.vols.unshift({ id: uid(), name: fd.get("name"), day: iso(TODAY), hours: num(fd.get("hours")), act: fd.get("act") }); render(); toast("Heures enregistrées"); },
+  roles(fd) { S.staff.forEach((u) => (u.fn = String(fd.get(u.id) || "").trim())); render(); const t = S.staff.find((u) => /^tr[ée]sori/i.test(u.fn)); toast(`Fonctions enregistrées${t ? ` · les reçus seront signés par ${t.name}` : ""}`); },
   deposit(fd) { const ids = fd.getAll("pid"); if (!ids.length) return toast("Cochez au moins une ligne"); for (const m of S.members) if (m.ms) for (const p of m.ms.payments) if (ids.includes(p.id)) { p.deposited = iso(TODAY); if (!p.paid) { p.paid = iso(TODAY); p.num = recNum(); } refresh(m); } render(); toast(`${ids.length} règlement(s) remis en banque`); },
   pay(fd, f) {
     const m = mem(f.dataset.id); let amount = num(fd.get("amount")); const method = fd.get("method"), count = Number(fd.get("count")), ref = fd.get("ref");
