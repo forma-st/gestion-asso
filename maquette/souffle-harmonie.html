@@ -18,12 +18,7 @@
   --body: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
   --r: 14px; --shadow: 0 1px 2px rgba(20,35,28,.05), 0 12px 30px -20px rgba(20,35,28,.35);
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #101513; --surface: #18201c; --surface-2: #212b26; --ink: #e5ece8; --muted: #9aa9a1; --line: #2b3631;
-  --accent: #8cc3ae; --accent-ink: #0d1512; --accent-soft: #1f3029; --nav: #101513; --nav-ink: #b3bfb6; --nav-on: #19211d; --today: #d6a35c;
-  --good: #7fcda2; --good-soft: #193326; --warn: #e5ad5c; --warn-soft: #362a15; --bad: #f19082; --bad-soft: #3b1e1a; --info: #8cc4ea; --info-soft: #172c3a;
-  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 14px 30px -18px rgba(0,0,0,.6); color-scheme: dark; } }
-:root[data-theme="dark"] {
+:root[data-mock="dark"] {
   --bg: #101513; --surface: #18201c; --surface-2: #212b26; --ink: #e5ece8; --muted: #9aa9a1; --line: #2b3631;
   --accent: #8cc3ae; --accent-ink: #0d1512; --accent-soft: #1f3029; --nav: #101513; --nav-ink: #b3bfb6; --nav-on: #19211d; --today: #d6a35c;
   --good: #7fcda2; --good-soft: #193326; --warn: #e5ad5c; --warn-soft: #362a15; --bad: #f19082; --bad-soft: #3b1e1a; --info: #8cc4ea; --info-soft: #172c3a;
@@ -395,6 +390,7 @@ function seed() {
 function grp(id, s = S) { return s.groups.find((g) => g.id === id); }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { S = seed(); }
+try { document.documentElement.dataset.mock = localStorage.getItem(KEY + "-theme") || "light"; } catch { document.documentElement.dataset.mock = "light"; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 /* ============================ état de l'interface ============================ */
@@ -449,7 +445,7 @@ function topbar() {
   const b = (p, l) => `<button aria-pressed="${V.persona === p}" data-a="persona|${p}">${l}</button>`;
   return `<header class="topbar"><div class="brand"><span class="mark">SH</span>${esc(S.asso.name)}</div><span class="demo-tag">Maquette</span>
   <div class="seg" role="group" aria-label="Voir en tant que">${b("bureau", "Bureau")}${b("prof", "Intervenante")}${b("julie", "Adhérente")}${b("site", "Site public")}</div>
-  <span class="grow"></span><button class="link dim small" data-a="reset">Réinitialiser la démo</button></header>`;
+  <span class="grow"></span><button class="link dim small" data-a="mockTheme">${document.documentElement.dataset.mock === "dark" ? "Version claire" : "Version sombre"}</button><button class="link dim small" data-a="reset">Réinitialiser la démo</button></header>`;
 }
 
 /* ---------------- back-office ---------------- */
@@ -831,6 +827,7 @@ function eventPublic(e) {
 
 /* ============================ actions ============================ */
 const A = {
+  mockTheme() { const d = document.documentElement; d.dataset.mock = d.dataset.mock === "dark" ? "light" : "dark"; try { localStorage.setItem(KEY + "-theme", d.dataset.mock); } catch {} render(); },
   billMonth() { const pm = prevMonth(); let n = 0; for (const k of S.contracts.filter((x) => x.active)) { if (S.billed[k.id + pm.key]) continue; const c = contractCalc(k); if (!c.total) continue; S.billed[k.id + pm.key] = true; S.invoices.unshift({ id: uid(), kind: "FACTURE", num: `FAC-${TODAY.getFullYear()}-${String(++S.counter.fac).padStart(4, "0")}`, status: "EMISE", client: payer(k), label: `${k.label} — ${pm.label}`, lines: [{ label: c.detail, q: c.q || 1, p: c.q ? k.price : c.total }], total: c.total, issued: iso(TODAY), monthly: true }); if (k.pay === "PRELEVEMENT") S.debits.push({ id: uid(), who: payer(k), label: `${k.label} — ${pm.label}`, amount: c.total, due: iso(new Date(+TODAY + 10 * DAY)), mandate: S.mandates.find((x) => x.member === k.member)?.id || null, batch: null, paid: null }); n++; } render(); toast(n ? `${n} facture(s) émise(s) pour ${pm.label}, avec leur XML Factur-X` : "Ce mois est déjà facturé"); },
   xml(id) { const b = S.batches.find((x) => x.id === id); const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<Document xmlns="urn:iso:std:iso:20022:tech:xsd:${b.kind === "DEBIT" ? "pain.008.001.08" : "pain.001.001.09"}"><!-- Maquette : fichier de démonstration, ${b.n} opération(s), ${b.total.toFixed(2)} EUR --></Document>\n`; V.modal = `<div class="cb stack" style="padding:1.3rem"><h2>Fichier pour la banque</h2><p class="small muted">Dans l'application, ce fichier (${b.kind === "DEBIT" ? "prélèvements SEPA" : "virements groupés"}) se télécharge puis se dépose dans la banque en ligne. Aperçu :</p><pre style="white-space:pre-wrap;font-size:.75rem;background:var(--surface-2);padding:.8rem;border-radius:8px">${esc(xml)}</pre><button class="btn" data-a="closeModal">Fermer</button></div>`; render(); },
   batchDone(id) { const b = S.batches.find((x) => x.id === id); b.done = true; if (b.kind === "DEBIT") S.debits.filter((d) => d.batch === id).forEach((d) => (d.paid = iso(TODAY))); else S.transfers.filter((t) => t.batch === id).forEach((t) => { t.status = "PAYE"; S.entries.push({ id: uid(), day: iso(TODAY), label: `${t.label} · ${t.to}`, amount: -t.amount, cat: t.cat, acct: "BANQUE", rec: true }); }); render(); toast(b.kind === "DEBIT" ? "Remise exécutée : échéances payées et inscrites en comptabilité" : "Virements inscrits en comptabilité"); },
