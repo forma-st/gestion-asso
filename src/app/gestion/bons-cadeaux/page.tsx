@@ -46,7 +46,7 @@ export default async function Gifts({ searchParams }: { searchParams: Promise<{ 
         </table>
       </div>
       {admin && (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-5 2xl:grid-cols-2">
           <Card title="Vendre un bon au bureau">
             {templates.some((t) => t.active) ? (
               <ActionForm action={sellGift} submit="Créer le bon" className="grid gap-2 sm:grid-cols-2">
