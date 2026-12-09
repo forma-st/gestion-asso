@@ -6,7 +6,7 @@ import { db } from "./db";
 export async function requestInfo() {
   const h = await headers();
   return {
-    ip: (h.get("x-forwarded-for") ?? h.get("x-real-ip") ?? "").split(",")[0].trim() || "inconnue",
+    ip: (h.get("x-real-ip") ?? h.get("x-forwarded-for") ?? "").split(",")[0].trim() || "inconnue",
     userAgent: (h.get("user-agent") ?? "").slice(0, 300),
   };
 }

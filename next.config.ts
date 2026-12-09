@@ -44,7 +44,7 @@ const nextConfig: NextConfig = {
       { source: "/demande", headers: [...common, { key: "Content-Security-Policy", value: csp("*") }] },
       { source: "/location", headers: [...common, { key: "Content-Security-Policy", value: csp("*") }] },
       // pages à lien secret : jamais indexées par les moteurs de recherche
-      { source: "/(d|g|p|q|signer)/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "private, no-store" }] },
+      { source: "/(d|g|p|q|signer|bon|renouveler)/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "private, no-store" }] },
     ];
   },
 };

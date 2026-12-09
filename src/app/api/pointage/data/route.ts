@@ -13,12 +13,19 @@ export async function GET() {
     include: { group: { include: { enrollments: { where: { status: { in: ["ACTIF", "ESSAI"] } }, include: { member: { select: { id: true, firstName: true, lastName: true, healthDocAt: true, phone: true, emergencyPhone: true } } } } } }, attendances: true, rsvps: true },
   });
   const others = await db.member.findMany({ where: { archived: false, memberships: { some: { seasonId: season?.id, status: { not: "ANNULEE" } } } }, select: { id: true, firstName: true, lastName: true }, orderBy: { lastName: "asc" } });
+  // invités venus avec un bon cadeau : ajoutés à la liste de leur séance
+  const bookings = await db.giftBooking.findMany({ where: { sessionId: { in: sessions.map((s) => s.id) }, status: { in: ["CONFIRME", "FAIT"] }, card: { memberId: { not: null } } }, include: { card: { select: { memberId: true } } } });
+  const guestMembers = await db.member.findMany({ where: { id: { in: bookings.map((b) => b.card.memberId!) } }, select: { id: true, firstName: true, lastName: true, phone: true } });
+  const guests = bookings.map((b) => ({ ...b, member: guestMembers.find((m) => m.id === b.card.memberId) })).filter((b) => b.member);
   return Response.json({
     at: new Date().toISOString(),
     user: u.name,
     sessions: sessions.map((s) => ({
       id: s.id, start: s.start, end: s.end, group: s.group!.name, color: s.group!.color, note: s.note,
-      members: s.group!.enrollments.map((e) => ({ id: e.member.id, name: `${e.member.firstName} ${e.member.lastName}`, trial: e.status === "ESSAI", noHealth: !e.member.healthDocAt, phone: e.member.emergencyPhone ?? e.member.phone })).sort((a, b) => a.name.localeCompare(b.name)),
+      members: [
+        ...s.group!.enrollments.map((e) => ({ id: e.member.id, name: `${e.member.firstName} ${e.member.lastName}`, trial: e.status === "ESSAI", noHealth: !e.member.healthDocAt, phone: e.member.emergencyPhone ?? e.member.phone, gift: false })),
+        ...guests.filter((g) => g.sessionId === s.id && !s.group!.enrollments.some((e) => e.member.id === g.member!.id)).map((g) => ({ id: g.member!.id, name: `${g.member!.firstName} ${g.member!.lastName}`, trial: false, noHealth: false, phone: g.phone ?? g.member!.phone, gift: true })),
+      ].sort((a, b) => a.name.localeCompare(b.name)),
       marks: Object.fromEntries(s.attendances.map((a) => [a.memberId, a.present])),
       rsvp: Object.fromEntries(s.rsvps.map((r) => [r.memberId, r.answer])),
     })),

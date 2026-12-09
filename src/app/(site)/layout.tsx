@@ -17,6 +17,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <Link href="/#cours" className="hover:text-[var(--site)]">Cours</Link>
             {a.showPrices && <Link href="/#tarifs" className="hover:text-[var(--site)]">Tarifs</Link>}
             <Link href="/#agenda" className="hover:text-[var(--site)]">Agenda</Link>
+            <Link href="/cadeau" className="hover:text-[var(--site)]">Offrir</Link>
             {pages.map((p) => <Link key={p.slug} href={`/p/${p.slug}`} className="hover:text-[var(--site)]">{p.title}</Link>)}
             <Link href="/#contact" className="hover:text-[var(--site)]">Contact</Link>
           </nav>

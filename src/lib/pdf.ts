@@ -2,7 +2,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf
 import { getAsso, getLogo } from "./association";
 
 /** Les polices standard PDF ne connaissent que le WinAnsi : on remplace les caractères hors jeu. */
-const clean = (s: string) => s.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...").replace(/[–—]/g, "-").replace(/ | /g, " ").replace(/[^\x00-\xff€]/g, "");
+export const clean = (s: string) => s.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...").replace(/[–—]/g, "-").replace(/ | /g, " ").replace(/[^\x00-\xff€]/g, "");
 export const eurPdf = (n: number) => clean(new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(n));
 
 export type Block =

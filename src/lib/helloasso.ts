@@ -27,7 +27,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 /** Crée un paiement HelloAsso (checkout) et renvoie l'URL vers laquelle rediriger le payeur. */
-export async function createCheckout(p: { amount: number; label: string; payer: { firstName: string; lastName: string; email: string }; kind: "membership" | "registration"; id: string; backPath: string }) {
+export async function createCheckout(p: { amount: number; label: string; payer: { firstName: string; lastName: string; email: string }; kind: "membership" | "registration" | "gift"; id: string; backPath: string }) {
   const a = await getAsso();
   const res = await api<{ id: number; redirectUrl: string }>(`/organizations/${a.helloassoSlug}/checkout-intents`, {
     method: "POST",
@@ -61,6 +61,9 @@ export async function confirmCheckout(checkoutId: string) {
       if (m.status === "PREINSCRIPTION") await db.membership.update({ where: { id: m.id }, data: { status: "EN_ATTENTE" } });
       await addPayment({ membershipId: m.id, label: "Adhésion en ligne", amount, method: "HELLOASSO", reference: `commande ${it.order?.id}`, paidAt: new Date(pay.date), externalRef: ref });
       await refreshMembership(m.id);
+    } else if (it.metadata.kind === "gift") {
+      const { activateGiftCard } = await import("./gifts");
+      await activateGiftCard(it.metadata.id, "HELLOASSO", { externalRef: ref, reference: `commande ${it.order?.id}` });
     } else {
       const r = await db.eventRegistration.findUnique({ where: { id: it.metadata.id }, include: { event: true } });
       if (!r) continue;
