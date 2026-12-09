@@ -80,8 +80,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       <section aria-labelledby="semaine" className="card overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3"><h2 id="semaine" className="text-lg">La semaine</h2><Link href="/gestion/planning" className="text-sm font-semibold text-link-600 hover:underline">Planning complet</Link></div>
-        <ol className="grid grid-cols-1 divide-y divide-slate-200 sm:grid-cols-7 sm:divide-x sm:divide-y-0">
-          {days.map((k) => {
+        {(() => { const has = (k: string) => k === tp.key || sessions.some((s) => parisParts(s.start).key === k) || weekEvents.some((e) => parisParts(e.start).key === k); const shown = days.filter(has); const empty = days.filter((k) => !has(k)); return (<>
+        {/* seuls les jours avec un cours (et aujourd'hui) prennent une colonne : plus de place pour les séances */}
+        <ol className="grid grid-cols-1 divide-y divide-slate-200 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))] sm:divide-x sm:divide-y-0" style={{ ["--n" as string]: shown.length }}>
+          {shown.map((k) => {
             const list = sessions.filter((s) => parisParts(s.start).key === k);
             const ev = weekEvents.filter((e) => parisParts(e.start).key === k);
             const today = k === tp.key;
@@ -100,11 +102,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                     </Link>
                   );
                 })}
-                {!list.length && !ev.length && <span className="text-xs text-slate-500">Pas de cours</span>}
+                {!list.length && !ev.length && <span className="text-xs text-slate-500">Pas de cours aujourd&apos;hui</span>}
               </li>
             );
           })}
         </ol>
+        {empty.length > 0 && <p className="border-t border-slate-200 px-5 py-2 text-xs text-slate-500">Sans cours : {empty.map((k) => dayLabel(k).toLowerCase()).join(", ")}.</p>}
+        </>); })()}
       </section>
 
       <ul className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">

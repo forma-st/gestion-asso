@@ -2,7 +2,7 @@
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { clearPending2fa, createSession, homeFor, pending2faUser, startPending2fa } from "@/lib/auth";
+import { clearPending2fa, createSession, homeFor, safeNext, pending2faUser, startPending2fa } from "@/lib/auth";
 import { rateLimit, requestInfo, resetRateLimit, tooMany } from "@/lib/security";
 import { hashCode, verifyTotp } from "@/lib/totp";
 
@@ -44,7 +44,7 @@ export async function login(_: LoginState, form: FormData): Promise<LoginState> 
   await resetRateLimit(`login:email:${email}`);
   await log(email, user.id, true, null);
   await createSession(user.id);
-  redirect(homeFor(user.role));
+  redirect(safeNext(form.get("suite")) ?? homeFor(user.role));
 }
 
 export async function verifySecondFactor(_: LoginState, form: FormData): Promise<LoginState> {
@@ -75,7 +75,7 @@ export async function verifySecondFactor(_: LoginState, form: FormData): Promise
   await resetRateLimit(`login:email:${user.email}`);
   await log(user.email, user.id, true, "avec double authentification");
   await createSession(user.id);
-  redirect(homeFor(user.role));
+  redirect(safeNext(form.get("suite")) ?? homeFor(user.role));
 }
 
 export async function cancelSecondFactor() {

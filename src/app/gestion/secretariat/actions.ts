@@ -36,6 +36,15 @@ export async function addDeadline(_: Res, f: FormData): Promise<Res> {
   return { ok: "Échéance ajoutée." };
 }
 
+export async function updateDeadline(id: string, _: Res, f: FormData): Promise<Res> {
+  await requireAdmin();
+  const title = s(f, "title", 200), d = s(f, "dueDate");
+  if (!title || !dayOk(d)) return { error: "Intitulé et date requis." };
+  await db.deadline.update({ where: { id }, data: { title, dueDate: fromParis(d!, "10:00"), notes: s(f, "notes", 500) } });
+  done();
+  return { ok: "Échéance modifiée." };
+}
+
 /** Échéance faite : une échéance annuelle se reporte d'un an. */
 export async function completeDeadline(id: string) {
   await requireAdmin();

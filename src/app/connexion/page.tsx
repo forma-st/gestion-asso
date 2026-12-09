@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { cancelSecondFactor, login, verifySecondFactor, type LoginState } from "./actions";
 import { Logo } from "@/components/Logo";
 
@@ -8,12 +8,16 @@ export default function LoginPage() {
   const [state2, action2, pending2] = useActionState<LoginState, FormData>(verifySecondFactor, null);
   const step = state2?.step === "2fa" || (state?.step === "2fa" && !state2?.error?.startsWith("Délai")) ? "2fa" : "password";
   const codeRef = useRef<HTMLInputElement>(null);
+  // page demandée avant la connexion (lien de pointage, fiche…) : on y revient ensuite
+  const [suite, setSuite] = useState("");
+  useEffect(() => { setSuite(new URLSearchParams(window.location.search).get("suite") ?? ""); }, []);
   useEffect(() => { if (step === "2fa") codeRef.current?.focus(); }, [step]);
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       {step === "password" ? (
         <form action={action} className="card w-full max-w-sm space-y-4 p-6">
+          <input type="hidden" name="suite" value={suite} />
           <div>
             <Logo className="mb-3 h-11" />
             <p className="text-sm text-slate-500">Bureau, intervenants et adhérents</p>
@@ -32,6 +36,7 @@ export default function LoginPage() {
         </form>
       ) : (
         <form action={action2} className="card w-full max-w-sm space-y-4 p-6">
+          <input type="hidden" name="suite" value={suite} />
           <div>
             <Logo className="mb-3 h-11" />
             <h1 className="text-lg font-semibold">Vérification en deux étapes</h1>

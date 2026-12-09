@@ -22,10 +22,10 @@ export default async function Profile() {
           <ActionForm action={updateMyProfile} submit="Enregistrer">
             <div className="grid gap-3 sm:grid-cols-2">
               <label><span className="label">Téléphone</span><input name="phone" type="tel" defaultValue={m.phone ?? ""} className="input" /></label>
-              <label><span className="label">Ville</span><input name="city" defaultValue={m.city ?? ""} className="input" /></label>
-              <label className="sm:col-span-2"><span className="label">Adresse</span><input name="address" defaultValue={m.address ?? ""} className="input" /></label>
-              <label><span className="label">Code postal</span><input name="postalCode" defaultValue={m.postalCode ?? ""} className="input" /></label>
-              <span />
+              <span className="hidden sm:block" />
+              <label className="sm:col-span-2"><span className="label">Adresse</span><input name="address" autoComplete="street-address" defaultValue={m.address ?? ""} className="input" /></label>
+              <label><span className="label">Code postal</span><input name="postalCode" autoComplete="postal-code" inputMode="numeric" defaultValue={m.postalCode ?? ""} className="input" /></label>
+              <label><span className="label">Ville</span><input name="city" autoComplete="address-level2" defaultValue={m.city ?? ""} className="input" /></label>
               <label><span className="label">Personne à prévenir</span><input name="emergencyName" defaultValue={m.emergencyName ?? ""} className="input" /></label>
               <label><span className="label">Son téléphone</span><input name="emergencyPhone" type="tel" defaultValue={m.emergencyPhone ?? ""} className="input" /></label>
             </div>

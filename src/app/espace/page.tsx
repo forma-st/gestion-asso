@@ -4,13 +4,15 @@ import { requireMember } from "@/lib/auth";
 import { currentSeason } from "@/lib/association";
 import { eur, longDate, MEMBERSHIP_STATUSES, time } from "@/lib/format";
 import { RsvpButtons } from "@/components/RsvpButtons";
+import { ActionForm } from "@/components/ActionForm";
+import { linkMyMember } from "./actions";
 
 export const metadata = { title: "Mon espace" };
 
 export default async function Espace() {
   const u = await requireMember();
   const season = await currentSeason();
-  if (!u.memberId) return <div className="card p-6 text-center"><h1 className="text-xl font-semibold">Bonjour {u.name.split(" ")[0]} </h1><p className="mt-2 text-sm text-slate-500">Votre compte n&apos;est pas relié à une fiche adhérent.</p>{u.role !== "ADHERENT" && <Link href="/gestion" className="btn-primary mt-4">Aller à la gestion</Link>}</div>;
+  if (!u.memberId) return <div className="card p-6 text-center"><h1 className="text-xl font-semibold">Bonjour {u.name.split(" ")[0]} </h1><p className="mt-2 text-sm text-slate-500">Votre compte n&apos;est pas encore relié à une fiche adhérent. Si vous pratiquez aussi, reliez-le pour voir vos cours, vos réponses et vos attestations.</p><ActionForm action={linkMyMember} submit="Relier à ma fiche adhérent" className="mt-4 flex flex-col items-center gap-2">{null}</ActionForm>{u.role !== "ADHERENT" && <Link href="/gestion" className="btn-secondary mt-3">Aller à la gestion</Link>}</div>;
   const m = await db.member.findUniqueOrThrow({ where: { id: u.memberId }, include: {
     enrollments: { where: { status: { in: ["ACTIF", "ESSAI", "ATTENTE"] }, group: { active: true, season: { end: { gte: new Date() } } } }, include: { group: { include: { facility: true, intervenant: { select: { name: true } }, channel: { select: { id: true } } } } } },
     memberships: { where: { status: { not: "ANNULEE" } }, orderBy: { createdAt: "desc" }, take: 2, include: { season: true, payments: true } },

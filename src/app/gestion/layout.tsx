@@ -9,10 +9,11 @@ export default async function GestionLayout({ children }: { children: React.Reac
   const u = await requireStaff();
   const a = await getAsso();
   const admin = u.role === "ADMIN";
-  const [pending, unread, giftReq] = await Promise.all([
+  const [pending, unread, giftReq, dueSoon] = await Promise.all([
     admin ? db.membership.count({ where: { status: { in: ["PREINSCRIPTION", "EN_ATTENTE"] } } }) : 0,
     db.channelMember.findMany({ where: { userId: u.id }, select: { channelId: true, lastReadAt: true } }).then((m) => m.length ? db.message.count({ where: { OR: m.map((x) => ({ channelId: x.channelId, createdAt: { gt: x.lastReadAt } })), NOT: { userId: u.id } } }) : 0),
     db.giftBooking.count({ where: { status: "DEMANDE" } }),
+    admin ? db.deadline.count({ where: { doneAt: null, dueDate: { lte: new Date(Date.now() + 7 * 864e5) } } }) : 0,
   ]);
   const groups: NavGroup[] = [
     { label: "Au quotidien", items: [
@@ -20,6 +21,11 @@ export default async function GestionLayout({ children }: { children: React.Reac
       { href: "/gestion/planning", label: "Séances", icon: "calendar" },
       { href: "/pointage", label: "Pointage", icon: "check" },
       { href: "/gestion/messages", label: "Messages", icon: "chat", badge: unread },
+    ] },
+    // remonté : les documents officiels et l'échéancier ne doivent pas être cachés en bas du menu
+    { label: "Administratif", items: [
+      ...(admin ? [{ href: "/gestion/secretariat", label: "Secrétariat", icon: "clipboard", badge: dueSoon }] : []),
+      { href: "/gestion/documents", label: "Documents", icon: "folder" },
     ] },
     { label: "Les membres", items: [
       { href: "/gestion/adherents", label: "Adhérents", icon: "users" },
@@ -40,8 +46,6 @@ export default async function GestionLayout({ children }: { children: React.Reac
     ] }] : []),
     { label: "L'association", items: [
       { href: "/gestion/installations", label: "Salles", icon: "pin" },
-      ...(admin ? [{ href: "/gestion/secretariat", label: "Secrétariat", icon: "clipboard" }] : []),
-      { href: "/gestion/documents", label: "Documents", icon: "folder" },
       ...(admin ? [
         { href: "/gestion/statistiques", label: "Statistiques", icon: "pie" },
         { href: "/gestion/site", label: "Site internet", icon: "globe" },

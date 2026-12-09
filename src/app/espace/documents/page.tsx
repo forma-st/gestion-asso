@@ -19,7 +19,7 @@ export default async function MyDocs() {
         <section className="card divide-y divide-slate-100">
           <h2 className="px-4 py-3 font-semibold">Mes attestations</h2>
           {memberships.map((m) => <div key={m.id} className="px-4 py-3 text-sm"><a href={`/api/attestation/adhesion/${m.id}`} target="_blank" className="font-medium text-link-600">Attestation d&apos;adhésion {m.season.label}</a>
-            <ul className="mt-1 space-y-0.5 text-xs text-slate-500">{m.payments.map((p) => <li key={p.id}><a href={`/api/attestation/${p.id}`} target="_blank" className="hover:underline">Attestation de paiement · {eur(p.amount)} · {PAYMENT_METHODS[p.method]} · {date(p.paidAt)}</a></li>)}</ul></div>)}
+            <ul className="mt-1">{m.payments.map((p) => <li key={p.id}><a href={`/api/attestation/${p.id}`} target="_blank" className="flex min-h-11 items-center gap-2 text-sm font-medium text-link-600 hover:underline"><Icon name="download" className="h-4 w-4 shrink-0" /><span className="flex flex-col py-1"><span>Attestation de paiement</span><span className="text-xs font-normal text-slate-500">{eur(p.amount)}, {PAYMENT_METHODS[p.method].toLowerCase()}, {date(p.paidAt)}</span></span></a></li>)}</ul></div>)}
         </section>
       )}
       <section className="card divide-y divide-slate-100">

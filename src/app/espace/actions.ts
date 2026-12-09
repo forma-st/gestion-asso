@@ -51,3 +51,14 @@ export async function renewCalendarLink(): Promise<void> {
   revalidatePath("/espace/agenda");
   revalidatePath("/gestion/planning");
 }
+
+/** Compte du bureau ou d'un intervenant qui est aussi adhérent : relie le compte à la fiche portant la même adresse e-mail. */
+export async function linkMyMember(_: { error?: string; ok?: string } | null): Promise<{ error?: string; ok?: string } | null> {
+  const u = await requireMember();
+  if (u.memberId) return { ok: "Déjà relié." };
+  const found = await db.member.findMany({ where: { email: { equals: u.email, mode: "insensitive" }, archived: false, user: null }, take: 2 });
+  if (found.length !== 1) return { error: found.length ? "Plusieurs fiches portent votre adresse e-mail : demandez au bureau de choisir la bonne." : `Aucune fiche adhérent avec l'adresse ${u.email}. Créez-la dans Adhérents (même adresse e-mail), puis revenez ici.` };
+  await db.user.update({ where: { id: u.id }, data: { memberId: found[0].id } });
+  revalidatePath("/espace", "layout");
+  return { ok: `Compte relié à la fiche de ${found[0].firstName} ${found[0].lastName}.` };
+}

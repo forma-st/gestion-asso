@@ -107,15 +107,19 @@ export function Pointage({ initial }: { initial?: string }) {
       {current && (
         <>
           <div className="mt-3 flex items-center gap-3 px-4"><span className="h-3 w-3 rounded-full" style={{ background: current.color }} /><b>{current.group}</b><span className="ml-auto text-2xl font-semibold tabular-nums text-emerald-700">{presents}<span className="text-sm font-normal text-slate-500"> / {list.length}</span></span></div>
-          <div className="mt-2 flex flex-wrap gap-2 px-4 text-sm">{(() => { const yes = list.filter((m) => state(current, m.id) === undefined && current.rsvp[m.id] === "OUI"); const rest = list.filter((m) => state(current, m.id) === undefined); return <><button disabled={!yes.length} onClick={() => yes.forEach((m) => mark(current, m.id, true))} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-medium disabled:opacity-40">Présents : les {yes.length} qui ont dit oui</button><button disabled={!rest.length} onClick={() => { if (window.confirm(`Marquer absentes les ${rest.length} personnes pas encore pointées ?`)) rest.forEach((m) => mark(current, m.id, false)); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-medium disabled:opacity-40">Les {rest.length} autres absents</button></>; })()}</div>
+          <div className="mt-2 flex flex-wrap gap-2 px-4 text-sm">{(() => { const yes = list.filter((m) => state(current, m.id) === undefined && current.rsvp[m.id] === "OUI"); const rest = list.filter((m) => state(current, m.id) === undefined); return <><button disabled={!yes.length} onClick={() => yes.forEach((m) => mark(current, m.id, true))} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-medium disabled:opacity-40">Présents : les {yes.length} qui ont dit oui</button><button disabled={!rest.length} onClick={() => { if (window.confirm(`Marquer absentes les ${rest.length} personnes pas encore pointées ?`)) rest.forEach((m) => mark(current, m.id, false)); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-medium disabled:opacity-40">Absents : les {rest.length} non pointés</button></>; })()}</div>
           <ul className="mt-3 divide-y divide-slate-100 border-y border-slate-100">
             {list.map((m) => { const st = state(current, m.id); const r = current.rsvp[m.id]; return (
               <li key={m.id} className="flex items-center gap-3 px-4 py-2.5">
                 <button onClick={() => mark(current, m.id, st !== true)} aria-label={`${m.name} : ${st === true ? "présent, toucher pour marquer absent" : "toucher pour marquer présent"}`} className="min-w-0 flex-1 text-left">
                   <div className="truncate text-base font-medium">{m.name}</div>
-                  <div className="text-xs text-slate-500">{r === "OUI" ? "a dit oui" : r === "NON" ? "a prévenu de son absence" : "pas de réponse"}{m.trial ? " · essai" : ""}{m.gift ? " · 🎁 bon cadeau" : ""}{m.noHealth ? " · certificat manquant" : ""}</div>
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-500">
+                    <span className={r === "NON" ? "font-medium text-rose-700" : undefined}>{r === "OUI" ? "a dit oui" : r === "NON" ? "a prévenu de son absence" : "pas de réponse"}</span>
+                    {m.trial && <span>· essai</span>}{m.gift && <span>· bon cadeau</span>}
+                    {m.noHealth && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">certificat manquant</span>}
+                  </div>
                 </button>
-                <button onClick={() => mark(current, m.id, false)} aria-label={`${m.name} : absent`} aria-pressed={st === false} className={`h-11 w-11 rounded-full text-lg ${st === false ? "bg-rose-600 text-[#fff]" : "bg-slate-100 text-slate-500"}`}>✕</button>
+                <button onClick={() => mark(current, m.id, false)} aria-label={`${m.name} : absent`} aria-pressed={st === false} className={`h-11 w-11 rounded-full text-lg ${st === false ? "bg-rose-600 text-[#fff]" : st === undefined && r === "NON" ? "bg-rose-50 text-rose-700 ring-2 ring-rose-300" : "bg-slate-100 text-slate-500"}`}>✕</button>
                 <button onClick={() => mark(current, m.id, true)} aria-label={`${m.name} : présent`} aria-pressed={st === true} className={`h-11 w-11 rounded-full text-lg ${st === true ? "bg-emerald-600 text-[#fff]" : "bg-slate-100 text-slate-500"}`}>✓</button>
               </li>); })}
           </ul>

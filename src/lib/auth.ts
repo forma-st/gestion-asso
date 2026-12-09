@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import { db } from "./db";
@@ -61,6 +61,14 @@ export async function pending2faUser() {
 }
 export async function clearPending2fa() { (await cookies()).delete(PENDING); }
 
+/** Page de connexion qui ramène ensuite à la page demandée. */
+async function loginUrl() {
+  const page = (await headers()).get("x-page");
+  return page ? `/connexion?suite=${encodeURIComponent(page)}` : "/connexion";
+}
+/** Retour après connexion : uniquement une page interne. */
+export const safeNext = (v: unknown) => (typeof v === "string" && /^\/(gestion|pointage|espace)(\/|\?|$)/.test(v) ? v : null);
+
 /** Page d'accueil selon le rôle. */
 export const homeFor = (role: string) => (role === "ADHERENT" ? "/espace" : "/gestion");
 
@@ -68,7 +76,7 @@ export const homeFor = (role: string) => (role === "ADHERENT" ? "/espace" : "/ge
 export async function requireStaff() {
   const u = await currentUser();
   if (!u && (await db.user.count()) === 0) redirect("/installation");
-  if (!u) redirect("/connexion");
+  if (!u) redirect(await loginUrl());
   if (u.role === "ADHERENT") redirect("/espace");
   return u;
 }
@@ -81,7 +89,7 @@ export async function requireAdmin() {
 /** Espace adhérent (tout compte relié à une fiche adhérent). */
 export async function requireMember() {
   const u = await currentUser();
-  if (!u) redirect("/connexion");
+  if (!u) redirect(await loginUrl());
   return u;
 }
 export const isAdmin = (u: { role: string } | null | undefined) => u?.role === "ADMIN";
