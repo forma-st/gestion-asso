@@ -10,21 +10,21 @@ import { saveGroup } from "./actions";
 
 export const metadata = { title: "Cours et groupes" };
 
-export default async function Groups({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
+export default async function Groups({ searchParams }: { searchParams: Promise<{ s?: string; mine?: string }> }) {
   const me = await requireStaff();
   const sp = await searchParams;
   const cur = await currentSeason();
   const seasons = await db.season.findMany({ orderBy: { start: "desc" }, select: { id: true, label: true } });
   const seasonId = sp.s ?? cur?.id;
   const [groups, staff, facilities] = await Promise.all([
-    db.group.findMany({ where: { seasonId, apa: false, ...(me.role === "INTERVENANT" ? { intervenantId: me.id } : {}) }, orderBy: [{ weekday: "asc" }, { startTime: "asc" }], include: { intervenant: true, facility: true, _count: { select: { enrollments: { where: { status: "ACTIF" } } } }, enrollments: { where: { status: "ATTENTE" }, select: { id: true } }, sessions: { where: { start: { lte: new Date() }, status: "PREVUE" }, select: { _count: { select: { attendances: { where: { present: true } } } } } } } }),
+    db.group.findMany({ where: { seasonId, apa: false, ...(me.role === "INTERVENANT" || sp.mine ? { intervenantId: me.id } : {}) }, orderBy: [{ weekday: "asc" }, { startTime: "asc" }], include: { intervenant: true, facility: true, _count: { select: { enrollments: { where: { status: "ACTIF" } } } }, enrollments: { where: { status: "ATTENTE" }, select: { id: true } }, sessions: { where: { start: { lte: new Date() }, status: "PREVUE" }, select: { _count: { select: { attendances: { where: { present: true } } } } } } } }),
     db.user.findMany({ where: { role: { in: ["ADMIN", "INTERVENANT"] }, active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     db.facility.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
   const days = [...new Set(groups.map((g) => g.weekday))];
   return (
     <div className="max-w-6xl space-y-5">
-      <PageHeader title="Cours et groupes" subtitle="Créneaux hebdomadaires : les séances de la saison sont créées automatiquement (hors vacances)." actions={<form className="flex gap-2"><select name="s" defaultValue={seasonId} className="input">{seasons.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select><button className="btn-secondary">Voir</button></form>} />
+      <PageHeader title={sp.mine ? "Mes cours" : "Cours et groupes"} subtitle="Créneaux hebdomadaires : les séances de la saison sont créées automatiquement (hors vacances)." actions={<form className="flex gap-2"><select name="s" defaultValue={seasonId} className="input">{seasons.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select><button className="btn-secondary">Voir</button></form>} />
       {days.map((d) => (
         <section key={d}>
           <h2 className="mb-2 text-sm font-semibold text-slate-600">{WEEKDAYS[d]}</h2>

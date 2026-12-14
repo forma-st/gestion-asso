@@ -25,7 +25,7 @@ export default async function Comptes({ searchParams }: { searchParams: Promise<
     ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" as const } }, { email: { contains: q, mode: "insensitive" as const } }] } : {}),
   };
   const [users, counts, fails] = await Promise.all([
-    db.user.findMany({ where, orderBy: [{ role: "asc" }, { name: "asc" }], take: 200, select: { id: true, name: true, email: true, phone: true, role: true, active: true, passwordHash: true, totpEnabled: true, lastLoginAt: true, inviteExpires: true, member: { select: { id: true } } } }),
+    db.user.findMany({ where, orderBy: [{ role: "asc" }, { name: "asc" }], take: 200, select: { id: true, name: true, email: true, phone: true, role: true, teaches: true, active: true, passwordHash: true, totpEnabled: true, lastLoginAt: true, inviteExpires: true, member: { select: { id: true } } } }),
     db.user.groupBy({ by: ["role"], _count: true }),
     // échecs de connexion des 7 derniers jours : compte peut-être bloqué ou mot de passe oublié
     db.loginEvent.groupBy({ by: ["userId"], where: { success: false, userId: { not: null }, createdAt: { gte: new Date(Date.now() - 7 * 864e5) } }, _count: true }),
@@ -53,7 +53,7 @@ export default async function Comptes({ searchParams }: { searchParams: Promise<
                 <details className="group py-3">
                   <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                     <span className="min-w-[12rem] flex-1"><b>{u.name}</b>{self && " (vous)"}<span className="block text-xs text-slate-500">{u.email}</span></span>
-                    <Badge className={ROLE[u.role]?.color ?? ""}>{ROLE[u.role]?.label ?? u.role}</Badge>
+                    <Badge className={ROLE[u.role]?.color ?? ""}>{ROLE[u.role]?.label ?? u.role}{u.role === "ADMIN" && u.teaches ? " et intervenant" : ""}</Badge>
                     {!u.active ? <Badge className="bg-rose-100 text-rose-700">désactivé</Badge>
                       : !u.passwordHash ? <Badge className="bg-amber-100 text-amber-800">invitation en attente</Badge> : null}
                     {u.totpEnabled && <Badge className="bg-sky-100 text-sky-800">double authentification</Badge>}
@@ -66,6 +66,8 @@ export default async function Comptes({ searchParams }: { searchParams: Promise<
                       <label><span className="label">E-mail de connexion</span><input name="email" type="email" defaultValue={u.email} className="input" /></label>
                       <label><span className="label">Téléphone</span><input name="phone" defaultValue={u.phone ?? ""} className="input" /></label>
                       <label><span className="label">Accès</span><select name="role" defaultValue={u.role} disabled={self} className="input">{Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>{self && <input type="hidden" name="role" value={u.role} />}</label>
+                      <input type="hidden" name="teachesField" value="1" />
+                      <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="teaches" defaultChecked={u.teaches} /> Donne aussi des cours : espace intervenant en plus de l&apos;accès Bureau (menu « Mes cours », liste des intervenants)</label>
                     </ActionForm>
                     <div className="flex flex-col items-start gap-2 text-sm">
                       <span className="label">Mot de passe et sécurité</span>

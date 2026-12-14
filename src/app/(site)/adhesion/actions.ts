@@ -1,4 +1,5 @@
 "use server";
+import { FORUM_NOTE } from "@/lib/forum";
 import { randomBytes } from "crypto";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -59,6 +60,7 @@ export async function joinOnline(_: Res, f: FormData): Promise<Res> {
   const token = randomBytes(18).toString("base64url");
   const pay = s(f, "pay") ?? "SUR_PLACE";
   const m = await db.membership.create({ data: { memberId: member.id, seasonId: season.id, lines: JSON.stringify(lines), total, status: "EN_ATTENTE", source: "SITE", token, notes: pay === "SUR_PLACE" ? `Règlement prévu : ${s(f, "payMethod") ?? "sur place"}${bool(f, "passSport") ? " · Pass'Sport" : ""}` : null } });
+  if (s(f, "origine") === "forum") await db.membership.update({ where: { id: m.id }, data: { notes: [m.notes, FORUM_NOTE].filter(Boolean).join(" · ") } });
   const waitlisted: string[] = [];
   for (const gid of f.getAll("group").map(String)) {
     const g = await db.group.findFirst({ where: { id: gid, seasonId: season.id, active: true }, include: { _count: { select: { enrollments: { where: { status: "ACTIF" } } } } } });

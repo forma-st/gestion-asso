@@ -10,7 +10,7 @@ const Step = ({ n, t }: { n: number; t: string }) => <h2 className="flex items-c
 const I = ({ name, label, type = "text", req = false, ac }: { name: string; label: string; type?: string; req?: boolean; ac?: string }) => <label><span className="label">{label}{req ? " *" : ""}</span><input name={name} type={type} required={req} autoComplete={ac} className="input" /></label>;
 
 /** Formulaire d'adhésion en ligne (total calculé en direct ; le serveur recalcule et fait foi). */
-export function JoinForm({ seasonId, formulas, groups, helloasso, charter, healthRule, passSport }: { seasonId: string; formulas: F[]; groups: G[]; helloasso: boolean; charter: string; healthRule: string; passSport: string }) {
+export function JoinForm({ origin = "", seasonId, formulas, groups, helloasso, charter, healthRule, passSport }: { origin?: string; seasonId: string; formulas: F[]; groups: G[]; helloasso: boolean; charter: string; healthRule: string; passSport: string }) {
   const [state, run, pending] = useActionState(joinOnline, null);
   const [picked, setPicked] = useState<string[]>(formulas.filter((f) => f.kind === "ADHESION").map((f) => f.id));
   const [pay, setPay] = useState(helloasso ? "HELLOASSO" : "SUR_PLACE");
@@ -19,6 +19,7 @@ export function JoinForm({ seasonId, formulas, groups, helloasso, charter, healt
   return (
     <form action={run} className="space-y-8">
       <input type="hidden" name="seasonId" value={seasonId} />
+      {origin && <input type="hidden" name="origine" value={origin} />}
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <section className="site-card space-y-4 p-6">
         <Step n={1} t="Vos coordonnées" />

@@ -7,6 +7,7 @@ import { Back, Badge, Card, PageHeader } from "@/components/ui";
 import { ActionForm } from "@/components/ActionForm";
 import { CopyLink } from "@/components/CopyLink";
 import { EventFields } from "../EventFields";
+import { FORUM_DOCS, FORUM_NOTE, forumMail } from "@/lib/forum";
 import { addEventIncome, addRegistration, deleteEvent, deleteRegistration, payRegistration, saveEvent } from "../actions";
 
 export const metadata = { title: "Événement" };
@@ -21,6 +22,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
     db.member.findMany({ where: { archived: false }, orderBy: { lastName: "asc" }, select: { id: true, firstName: true, lastName: true }, take: 1000 }),
     db.entry.findMany({ where: { reference: `EVT:${id}` }, orderBy: { date: "asc" } }),
   ]);
+  const forum = e.kind === "FORUM";
+  const [joined, mailText] = forum ? await Promise.all([
+    db.membership.count({ where: { notes: { contains: FORUM_NOTE }, createdAt: { gte: new Date(+e.start - 864e5) } } }),
+    forumMail(e.id),
+  ]) : [0, ""];
   const regPaid = e.registrations.flatMap((r) => r.payments).filter((p) => p.paidAt).reduce((a, p) => a + p.amount, 0);
   const other = entries;
   const income = regPaid + other.filter((x) => x.amount > 0).reduce((a, x) => a + x.amount, 0);
@@ -42,9 +48,31 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         <div className="card p-4"><div className="text-xs text-slate-500">Recettes</div><div className="text-2xl font-semibold text-emerald-700">{eur(income)}</div></div>
         <div className="card p-4"><div className="text-xs text-slate-500">Résultat</div><div className="text-2xl font-semibold">{eur(income + spent)}</div><div className="text-xs text-slate-500">dépenses {eur(-spent)}</div></div>
       </div>
-      <Card title={`Participants (${parts.length})`}><ul className="divide-y divide-slate-100">{parts.map((r) => <Reg key={r.id} r={r} />)}{!parts.length && <li className="py-2 text-sm text-slate-500">Aucun inscrit.</li>}</ul></Card>
-      <Card title={`Bénévoles (${vols.length})`}><ul className="divide-y divide-slate-100">{vols.map((r) => <Reg key={r.id} r={r} />)}{!vols.length && <li className="py-2 text-sm text-slate-500">Aucun bénévole pour l&apos;instant.</li>}</ul></Card>
-      <Card title="+ Inscrire quelqu'un">
+      {forum && (
+        <Card title="Kit du forum">
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div>
+              <p className="text-sm text-slate-600">Documents générés avec les cours et tarifs publiés de la saison{e.offer ? " et votre offre du jour" : ""}. Le QR code mène au formulaire d&apos;adhésion : les adhésions faites depuis le forum sont repérées.</p>
+              <ul className="mt-3 space-y-1.5 text-sm">{Object.entries(FORUM_DOCS).map(([k, l]) => <li key={k}><a href={`/api/forum/${e.id}/${k}`} target="_blank" rel="noopener" className="text-link-600 hover:underline">{l}</a></li>)}</ul>
+              <div className="mt-3 flex flex-wrap gap-6 text-sm"><div><div className="text-2xl font-semibold">{parts.length}</div>contact(s) pris</div><div><div className="text-2xl font-semibold text-emerald-700">{joined}</div>adhésion(s) depuis le forum</div></div>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-4 text-sm">
+              <b>À préparer</b>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-700">
+                <li>Flyers imprimés (compter 1 pour 10 visiteurs attendus) et 2 affiches</li>
+                <li>Bulletins papier, stylos, carnet de reçus, fonds de caisse</li>
+                <li>Tapis et une démonstration courte (5 minutes, toutes les heures)</li>
+                <li>Planning des bénévoles du stand ({vols.length} / {e.volunteersNeeded || "?"})</li>
+                <li>Feuille « Restons en contact », puis saisie des contacts ci-dessous</li>
+              </ul>
+            </div>
+          </div>
+          {parts.length > 0 && <p className="mt-4 text-sm"><a href={`mailto:?bcc=${parts.map((r) => r.email).filter(Boolean).join(",")}&subject=${encodeURIComponent(`Suite au ${e.title}`)}&body=${encodeURIComponent(mailText)}`} className="btn-secondary">Écrire aux contacts (planning et lien d&apos;adhésion)</a></p>}
+        </Card>
+      )}
+      <Card title={forum ? `Contacts pris au stand (${parts.length})` : `Participants (${parts.length})`}><ul className="divide-y divide-slate-100">{parts.map((r) => <Reg key={r.id} r={r} />)}{!parts.length && <li className="py-2 text-sm text-slate-500">Aucun inscrit.</li>}</ul></Card>
+      <Card title={forum ? `Bénévoles du stand (${vols.length})` : `Bénévoles (${vols.length})`}><ul className="divide-y divide-slate-100">{vols.map((r) => <Reg key={r.id} r={r} />)}{!vols.length && <li className="py-2 text-sm text-slate-500">Aucun bénévole pour l&apos;instant.</li>}</ul></Card>
+      <Card title={forum ? "+ Ajouter un contact ou un bénévole" : "+ Inscrire quelqu'un"}>
         <ActionForm action={addRegistration.bind(null, e.id)} submit="Inscrire" reset className="grid items-end gap-2 sm:grid-cols-4">
           <select name="memberId" className="input"><option value="">Adhérent…</option>{members.map((m) => <option key={m.id} value={m.id}>{m.lastName} {m.firstName}</option>)}</select>
           <input name="name" placeholder="ou nom (extérieur)" className="input" /><input name="email" type="email" placeholder="e-mail" className="input" /><input name="seats" type="number" min={1} defaultValue={1} className="input" />

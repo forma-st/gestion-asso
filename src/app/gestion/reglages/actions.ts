@@ -102,10 +102,11 @@ export async function deleteClosure(id: string) { await requireAdmin(); await db
 export async function inviteStaff(_: Res, f: FormData): Promise<Res> {
   const me = await requireAdmin();
   const email = s(f, "email", 200)?.toLowerCase(), name = s(f, "name", 120);
-  const role = s(f, "role") === "ADMIN" ? "ADMIN" : "INTERVENANT";
+  const role = ["ADMIN", "ADMIN_COURS"].includes(s(f, "role") ?? "") ? "ADMIN" : "INTERVENANT";
+  const teaches = s(f, "role") === "ADMIN_COURS"; // bureau qui donne aussi des cours
   if (!email || !name) return { error: "Nom et e-mail requis." };
   const ex = await db.user.findUnique({ where: { email } });
-  const u = ex ? await db.user.update({ where: { id: ex.id }, data: { role, boardRole: s(f, "boardRole", 60), name } }) : await db.user.create({ data: { email, name, role, boardRole: s(f, "boardRole", 60), phone: s(f, "phone", 40) } });
+  const u = ex ? await db.user.update({ where: { id: ex.id }, data: { role, teaches, boardRole: s(f, "boardRole", 60), name } }) : await db.user.create({ data: { email, name, role, teaches, boardRole: s(f, "boardRole", 60), phone: s(f, "phone", 40) } });
   if (!u.passwordHash) await sendInvite(u.id, me.name);
   await syncOfficers();
   revalidatePath("/gestion/reglages");

@@ -18,6 +18,7 @@ export default async function GestionLayout({ children }: { children: React.Reac
   const groups: NavGroup[] = [
     { label: "Au quotidien", items: [
       { href: "/gestion", label: "Tableau de bord", icon: "home" },
+      ...(admin && u.teaches ? [{ href: "/gestion/groupes?mine=1", label: "Mes cours", icon: "lotus" }] : []),
       { href: "/gestion/planning", label: "Séances", icon: "calendar" },
       { href: "/gestion/fiches", label: "Fiches de séance", icon: "layers" },
       { href: "/pointage", label: "Pointage", icon: "check" },

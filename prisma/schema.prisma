@@ -18,6 +18,7 @@ model User {
   passwordHash   String?   // vide tant que l'adhérent n'a pas activé son compte
   role           String    @default("ADHERENT") // ADMIN (bureau) | INTERVENANT | ADHERENT
   boardRole      String?   // Président, Trésorier, Secrétaire…
+  teaches        Boolean   @default(false) // membre du bureau qui donne aussi des cours (espace intervenant en plus)
   active         Boolean   @default(true)
   phone          String?
   memberId       String?   @unique
@@ -394,6 +395,9 @@ model Event {
   openRegistration Boolean          @default(true)
   volunteersNeeded Int              @default(0)
   imageUrl      String?
+  kind          String              @default("EVENEMENT") // EVENEMENT | FORUM (forum des associations : kit de documents)
+  stand         String?             // forum : emplacement du stand
+  offer         String?             // forum : offre du jour (cours d'essai offert, remise…)
   registrations EventRegistration[]
   sessions      Session[]
   volunteering  VolunteerHours[]

@@ -12,7 +12,7 @@ export const metadata = { title: "Intervenants" };
 export default async function Intervenants() {
   const u = await requireStaff();
   const people = await db.user.findMany({
-    where: u.role === "ADMIN" ? { role: { in: ["ADMIN", "INTERVENANT"] }, OR: [{ role: "INTERVENANT" }, { credentials: { some: {} } }, { id: u.id }] } : { id: u.id },
+    where: u.role === "ADMIN" ? { role: { in: ["ADMIN", "INTERVENANT"] }, OR: [{ role: "INTERVENANT" }, { teaches: true }, { credentials: { some: {} } }, { id: u.id }] } : { id: u.id },
     orderBy: { name: "asc" },
     include: { credentials: { orderBy: [{ kind: "asc" }, { issuedAt: "desc" }] }, groupsLed: { where: { active: true }, select: { name: true } } },
   });

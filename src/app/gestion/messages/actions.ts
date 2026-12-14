@@ -84,7 +84,7 @@ export async function saveChannel(id: string | null, _: Res, f: FormData): Promi
   const ids = new Set(f.getAll("userId").map(String));
   const groups = f.getAll("groupId").map(String);
   if (groups.length) (await db.user.findMany({ where: { OR: [{ member: { enrollments: { some: { groupId: { in: groups }, status: { in: ["ACTIF", "ESSAI"] } } } } }, { groupsLed: { some: { id: { in: groups } } } }] }, select: { id: true } })).forEach((u) => ids.add(u.id));
-  for (const r of f.getAll("role").map(String)) (await db.user.findMany({ where: { role: r, active: true }, select: { id: true } })).forEach((u) => ids.add(u.id));
+  for (const r of f.getAll("role").map(String)) (await db.user.findMany({ where: { active: true, ...(r === "INTERVENANT" ? { OR: [{ role: r }, { teaches: true }] } : { role: r }) }, select: { id: true } })).forEach((u) => ids.add(u.id));
   (await db.user.findMany({ where: { role: "ADMIN", active: true }, select: { id: true } })).forEach((u) => ids.add(u.id));
   if (ids.size) await db.channelMember.createMany({ data: [...ids].map((userId) => ({ channelId: ch.id, userId })), skipDuplicates: true });
   revalidatePath("/gestion/messages");

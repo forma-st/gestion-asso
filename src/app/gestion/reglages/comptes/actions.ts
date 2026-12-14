@@ -50,7 +50,9 @@ export async function updateAccount(id: string, _: Res, f: FormData): Promise<Re
   if (!ROLES.includes(role)) return { error: "Accès inconnu." };
   if (id === me.id && role !== u.role) return { error: "Vous ne pouvez pas changer votre propre accès." };
   if (email !== u.email && (await db.user.findUnique({ where: { email } }))) return { error: "Cette adresse est déjà utilisée par un autre compte." };
-  await db.user.update({ where: { id }, data: { name, email, phone: s(f, "phone", 40), role, ...(role === "ADHERENT" ? { santeAccess: false } : {}) } });
+  // « donne aussi des cours » : seulement pour le bureau (un intervenant l'est déjà) ; champ absent = inchangé
+  const teaches = f.has("teachesField") ? role === "ADMIN" && f.get("teaches") === "on" : role === "ADMIN" && u.teaches;
+  await db.user.update({ where: { id }, data: { name, email, phone: s(f, "phone", 40), role, teaches, ...(role === "ADHERENT" ? { santeAccess: false } : {}) } });
   if (role !== u.role || email !== u.email) await revokeSessions(id); // reconnexion avec les nouveaux droits
   revalidatePath(page);
   revalidatePath("/gestion/reglages");

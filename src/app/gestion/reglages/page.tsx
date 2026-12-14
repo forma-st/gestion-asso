@@ -5,6 +5,7 @@ import { BOARD_ROLES, getAsso, getLogo } from "@/lib/association";
 import { date, eur, ROLES } from "@/lib/format";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { AssoForm } from "@/components/AssoForm";
+import { updateAccount } from "./comptes/actions";
 import { ActionForm } from "@/components/ActionForm";
 import { Fold } from "@/components/Fold";
 import { setBoardRole, deleteClosure, inviteStaff, nextSeason, resendInvite, saveClosure, saveFormula, saveSeason, setUserActive, setUserRole, toggleFormula } from "./actions";
@@ -82,12 +83,22 @@ export default async function Settings() {
                   <label className="sr-only" htmlFor={`fn-${u.id}`}>Fonction au bureau de {u.name}</label>
                   <input id={`fn-${u.id}`} name="boardRole" list="fonctions" defaultValue={u.boardRole ?? ""} placeholder="Fonction au bureau" className="input w-48 py-1.5" />
                 </ActionForm>
-                <Badge className={u.role === "ADMIN" ? "bg-brand-50 text-brand-700" : "bg-emerald-100 text-emerald-700"} >{u.role === "ADMIN" ? "Accès administrateur" : "Accès intervenant"}</Badge>
+                <Badge className={u.role === "ADMIN" ? "bg-brand-50 text-brand-700" : "bg-emerald-100 text-emerald-700"} >{u.role === "ADMIN" ? (u.teaches ? "Bureau et intervenant" : "Accès administrateur") : "Accès intervenant"}</Badge>
                 {u.id !== me.id && <>
                   <form action={setUserRole.bind(null, u.id, u.role === "ADMIN" ? "INTERVENANT" : "ADMIN")}><button data-confirm={u.role === "ADMIN" ? `Retirer l'accès administrateur à ${u.name} ? Cette personne sera déconnectée.` : `Donner l'accès administrateur (tout voir et tout modifier) à ${u.name} ?`} className="text-xs text-link-600 hover:underline">{u.role === "ADMIN" ? "Passer en accès intervenant" : "Donner l'accès administrateur"}</button></form>
                   {!u.passwordHash && <form action={resendInvite.bind(null, u.id)}><button className="text-xs text-link-600 hover:underline">Renvoyer l&apos;invitation</button></form>}
                   <form action={setUserActive.bind(null, u.id, !u.active)}><button data-confirm={u.active ? `Désactiver le compte de ${u.name} ? Cette personne ne pourra plus se connecter.` : `Réactiver le compte de ${u.name} ?`} className="text-xs text-slate-500 hover:underline">{u.active ? "Désactiver" : "Réactiver"}</button></form>
                 </>}
+                <details className="basis-full">
+                  <summary className="cursor-pointer text-xs text-link-600">Modifier nom, e-mail, téléphone{u.role === "ADMIN" ? ", cours" : ""}</summary>
+                  <ActionForm action={updateAccount.bind(null, u.id)} submit="Enregistrer" small className="mt-2 grid gap-2 rounded-xl bg-slate-50 p-3 sm:grid-cols-3">
+                    <label><span className="label">Prénom et nom</span><input name="name" defaultValue={u.name} required className="input" /></label>
+                    <label><span className="label">E-mail de connexion</span><input name="email" type="email" defaultValue={u.email} required className="input" /></label>
+                    <label><span className="label">Téléphone</span><input name="phone" defaultValue={u.phone ?? ""} className="input" /></label>
+                    <input type="hidden" name="role" value={u.role} />
+                    {u.role === "ADMIN" && <><input type="hidden" name="teachesField" value="1" /><label className="flex items-center gap-2 text-sm sm:col-span-3"><input type="checkbox" name="teaches" defaultChecked={u.teaches} /> Donne aussi des cours (espace intervenant en plus du bureau)</label></>}
+                  </ActionForm>
+                </details>
               </li>
             ))}
           </ul>
@@ -96,7 +107,7 @@ export default async function Settings() {
           <ActionForm action={inviteStaff} submit="Inviter" reset className="grid items-end gap-2 sm:grid-cols-4">
             <label><span className="label">Prénom et nom</span><input name="name" className="input" /></label>
             <label><span className="label">E-mail</span><input name="email" type="email" className="input" /></label>
-            <label><span className="label">Accès</span><select name="role" className="input"><option value="INTERVENANT">Intervenant (ses cours)</option><option value="ADMIN">Administrateur (tout)</option></select></label>
+            <label><span className="label">Accès</span><select name="role" className="input"><option value="INTERVENANT">Intervenant (ses cours)</option><option value="ADMIN">Administrateur (tout)</option><option value="ADMIN_COURS">Bureau et intervenant (tout, plus ses cours)</option></select></label>
             <label><span className="label">Fonction au bureau</span><input name="boardRole" list="fonctions" placeholder="facultatif" className="input" /></label>
           </ActionForm>
           <p className="text-xs text-slate-500">Deux choses distinctes : l&apos;<b>accès</b> (administrateur : tout ; intervenant : ses cours, le pointage, les messages, les documents) et la <b>fonction</b> au bureau (présidente, trésorier…), qui apparaît sur les documents. Le président et le trésorier signent automatiquement les attestations et les reçus. L&apos;invité reçoit un lien pour choisir son mot de passe.</p>
