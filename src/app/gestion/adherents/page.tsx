@@ -14,7 +14,8 @@ export default async function Members({ searchParams }: { searchParams: Promise<
   const me = await requireStaff();
   const { q = "", f = "saison", g = "" } = await searchParams;
   const season = await currentSeason();
-  const where: Prisma.MemberWhereInput = { archived: f === "archives" };
+  // participants des cours facturés à un client : onglet à part, jamais mêlés aux adhérents
+  const where: Prisma.MemberWhereInput = { archived: f === "archives", clientId: f === "participants" ? { not: null } : null };
   if (q) where.OR = [{ firstName: { contains: q, mode: "insensitive" } }, { lastName: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }, { city: { contains: q, mode: "insensitive" } }, { tags: { contains: q, mode: "insensitive" } }];
   if (f === "saison" && season) where.memberships = { some: { seasonId: season.id, status: { not: "ANNULEE" } } };
   if (f === "anciens" && season) where.memberships = { none: { seasonId: season.id, status: { not: "ANNULEE" } } };
@@ -23,7 +24,7 @@ export default async function Members({ searchParams }: { searchParams: Promise<
   // un intervenant ne voit que les adhérents de ses cours
   if (me.role === "INTERVENANT") where.enrollments = { some: { group: { intervenantId: me.id }, ...(g ? { groupId: g } : {}) } };
   const [members, groups] = await Promise.all([
-    db.member.findMany({ where, orderBy: [{ lastName: "asc" }, { firstName: "asc" }], take: 500, include: { memberships: { where: { seasonId: season?.id }, select: { status: true } }, enrollments: { where: { status: { in: ["ACTIF", "ESSAI", "ATTENTE"] }, group: { seasonId: season?.id } }, include: { group: { select: { name: true, color: true } } } }, user: { select: { passwordHash: true } } } }),
+    db.member.findMany({ where, orderBy: [{ lastName: "asc" }, { firstName: "asc" }], take: 500, include: { client: { select: { name: true } }, memberships: { where: { seasonId: season?.id }, select: { status: true } }, enrollments: { where: { status: { in: ["ACTIF", "ESSAI", "ATTENTE"] }, group: { seasonId: season?.id } }, include: { group: { select: { name: true, color: true } } } }, user: { select: { passwordHash: true } } } }),
     db.group.findMany({ where: { seasonId: season?.id, active: true, ...(me.role === "INTERVENANT" ? { intervenantId: me.id } : {}) }, orderBy: [{ weekday: "asc" }, { startTime: "asc" }] }),
   ]);
   const limit = new Date(Date.now() - 365 * 864e5);
@@ -42,7 +43,7 @@ export default async function Members({ searchParams }: { searchParams: Promise<
         <select name="g" defaultValue={g} className="input max-w-xs"><option value="">Tous les cours</option>{groups.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
         <button className="btn-secondary">Filtrer</button>
       </form>
-      <div className="mb-4 flex flex-wrap gap-2">{tab("saison", "Saison en cours")}{tab("tous", "Tous")}{tab("anciens", "À relancer (non réinscrits)")}{tab("sante", "Certificat manquant / ancien")}{isAdmin(me) && tab("archives", "Archives")}</div>
+      <div className="mb-4 flex flex-wrap gap-2">{tab("saison", "Saison en cours")}{tab("tous", "Tous")}{tab("anciens", "À relancer (non réinscrits)")}{tab("sante", "Certificat manquant / ancien")}{tab("participants", "Participants non adhérents")}{isAdmin(me) && tab("archives", "Archives")}</div>
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs text-slate-500"><tr><th className="px-4 py-2">Nom</th><th className="px-4 py-2">Contact</th><th className="px-4 py-2">Cours</th><th className="px-4 py-2">Adhésion</th><th className="px-4 py-2">Santé</th></tr></thead>
@@ -54,8 +55,8 @@ export default async function Members({ searchParams }: { searchParams: Promise<
                   <td className="px-4 py-2"><Link href={`/gestion/adherents/${m.id}`} className="font-medium text-link-600 hover:underline">{m.lastName} {m.firstName}</Link>{age != null && age < 18 && <Badge className="ml-2 bg-violet-100 text-violet-700">mineur</Badge>}{m.user?.passwordHash && <span title="Compte en ligne activé" className="ml-2 text-xs text-emerald-700">en ligne</span>}</td>
                   <td className="px-4 py-2 text-slate-600">{m.email && <a href={`mailto:${m.email}`} className="hover:underline">{m.email}</a>}<div className="text-xs">{m.phone}</div></td>
                   <td className="px-4 py-2"><div className="flex flex-wrap gap-1">{m.enrollments.map((e) => <span key={e.id} className="rounded-full px-2 py-0.5 text-xs" style={{ background: `${e.group.color}22`, color: e.group.color }}>{e.group.name}{e.status !== "ACTIF" ? ` (${e.status.toLowerCase()})` : ""}</span>)}</div></td>
-                  <td className="px-4 py-2">{st ? <Badge className={MEMBERSHIP_STATUSES[st].color}>{MEMBERSHIP_STATUSES[st].label}</Badge> : <span className="text-xs text-slate-400">—</span>}</td>
-                  <td className="px-4 py-2 text-xs">{m.healthDocAt ? <span className={m.healthDocAt < limit ? "text-amber-700" : "text-emerald-700"}>{date(m.healthDocAt)}</span> : <span className="text-rose-600">manquant</span>}</td>
+                  <td className="px-4 py-2">{m.client ? <span className="text-xs text-slate-500">cours pour {m.client.name}</span> : st ? <Badge className={MEMBERSHIP_STATUSES[st].color}>{MEMBERSHIP_STATUSES[st].label}</Badge> : <span className="text-xs text-slate-400">—</span>}</td>
+                  <td className="px-4 py-2 text-xs">{m.client && !m.healthDocAt ? <span className="text-slate-400">—</span> : m.healthDocAt ? <span className={m.healthDocAt < limit ? "text-amber-700" : "text-emerald-700"}>{date(m.healthDocAt)}</span> : <span className="text-rose-600">manquant</span>}</td>
                 </tr>
               );
             })}

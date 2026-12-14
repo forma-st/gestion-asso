@@ -10,7 +10,7 @@ export async function GET(req: Request) {
   const f = new URL(req.url).searchParams.get("f") ?? "saison";
   const season = await currentSeason();
   const members = await db.member.findMany({
-    where: { archived: f === "archives", ...(f === "saison" && season ? { memberships: { some: { seasonId: season.id, status: { not: "ANNULEE" } } } } : {}) },
+    where: { archived: f === "archives", clientId: f === "participants" ? { not: null } : null, ...(f === "saison" && season ? { memberships: { some: { seasonId: season.id, status: { not: "ANNULEE" } } } } : {}) },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     include: { memberships: { where: { seasonId: season?.id }, select: { status: true, total: true, discount: true } }, enrollments: { where: { group: { seasonId: season?.id }, status: "ACTIF" }, include: { group: { select: { name: true } } } } },
   });

@@ -10,8 +10,9 @@ export async function GET() {
   const sessions = await db.session.findMany({
     where: { start: { gte: new Date(Date.now() - 7 * 864e5), lte: new Date(Date.now() + 7 * 864e5) }, status: "PREVUE", groupId: { not: null }, group: { apa: false, ...(u.role === "INTERVENANT" ? { intervenantId: u.id } : {}) } }, // sport santé : pointage dans sa propre feuille
     orderBy: { start: "asc" },
-    include: { group: { include: { enrollments: { where: { status: { in: ["ACTIF", "ESSAI"] } }, include: { member: { select: { id: true, firstName: true, lastName: true, healthDocAt: true, phone: true, emergencyPhone: true } } } } } }, attendances: true, rsvps: true },
+    include: { group: { include: { enrollments: { where: { status: { in: ["ACTIF", "ESSAI"] } }, include: { member: { select: { id: true, firstName: true, lastName: true, healthDocAt: true, phone: true, emergencyPhone: true, clientId: true } } } } } }, attendances: true, rsvps: true },
   });
+  // participant d'un cours facturé à un client : le certificat relève de la structure cliente
   const others = await db.member.findMany({ where: { archived: false, memberships: { some: { seasonId: season?.id, status: { not: "ANNULEE" } } } }, select: { id: true, firstName: true, lastName: true }, orderBy: { lastName: "asc" } });
   // invités venus avec un bon cadeau : ajoutés à la liste de leur séance
   const bookings = await db.giftBooking.findMany({ where: { sessionId: { in: sessions.map((s) => s.id) }, status: { in: ["CONFIRME", "FAIT"] }, card: { memberId: { not: null } } }, include: { card: { select: { memberId: true } } } });
@@ -23,7 +24,7 @@ export async function GET() {
     sessions: sessions.map((s) => ({
       id: s.id, start: s.start, end: s.end, group: s.group!.name, color: s.group!.color, note: s.note,
       members: [
-        ...s.group!.enrollments.map((e) => ({ id: e.member.id, name: `${e.member.firstName} ${e.member.lastName}`, trial: e.status === "ESSAI", noHealth: !e.member.healthDocAt, phone: e.member.emergencyPhone ?? e.member.phone, gift: false })),
+        ...s.group!.enrollments.map((e) => ({ id: e.member.id, name: `${e.member.firstName} ${e.member.lastName}`, trial: e.status === "ESSAI", noHealth: !e.member.healthDocAt && !e.member.clientId, phone: e.member.emergencyPhone ?? e.member.phone, gift: false })),
         ...guests.filter((g) => g.sessionId === s.id && !s.group!.enrollments.some((e) => e.member.id === g.member!.id)).map((g) => ({ id: g.member!.id, name: `${g.member!.firstName} ${g.member!.lastName}`, trial: false, noHealth: false, phone: g.phone ?? g.member!.phone, gift: true })),
       ].sort((a, b) => a.name.localeCompare(b.name)),
       marks: Object.fromEntries(s.attendances.map((a) => [a.memberId, a.present])),

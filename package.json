@@ -8,6 +8,7 @@
     "start": "next start",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
+    "mot-de-passe": "tsx prisma/mot-de-passe.ts",
     "postinstall": "prisma generate && node prisma/sante.mjs"
   },
   "dependencies": {

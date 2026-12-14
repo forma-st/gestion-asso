@@ -24,6 +24,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const m = await db.member.findUnique({ where: { id }, include: {
     user: true,
+    client: { select: { id: true, name: true } },
     memberships: { orderBy: { createdAt: "desc" }, include: { season: true, payments: { orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }] } } },
     enrollments: { include: { group: { include: { season: true } } }, orderBy: { createdAt: "desc" } },
     attendances: { where: { session: { start: { gte: new Date(Date.now() - 365 * 864e5) } } }, select: { present: true } },
@@ -46,10 +47,11 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const healthOld = !m.healthDocAt || m.healthDocAt < new Date(Date.now() - (a.healthRule === "CERTIFICAT" ? 1 : Number(a.healthYears) || 3) * 365 * 864e5);
   return (
     <div className="max-w-5xl space-y-5">
-      <Back href="/gestion/adherents">Adhérents</Back>
+      {m.client ? <Back href="/gestion/adherents?f=participants">Participants non adhérents</Back> : <Back href="/gestion/adherents">Adhérents</Back>}
       <PageHeader title={`${m.firstName} ${m.lastName}`} subtitle={<>{age != null && `${age} ans, `}{m.city ?? ""}{m.archived && ", archivé"}{household.length > 0 && <>, foyer : {household.map((h, i) => <span key={h.id}>{i ? ", " : ""}<Link href={`/gestion/adherents/${h.id}`} className="text-link-600 hover:underline">{h.firstName}</Link></span>)}</>}</>}
         actions={<>{m.phone && <a href={`tel:${m.phone}`} className="btn-secondary">Appeler</a>}{m.email && <a href={`mailto:${m.email}`} className="btn-secondary">E-mail</a>}</>} />
 
+      {m.client && <p className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-700">Participant(e) d&apos;un cours donné pour <Link href={`/gestion/clients/${m.client.id}`} className="font-medium text-link-600 hover:underline">{m.client.name}</Link> : pas adhérent(e) de l&apos;association, ni cotisation ni certificat à demander.</p>}
       <div className="grid gap-4 sm:grid-cols-4">
         <div className="card p-4"><div className="text-xs text-slate-500">Adhésion {season?.label}</div><div className="mt-1">{(() => { const ms = m.memberships.find((x) => x.seasonId === season?.id && x.status !== "ANNULEE"); return ms ? <Badge className={MEMBERSHIP_STATUSES[ms.status].color}>{MEMBERSHIP_STATUSES[ms.status].label}</Badge> : <span className="text-sm text-rose-600">non adhérent</span>; })()}</div></div>
         <div className="card p-4"><div className="text-xs text-slate-500">Présences (12 mois)</div><div className="mt-1 text-xl font-semibold">{present}<span className="text-sm font-normal text-slate-500"> / {m.attendances.length} pointées</span></div></div>
@@ -58,6 +60,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           {admin && !m.user?.passwordHash && m.email && <form action={inviteMember.bind(null, m.id)}><button className="mt-1 text-xs text-link-600 hover:underline">{m.user ? "Renvoyer l'invitation" : "Inviter dans l'espace adhérent"}</button></form>}</div>
       </div>
 
+      {(!m.client || m.memberships.length > 0) && (
       <Card title="Adhésions et règlements">
         <div className="space-y-4">
           {m.memberships.map((ms) => {
@@ -107,6 +110,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           )}
         </div>
       </Card>
+      )}
 
       <Card title="Cours">
         <ul className="divide-y divide-slate-100 text-sm">

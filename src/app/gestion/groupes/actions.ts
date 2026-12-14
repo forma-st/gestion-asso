@@ -66,6 +66,20 @@ export async function addToGroup(groupId: string, _: Res, f: FormData): Promise<
   return { ok: "Ajouté." };
 }
 
+/** Participant d'un cours facturé à un client (autre association, entreprise…) : fiche rattachée au client, sans adhésion. */
+export async function addParticipant(groupId: string, _: Res, f: FormData): Promise<Res> {
+  await requireGroupManager(groupId);
+  const firstName = s(f, "firstName", 80), lastName = s(f, "lastName", 80)?.toUpperCase();
+  if (!firstName || !lastName) return { error: "Prénom et nom requis." };
+  const clientId = s(f, "clientId") ?? (await db.billingContract.findFirst({ where: { groupId, clientId: { not: null } }, orderBy: { active: "desc" } }))?.clientId;
+  if (!clientId || !(await db.client.findUnique({ where: { id: clientId } }))) return { error: "Choisissez le client pour qui ce cours est donné." };
+  const m = await db.member.create({ data: { firstName, lastName, phone: s(f, "phone", 40), email: s(f, "email", 200)?.toLowerCase(), notes: s(f, "notes", 1000), clientId } });
+  await db.enrollment.create({ data: { memberId: m.id, groupId, status: "ACTIF" } });
+  revalidatePath(`/gestion/groupes/${groupId}`);
+  revalidatePath(`/gestion/clients/${clientId}`);
+  return { ok: `${firstName} ajouté(e) au cours.` };
+}
+
 /** Annule une séance et prévient les inscrits (notification + e-mail). */
 export async function cancelSession(sessionId: string, _: Res, f: FormData): Promise<Res> {
   const me = await requireStaff();
