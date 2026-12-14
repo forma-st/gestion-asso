@@ -1,4 +1,4 @@
-# Comparatif et affiliation IFY (sources consultées le 14/12/2026)
+# Comparatif et affiliation IFY (sources consultées le 14/12/2026, mis à jour le 15/12/2026)
 
 > independant.io n'est pas un logiciel : c'est un comparateur (HelloAsso, AssoConnect, Yapla, MaCotisation, Pep's Up). La page pepsup.com/…/independant.io est la fiche Pep's Up.
 
@@ -19,19 +19,21 @@
 | Reçus fiscaux Cerfa | ✓ | ✓ (Premium) | ✗ |
 | AG, documents officiels, échéancier | ✓ (vote en ligne ✗) | partiel (votes) | ✗ |
 | Facturation Factur-X, Chorus Pro | ✓ | ✗ | ✗ |
-| Intervenants (rôle, virements) | ✓ | partiel | partiel |
-| Sport santé | partiel → module en cours | ✗ | ✗ |
+| Intervenants (rôle, virements, diplômes, IFY) | ✓ | partiel | partiel |
+| Comptes : nouveau mot de passe, 2FA, déconnexion à distance | ✓ | partiel | partiel |
+| Fiches de séance (scan, postures, croquis) | ✓ | ✗ | ✗ |
+| Sport santé (créneaux, pointage, bilans, questionnaires, comptes rendus) | ✓ (base HDS à brancher) | ✗ | ✗ |
 | Prix (30 à 150 adhérents) | hébergement ≈ 0 € | 120 €/an Basic, 300 €/an Pro | ≈ 6,30 €/mois + compta + 1,9 % |
 
 ## Ce qui nous manque vraiment
 1. E-mails groupés segmentés (par cours, statut, impayés), modèles, suivi.
-2. Suivi des enseignants et affiliation IFY.
-3. Suivi sport santé (bilan, prescription, comptes rendus).
-4. AG en ligne : vote, pouvoirs, quorum.
-5. SMS pour les annulations de dernière minute.
-6. Cartes de séances et pointage par QR code.
-7. Paiement CB direct (alternative à HelloAsso).
-8. Dossier de subvention prérempli (Cerfa 12156).
+2. AG en ligne : vote, pouvoirs, quorum.
+3. SMS pour les annulations de dernière minute.
+4. Cartes de séances et pointage par QR code.
+5. Paiement CB direct (alternative à HelloAsso).
+6. Dossier de subvention prérempli (Cerfa 12156).
+
+Fait depuis la première version : suivi des enseignants et de l'adhésion IFY, module sport santé complet, gestion des comptes et des mots de passe.
 
 ## Nos avantages
 Cours hebdomadaire au cœur de l'outil ; facturation professionnelle ; flux bancaires ; aucun abonnement ni commission ; reçus fiscaux, bons cadeaux, agenda, 2FA, Secrétariat.

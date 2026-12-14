@@ -41,6 +41,7 @@ export default async function GestionLayout({ children }: { children: React.Reac
     ...(admin || u.santeAccess ? [{ label: "Sport santé", items: [
       { href: "/gestion/sport-sante", label: "Dossiers", icon: "hand" },
       { href: "/gestion/sport-sante/creneaux", label: "Créneaux et pointage", icon: "calendar" },
+      { href: "/gestion/sport-sante/suivi", label: "Suivi des séances", icon: "chart" },
       { href: "/gestion/sport-sante/questionnaires", label: "Questionnaires", icon: "form" },
     ] }] : []),
     ...(admin ? [{ label: "L'argent", items: [

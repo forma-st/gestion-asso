@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { BOARD_ROLES, getAsso, getLogo } from "@/lib/association";
@@ -65,6 +66,11 @@ export default async function Settings() {
           </details>
         </div>
       </Fold>
+
+      <Link href="/gestion/reglages/comptes" className="card flex flex-wrap items-center justify-between gap-3 p-4 hover:shadow-md">
+        <span><b>Comptes et mots de passe</b><span className="block text-sm text-slate-600">Tous les accès, site adhérent et gestion : nouveau mot de passe, invitation, double authentification, déconnexion, désactivation.</span></span>
+        <span className="btn-secondary">Gérer les comptes</span>
+      </Link>
 
       <Fold id="r-team" title="Bureau et intervenants" summary={`${staff.length} compte(s)`}>
         <div className="space-y-4 p-4">
