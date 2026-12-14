@@ -6,11 +6,12 @@ import { requireAdmin } from "@/lib/auth";
 import { bool, dayOk, num, s } from "@/lib/forms";
 import { fromParis } from "@/lib/format";
 import { getAsso } from "@/lib/association";
-import { addPayment, linesFor, refreshMembership, splitInstallments, nextReceiptNumber, type Line } from "@/lib/memberships";
+import { addPayment, linesFor, parseLines, refreshMembership, splitInstallments, nextReceiptNumber, type Line } from "@/lib/memberships";
 import { syncPaymentEntry } from "@/lib/ledger";
 import { sendMail } from "@/lib/mail";
 import { baseUrl } from "@/lib/urls";
 import { syncGroupChannel } from "@/lib/channels";
+import { syncCards } from "@/lib/cards";
 
 export type Res = { error?: string; ok?: string } | null;
 
@@ -129,6 +130,7 @@ export async function depositPayments(_: Res, f: FormData): Promise<Res> {
 export async function cancelMembership(id: string) {
   await requireAdmin();
   const m = await db.membership.update({ where: { id }, data: { status: "ANNULEE" } });
+  await syncCards(id);
   revalidatePath(`/gestion/adherents/${m.memberId}`);
   revalidatePath("/gestion/adhesions");
 }
@@ -137,6 +139,7 @@ export async function cancelMembership(id: string) {
 export async function forceValidate(id: string) {
   await requireAdmin();
   const m = await db.membership.update({ where: { id }, data: { status: "VALIDEE", validatedAt: new Date() } });
+  await syncCards(id);
   revalidatePath(`/gestion/adherents/${m.memberId}`);
   revalidatePath("/gestion/adhesions");
 }
@@ -150,6 +153,28 @@ export async function updateLines(id: string, _: Res, f: FormData): Promise<Res>
   await refreshMembership(id);
   revalidatePath(`/gestion/adherents/${m.memberId}`);
   return { ok: "Adhésion mise à jour." };
+}
+
+/** Nouvelle carte de séances (carte terminée, ou passage à la carte) : ajoutée à l'adhésion de la saison, règlement à enregistrer. */
+export async function addCard(memberId: string, _: Res, f: FormData): Promise<Res> {
+  await requireAdmin();
+  const fm = await db.formula.findUnique({ where: { id: s(f, "formulaId") ?? "" } });
+  if (!fm || fm.kind !== "CARTE") return { error: "Choisissez une carte." };
+  const line: Line = { formulaId: fm.id, label: fm.label, price: fm.price };
+  const ms = await db.membership.findFirst({ where: { memberId, seasonId: fm.seasonId, status: { not: "ANNULEE" } }, orderBy: { createdAt: "desc" } });
+  if (ms) {
+    const lines = [...parseLines(ms.lines), line];
+    await db.membership.update({ where: { id: ms.id }, data: { lines: JSON.stringify(lines), total: Math.round((ms.total + fm.price) * 100) / 100, ...(ms.status === "VALIDEE" ? { status: "EN_ATTENTE", validatedAt: null } : {}) } });
+    await refreshMembership(ms.id);
+  } else {
+    // première adhésion de la saison : la part fixe (adhésion annuelle) s'ajoute à la carte
+    const fixed = await db.formula.findMany({ where: { seasonId: fm.seasonId, kind: "ADHESION", active: true }, orderBy: { position: "asc" }, take: 1 });
+    const lines: Line[] = [...fixed.map((x) => ({ formulaId: x.id, label: x.label, price: x.price })), line];
+    const m = await db.membership.create({ data: { memberId, seasonId: fm.seasonId, lines: JSON.stringify(lines), total: Math.round(lines.reduce((a, l) => a + l.price, 0) * 100) / 100, source: "BUREAU", token: randomBytes(18).toString("base64url") } });
+    await refreshMembership(m.id);
+  }
+  revalidatePath(`/gestion/adherents/${memberId}`);
+  return { ok: `${fm.label} ajoutée : pensez à enregistrer le règlement.` };
 }
 
 /**

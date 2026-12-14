@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import { db } from "./db";
 import { syncPaymentEntry } from "./ledger";
+import { syncCards } from "./cards";
 
 export type Line = { formulaId: string | null; label: string; price: number };
 export const parseLines = (s: string): Line[] => { try { const v = JSON.parse(s); return Array.isArray(v) ? v : []; } catch { return []; } };
@@ -22,6 +23,7 @@ export async function paidOf(membershipId: string) {
 /** Adhésion validée dès que le reste à payer est nul (ou en attente sinon). Inscrit l'adhérent à ses cours. */
 export async function refreshMembership(membershipId: string) {
   const m = await db.membership.findUnique({ where: { id: membershipId } });
+  if (m) await syncCards(membershipId); // cartes de séances de l'adhésion
   if (!m || m.status === "ANNULEE" || m.status === "PREINSCRIPTION") return m;
   const paid = await paidOf(membershipId);
   const due = r2(m.total - m.discount);

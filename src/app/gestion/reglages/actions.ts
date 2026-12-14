@@ -79,7 +79,7 @@ export async function saveFormula(seasonId: string, id: string | null, _: Res, f
   if (!label || price == null || price < 0) return { error: "Indiquez le libellé et le prix." };
   const data = {
     label, price, description: s(f, "description", 600), kind: s(f, "kind", 20) ?? "COTISATION", reduced: bool(f, "reduced"),
-    groupIds: f.getAll("groupIds").map(String).filter(Boolean).join(","), maxGroups: Math.max(0, Math.round(num(f, "maxGroups") ?? 1)), publicVisible: bool(f, "publicVisible"), active: true,
+    groupIds: f.getAll("groupIds").map(String).filter(Boolean).join(","), maxGroups: Math.max(0, Math.round(num(f, "maxGroups") ?? 1)), sessions: Math.max(1, Math.min(200, Math.round(num(f, "sessions") ?? 10))), publicVisible: bool(f, "publicVisible"), active: true,
   };
   if (id) await db.formula.update({ where: { id }, data }); else await db.formula.create({ data: { ...data, seasonId, position: await db.formula.count({ where: { seasonId } }) } });
   revalidatePath("/gestion/reglages");

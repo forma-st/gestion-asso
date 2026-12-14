@@ -8,6 +8,7 @@ import { bool, dayOk, hmOk, num, s } from "@/lib/forms";
 import { date, fromParis, time } from "@/lib/format";
 import { generateSessions } from "@/lib/sessions";
 import { notify } from "@/lib/notify";
+import { applyCard } from "@/lib/cards";
 import { sendMail } from "@/lib/mail";
 import { getAsso } from "@/lib/association";
 import { syncGroupChannel } from "@/lib/channels";
@@ -128,4 +129,5 @@ export async function addSession(_: Res, f: FormData): Promise<Res> {
 export async function markAttendance(sessionId: string, memberId: string, present: boolean) {
   const me = await requireSessionManager(sessionId);
   await db.attendance.upsert({ where: { sessionId_memberId: { sessionId, memberId } }, update: { present, markedBy: me.name, markedAt: new Date() }, create: { sessionId, memberId, present, markedBy: me.name } });
+  await applyCard(sessionId, memberId);
 }

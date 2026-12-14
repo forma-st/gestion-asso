@@ -44,7 +44,7 @@ export default async function Settings() {
                     {se.formulas.map((f) => (
                       <li key={f.id} className={`px-3 py-2 ${f.active ? "" : "opacity-50"}`}>
                         <details>
-                          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm"><b className="flex-1">{f.label}</b><Badge className="bg-slate-100 text-slate-600">{KINDS[f.kind]}</Badge>{f.reduced && <Badge className="bg-sky-100 text-sky-800">réduit</Badge>}<span className="font-semibold tabular-nums">{eur(f.price)}</span><span className="text-xs text-link-600">modifier</span></summary>
+                          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm"><b className="flex-1">{f.label}</b><Badge className="bg-slate-100 text-slate-600">{f.kind === "CARTE" ? `Carte de ${f.sessions} séances` : KINDS[f.kind]}</Badge>{f.reduced && <Badge className="bg-sky-100 text-sky-800">réduit</Badge>}<span className="font-semibold tabular-nums">{eur(f.price)}</span><span className="text-xs text-link-600">modifier</span></summary>
                           <div className="mt-2 space-y-2"><FormulaFields action={saveFormula.bind(null, se.id, f.id)} f={f} groups={se.groups} /><form action={toggleFormula.bind(null, f.id)}><button className="text-xs text-slate-500 hover:underline">{f.active ? "Masquer ce tarif" : "Réactiver"}</button></form></div>
                         </details>
                       </li>
@@ -106,7 +106,7 @@ export default async function Settings() {
   );
 }
 
-function FormulaFields({ action, f, groups }: { action: Parameters<typeof ActionForm>[0]["action"]; f?: { label: string; price: number; description: string | null; kind: string; reduced: boolean; groupIds: string; maxGroups: number; publicVisible: boolean }; groups: { id: string; name: string }[] }) {
+function FormulaFields({ action, f, groups }: { action: Parameters<typeof ActionForm>[0]["action"]; f?: { label: string; price: number; description: string | null; kind: string; reduced: boolean; groupIds: string; maxGroups: number; sessions?: number; publicVisible: boolean }; groups: { id: string; name: string }[] }) {
   const g = (f?.groupIds ?? "").split(",");
   return (
     <ActionForm action={action} submit="Enregistrer le tarif" small className="grid items-end gap-2 sm:grid-cols-6">
@@ -117,6 +117,7 @@ function FormulaFields({ action, f, groups }: { action: Parameters<typeof Action
       <label className="flex items-center gap-1 text-xs"><input type="checkbox" name="reduced" defaultChecked={f?.reduced} /> tarif réduit</label>
       <label className="flex items-center gap-1 text-xs"><input type="checkbox" name="publicVisible" defaultChecked={f?.publicVisible ?? true} /> visible en ligne</label>
       {groups.length > 0 && <div className="flex flex-wrap items-center gap-2 text-xs sm:col-span-5"><span className="text-slate-500">Cours inclus (aucun = au choix) :</span>{groups.map((x) => <label key={x.id} className="flex items-center gap-1"><input type="checkbox" name="groupIds" value={x.id} defaultChecked={g.includes(x.id)} />{x.name}</label>)}</div>}
+      <label className="flex items-center gap-1 text-xs" title="Pour une carte de séances : nombre de séances décomptées au pointage">Séances (carte) <input name="sessions" type="number" min={1} max={200} defaultValue={f?.sessions ?? 10} className="input w-16 py-1" /></label>
       <label className="flex items-center gap-1 text-xs">Cours au choix <input name="maxGroups" type="number" min={0} defaultValue={f?.maxGroups ?? 1} className="input w-14 py-1" /></label>
     </ActionForm>
   );

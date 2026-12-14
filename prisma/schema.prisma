@@ -139,6 +139,7 @@ model Member {
   contracts       BillingContract[]
   invoices        Invoice[]
   volunteering    VolunteerHours[]
+  cards           SessionCard[]
 
   @@index([lastName, firstName])
   @@index([email])
@@ -156,6 +157,7 @@ model Formula {
   reduced     Boolean  @default(false)  // tarif réduit (étudiant, demandeur d'emploi…)
   groupIds    String   @default("")     // groupes inclus (vide = au choix)
   maxGroups   Int      @default(1)
+  sessions    Int      @default(10)     // carte de séances : nombre de séances
   publicVisible Boolean @default(true)
   position    Int      @default(0)
   active      Boolean  @default(true)
@@ -178,6 +180,7 @@ model Membership {
   validatedAt DateTime?
   createdAt   DateTime  @default(now())
   payments    Payment[]
+  cards       SessionCard[]
 
   @@index([seasonId, status])
   @@index([memberId])
@@ -349,8 +352,30 @@ model Attendance {
   present   Boolean
   markedBy  String?
   markedAt  DateTime @default(now())
+  cardId    String?  // séance décomptée de cette carte
+  card      SessionCard? @relation(fields: [cardId], references: [id], onDelete: SetNull)
 
   @@unique([sessionId, memberId])
+}
+
+/** Carte de séances (ex. 10 séances) : créée avec l'adhésion, décomptée à chaque présence pointée. */
+model SessionCard {
+  id           String       @id @default(cuid())
+  memberId     String
+  member       Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  membershipId String?
+  membership   Membership?  @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  formulaId    String?
+  seasonId     String
+  label        String
+  total        Int
+  used         Int          @default(0)
+  status       String       @default("ACTIVE") // ACTIVE | ANNULEE
+  createdAt    DateTime     @default(now())
+  uses         Attendance[]
+
+  @@index([memberId, status])
+  @@index([membershipId])
 }
 
 // ---------------------------------------------------------------- événements

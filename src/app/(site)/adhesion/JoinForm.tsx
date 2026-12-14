@@ -35,15 +35,17 @@ export function JoinForm({ seasonId, formulas, groups, helloasso, charter, healt
 
       <section className="site-card space-y-4 p-6">
         <Step n={2} t="Formule et cours" />
+        {([["ADHESION", "Adhésion"], ["COTISATION", "À l'année"], ["CARTE", "À la carte"], ["AUTRE", "Autres"]] as const).map(([k, t]) => { const fs = formulas.filter((f) => (k === "AUTRE" ? !["ADHESION", "COTISATION", "CARTE"].includes(f.kind) : f.kind === k)); return fs.length ? (
+          <div key={k} className="space-y-2"><p className="text-sm font-semibold text-[#6b7570]">{t}{k === "CARTE" && " : une séance décomptée à chaque venue, sur le cours de votre choix"}</p>
         <div className="grid gap-2 sm:grid-cols-2">
-          {formulas.map((f) => (
+          {fs.map((f) => (
             <label key={f.id} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition ${picked.includes(f.id) ? "border-[var(--site)] bg-[color-mix(in_srgb,var(--site)_6%,#fff)]" : "border-[#ece8e1]"}`}>
               <input type="checkbox" name="formula" value={f.id} checked={picked.includes(f.id)} onChange={() => toggle(f.id)} className="mt-1 accent-[var(--site)]" />
               <span className="flex-1"><b>{f.label}</b>{f.reduced && <span className="ml-1 text-xs text-[#6b7570]">(sur justificatif)</span>}{f.description && <span className="block text-sm text-[#6b7570]">{f.description}</span>}</span>
               <b style={{ color: "var(--site)" }}>{f.price.toFixed(2).replace(".", ",")} €</b>
             </label>
           ))}
-        </div>
+        </div></div>) : null; })}
         {groups.length > 0 && <div><span className="label">Cours souhaité(s)</span><div className="grid gap-2 sm:grid-cols-2">{groups.map((g) => <label key={g.id} className="flex items-center gap-2 rounded-xl bg-[#f6f4ef] px-3 py-2 text-sm"><input type="checkbox" name="group" value={g.id} className="accent-[var(--site)]" /><span className="flex-1"><b>{g.name}</b>, {g.when}{g.level ? `, ${g.level}` : ""}</span>{g.full && <span className="text-xs text-[#b42318]">liste d&apos;attente</span>}</label>)}</div></div>}
       </section>
 

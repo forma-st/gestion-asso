@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { bool, s } from "@/lib/forms";
 import { createCheckout, isHelloAssoConfigured } from "@/lib/helloasso";
 import { paidOf } from "@/lib/memberships";
+import { syncCards } from "@/lib/cards";
 import { notify } from "@/lib/notify";
 
 /** Confirmation d'une préinscription / choix du règlement depuis le lien personnel envoyé par e-mail. */
@@ -14,6 +15,7 @@ export async function confirmRenewal(token: string, f: FormData) {
   if (bool(f, "decline")) {
     await db.membership.update({ where: { id: m.id }, data: { status: "ANNULEE", notes: [m.notes, "Ne se réinscrit pas (réponse en ligne)"].filter(Boolean).join(" · ") } });
     await db.enrollment.updateMany({ where: { memberId: m.memberId, group: { seasonId: m.seasonId }, status: "ESSAI" }, data: { status: "ARRETE" } });
+    await syncCards(m.id);
     redirect(`/renouveler/${token}?ok=non`);
   }
   if (m.status === "PREINSCRIPTION") {

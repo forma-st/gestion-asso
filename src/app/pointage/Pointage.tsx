@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-type M = { id: string; name: string; trial?: boolean; noHealth?: boolean; phone?: string | null; gift?: boolean };
+type M = { id: string; name: string; trial?: boolean; noHealth?: boolean; phone?: string | null; gift?: boolean; card?: number | null };
 type S = { id: string; start: string; end: string; group: string; color: string; note: string | null; members: M[]; marks: Record<string, boolean>; rsvp: Record<string, string> };
 type Data = { at: string; user: string; sessions: S[]; others: M[] };
 type Mark = { sessionId: string; memberId: string; present: boolean; at: string };
@@ -117,6 +117,7 @@ export function Pointage({ initial }: { initial?: string }) {
                     <span className={r === "NON" ? "font-medium text-rose-700" : undefined}>{r === "OUI" ? "a dit oui" : r === "NON" ? "a prévenu de son absence" : "pas de réponse"}</span>
                     {m.trial && <span>, essai</span>}{m.gift && <span>, bon cadeau</span>}
                     {m.noHealth && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">certificat manquant</span>}
+                    {m.card != null && (m.card > 0 ? <span className="rounded-full bg-sky-100 px-2 py-0.5 font-semibold text-sky-800">carte : {m.card} séance{m.card > 1 ? "s" : ""}</span> : <span className="rounded-full bg-rose-100 px-2 py-0.5 font-semibold text-rose-700">carte terminée</span>)}
                   </div>
                 </button>
                 <button onClick={() => mark(current, m.id, false)} aria-label={`${m.name} : absent`} aria-pressed={st === false} className={`h-11 w-11 rounded-full text-lg ${st === false ? "bg-rose-600 text-[#fff]" : st === undefined && r === "NON" ? "bg-rose-50 text-rose-700 ring-2 ring-rose-300" : "bg-slate-100 text-slate-500"}`}>✕</button>

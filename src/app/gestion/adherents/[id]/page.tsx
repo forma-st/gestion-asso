@@ -10,7 +10,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { MemberFields } from "@/components/MemberFields";
 import { PayFields } from "@/components/PayFields";
 import { archiveMember, enroll, eraseMember, inviteMember, saveMember, setEnrollment } from "../actions";
-import { addMembershipPayment, cancelMembership, createMembership, deletePayment, forceValidate, markPaid } from "../../adhesions/actions";
+import { addCard, addMembershipPayment, cancelMembership, createMembership, deletePayment, forceValidate, markPaid } from "../../adhesions/actions";
 import { MandateForm } from "@/components/MandateForm";
 import { revokeMandate } from "../../banque/actions";
 import { maskIban } from "@/lib/sepa";
@@ -31,6 +31,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
     mandates: { orderBy: { signedAt: "desc" } },
     contracts: { include: { group: true } },
     invoices: { orderBy: { createdAt: "desc" }, take: 12 },
+    cards: { where: { status: "ACTIVE" }, orderBy: { createdAt: "desc" }, include: { uses: { include: { session: { select: { start: true, group: { select: { name: true } } } } }, orderBy: { session: { start: "desc" } } } } },
   } });
   if (!m) notFound();
   const admin = isAdmin(me);
@@ -59,6 +60,24 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         <div className="card p-4"><div className="text-xs text-slate-500">Compte en ligne</div><div className="mt-1 text-sm">{m.user?.passwordHash ? <span className="text-emerald-700">✓ activé{m.user.lastLoginAt ? `, vu ${date(m.user.lastLoginAt)}` : ""}</span> : m.user ? "invitation envoyée" : "aucun"}</div>
           {admin && !m.user?.passwordHash && m.email && <form action={inviteMember.bind(null, m.id)}><button className="mt-1 text-xs text-link-600 hover:underline">{m.user ? "Renvoyer l'invitation" : "Inviter dans l'espace adhérent"}</button></form>}</div>
       </div>
+
+      {(() => {
+        const cardFormulas = seasons.find((x) => x.id === season?.id)?.formulas.filter((f) => f.kind === "CARTE") ?? [];
+        if (!m.cards.length && !cardFormulas.length) return null;
+        const left = m.cards.reduce((a, c) => a + c.total - c.used, 0);
+        return (
+          <Card title={`Cartes de séances${m.cards.length ? ` : ${left} séance(s) restante(s)` : ""}`}>
+            {m.cards.length ? <div className="space-y-3">{m.cards.map((c) => (
+              <div key={c.id} className="rounded-xl p-3 ring-1 ring-slate-200">
+                <div className="flex flex-wrap items-center gap-2 text-sm"><b className="flex-1">{c.label}</b><span className="tabular-nums">{c.used} / {c.total} utilisée(s)</span>{c.used >= c.total ? <Badge className="bg-rose-100 text-rose-700">terminée</Badge> : <Badge className="bg-emerald-100 text-emerald-700">{c.total - c.used} restante(s)</Badge>}</div>
+                <div className="mt-2 flex gap-0.5" aria-hidden>{Array.from({ length: c.total }, (_, i) => <span key={i} className={`h-2 flex-1 rounded-full ${i < c.used ? "bg-slate-300" : "bg-emerald-500"}`} />)}</div>
+                {c.uses.length > 0 && <p className="mt-2 text-xs text-slate-500">Décomptées : {c.uses.map((u) => `${date(u.session.start)}${u.session.group ? ` (${u.session.group.name})` : ""}`).join(", ")}</p>}
+              </div>))}</div> : <p className="text-sm text-slate-500">Pas de carte en cours.</p>}
+            <p className="mt-2 text-xs text-slate-500">Chaque présence pointée décompte une séance, sauf pour un cours suivi à l&apos;année. Retirer une présence recrédite la carte.</p>
+            {admin && cardFormulas.length > 0 && <ActionForm action={addCard.bind(null, m.id)} submit={m.cards.length ? "Ajouter une nouvelle carte" : "Passer à la carte"} small className="mt-3 flex flex-wrap items-end gap-2"><select name="formulaId" className="input max-w-xs">{cardFormulas.map((f) => <option key={f.id} value={f.id}>{f.label} ({f.sessions} séances), {eur(f.price)}</option>)}</select></ActionForm>}
+          </Card>
+        );
+      })()}
 
       {(!m.client || m.memberships.length > 0) && (
       <Card title="Adhésions et règlements">
@@ -96,7 +115,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
             <details open={!m.memberships.length} className="rounded-xl bg-brand-50/40 p-3"><summary className="cursor-pointer font-medium text-link-600">+ Nouvelle adhésion {target.label}</summary>
               <ActionForm action={createMembership.bind(null, m.id)} submit="Enregistrer l'adhésion" className="mt-3 space-y-3">
                 <input type="hidden" name="seasonId" value={target.id} />
-                <div><span className="label">Tarifs</span><div className="grid gap-1 sm:grid-cols-2">{target.formulas.map((f) => <label key={f.id} className="flex items-center gap-2 rounded-lg bg-white px-2 py-1.5 text-sm ring-1 ring-slate-200"><input type="checkbox" name="formula" value={f.id} defaultChecked={f.kind === "ADHESION"} /> <span className="flex-1">{f.label}{f.reduced ? " (réduit)" : ""}</span><b>{eur(f.price)}</b></label>)}</div></div>
+                <div className="space-y-2"><span className="label">Tarifs</span>{([["ADHESION", "Adhésion"], ["COTISATION", "À l'année"], ["CARTE", "À la carte : séances décomptées au pointage"], ["AUTRE", "Autres"]] as const).map(([k, t]) => { const fs = target.formulas.filter((f) => (k === "AUTRE" ? !["ADHESION", "COTISATION", "CARTE"].includes(f.kind) : f.kind === k)); return fs.length ? <div key={k}><div className="mb-1 text-xs font-medium text-slate-500">{t}</div><div className="grid gap-1 sm:grid-cols-2">{fs.map((f) => <label key={f.id} className="flex items-center gap-2 rounded-lg bg-white px-2 py-1.5 text-sm ring-1 ring-slate-200"><input type="checkbox" name="formula" value={f.id} defaultChecked={f.kind === "ADHESION"} /> <span className="flex-1">{f.label}{f.reduced ? " (réduit)" : ""}{f.kind === "CARTE" && <span className="text-xs text-slate-500"> ({f.sessions} séances)</span>}</span><b>{eur(f.price)}</b></label>)}</div></div> : null; })}</div>
                 <div><span className="label">Cours</span><div className="grid gap-1 sm:grid-cols-2">{target.groups.map((g) => <label key={g.id} className="flex items-center gap-2 text-sm"><input type="checkbox" name="group" value={g.id} defaultChecked={m.enrollments.some((e) => e.group.name === g.name)} /> {g.name}, {WEEKDAYS[g.weekday]} {g.startTime}</label>)}</div></div>
                 <div className="grid gap-2 sm:grid-cols-3">
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="family" defaultChecked={!!m.householdId} /> Remise famille ({a.familyDiscount} %)</label>

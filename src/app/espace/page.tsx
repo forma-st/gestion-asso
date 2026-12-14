@@ -17,6 +17,7 @@ export default async function Espace() {
     enrollments: { where: { status: { in: ["ACTIF", "ESSAI", "ATTENTE"] }, group: { active: true, season: { end: { gte: new Date() } } } }, include: { group: { include: { facility: true, intervenant: { select: { name: true } }, channel: { select: { id: true } } } } } },
     memberships: { where: { status: { not: "ANNULEE" } }, orderBy: { createdAt: "desc" }, take: 2, include: { season: true, payments: true } },
     rsvps: { where: { session: { start: { gte: new Date() } } } },
+    cards: { where: { status: "ACTIVE", seasonId: season?.id ?? "" }, select: { total: true, used: true } },
     attendances: { where: { present: true, session: { start: { gte: season?.start ?? new Date(0) } } }, select: { id: true } },
   } });
   const groupIds = m.enrollments.filter((e) => e.status !== "ATTENTE").map((e) => e.groupId);
@@ -40,6 +41,13 @@ export default async function Espace() {
           <span className="flex-1"><b>Adhésion {ms.season.label} : {MEMBERSHIP_STATUSES[ms.status].label.toLowerCase()}</b>{due > 0.01 && <span className="block text-sm text-slate-600">Reste à régler : {eur(due)}</span>}</span><span className="text-sm font-semibold text-link-600">Finaliser</span>
         </Link>
       )}
+      {m.cards.length > 0 && (() => { const total = m.cards.reduce((a, c) => a + c.total, 0), left = m.cards.reduce((a, c) => a + c.total - c.used, 0); return (
+        <section aria-labelledby="carte" className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+          <p id="carte" className="text-sm font-semibold text-slate-600">Ma carte de séances</p>
+          <p className="mt-1 text-2xl">{left > 0 ? `${left} séance${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}` : "Carte terminée"}<span className="text-base text-slate-500"> sur {total}</span></p>
+          <div className="mt-3 flex gap-0.5" aria-hidden>{Array.from({ length: total }, (_, i) => <span key={i} className={`h-2 flex-1 rounded-full ${i < total - left ? "bg-slate-200" : "bg-emerald-500"}`} />)}</div>
+          {left <= 1 && <p className="mt-2 text-sm text-slate-600">{left === 0 ? "Pour continuer, demandez une nouvelle carte au bureau ou à votre intervenant." : "Plus qu'une séance : pensez à reprendre une carte."}</p>}
+        </section>); })()}
       {first && (() => { const mine = m.rsvps.find((r) => r.sessionId === first.id)?.answer ?? null; return (
         <section aria-labelledby="prochain" className="rounded-2xl bg-white p-5 ring-1 ring-slate-200" style={{ boxShadow: `inset 4px 0 0 ${first.group?.color ?? "var(--color-brand-600)"}` }}>
           <p id="prochain" className="text-sm font-semibold text-slate-600">Mon prochain cours</p>
