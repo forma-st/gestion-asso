@@ -1,13 +1,30 @@
-// Prépare la base sport santé : génère son client et crée ses tables.
-// Sans SANTE_DATABASE_URL, utilise le schéma Postgres « sante » de la base principale (essais).
+// Génère le client de la base sport santé ; avec --push, met à jour les deux schémas (gestion puis sport santé).
+// Les mises à jour passent par la connexion directe : via le pooler (PgBouncer), le search_path « sante »
+// resterait collé à la connexion partagée et la mise à jour suivante chercherait les tables au mauvais endroit.
 import { execSync } from "node:child_process";
 try { process.loadEnvFile(".env"); } catch {} // en local ; sur Vercel les variables sont déjà là
-const env = { ...process.env };
-if (!env.SANTE_DATABASE_URL && env.DATABASE_URL) {
-  const u = new URL(env.DATABASE_URL);
-  u.searchParams.set("schema", "sante");
-  env.SANTE_DATABASE_URL = u.toString();
+
+/** Adresse directe (sans pooler) d'une base Neon ou Postgres. */
+function direct(url) {
+  if (!url) return url;
+  const u = new URL(url);
+  u.hostname = u.hostname.replace("-pooler.", ".");
+  u.searchParams.delete("pgbouncer");
+  return u.toString();
 }
-const run = (c) => execSync(c, { stdio: "inherit", env });
-run("npx prisma generate --schema prisma/sante.prisma");
-if (process.argv.includes("--push")) run("npx prisma db push --schema prisma/sante.prisma --skip-generate");
+const main = process.env.DATABASE_URL_UNPOOLED || process.env.POSTGRES_URL_NON_POOLING || direct(process.env.DATABASE_URL);
+function sante(base) {
+  if (process.env.SANTE_DATABASE_URL) return direct(process.env.SANTE_DATABASE_URL);
+  if (!base) return undefined;
+  const u = new URL(base);
+  u.searchParams.set("schema", "sante");
+  return u.toString();
+}
+const run = (c, env) => execSync(c, { stdio: "inherit", env: { ...process.env, ...env } });
+const santeUrl = sante(main);
+
+run("npx prisma generate --schema prisma/sante.prisma", santeUrl ? { SANTE_DATABASE_URL: santeUrl } : {});
+if (process.argv.includes("--push")) {
+  run("npx prisma db push --skip-generate", { DATABASE_URL: main });
+  run("npx prisma db push --schema prisma/sante.prisma --skip-generate", { SANTE_DATABASE_URL: santeUrl });
+}

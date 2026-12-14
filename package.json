@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && node prisma/sante.mjs --push && prisma db push --skip-generate && tsx prisma/migrate.ts && next build",
+    "build": "prisma generate && node prisma/sante.mjs --push && tsx prisma/migrate.ts && next build",
     "start": "next start",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
