@@ -24,7 +24,10 @@ export function Nav({ groups, user, assoName }: { groups: NavGroup[]; user: { na
     const t = trigger.current;
     return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); t?.focus(); };
   }, [open]);
-  const on = (h: string) => (h === "/gestion" ? path === h : path === h || path.startsWith(h + "/"));
+  const hit = (h: string) => (h === "/gestion" ? path === h : path === h || path.startsWith(h + "/"));
+  // l'entrée la plus précise l'emporte (« Créneaux » plutôt que « Dossiers » sous /gestion/sport-sante/creneaux)
+  const best = groups.flatMap((g) => g.items).map((i) => i.href).filter(hit).sort((a, b) => b.length - a.length)[0];
+  const on = (h: string) => h === best;
   const role = user.role === "ADMIN" ? "Bureau" : user.role === "INTERVENANT" ? "Intervenant" : "Adhérent";
   const total = groups.flatMap((g) => g.items).reduce((a, i) => a + (i.badge ?? 0), 0);
 

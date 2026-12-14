@@ -114,21 +114,6 @@ export async function addLog(id: string, _: Res, f: FormData): Promise<Res> {
   return { ok: "Séance notée." };
 }
 
-/** Séance collective : présence et ressenti de chaque personne en programme, en une fois. */
-export async function addLogs(_: Res, f: FormData): Promise<Res> {
-  const u = await requireSante();
-  const day = s(f, "date");
-  if (!dayOk(day)) return { error: "Date requise." };
-  const ids = f.getAll("ids").map(String);
-  const valid = new Set((await sdb.beneficiary.findMany({ where: { id: { in: ids } }, select: { id: true } })).map((b) => b.id));
-  const rows = ids.filter((id) => valid.has(id) && s(f, `${id}_present`)).map((id) => ({ beneficiaryId: id, date: fromParis(day!, "12:00"), present: s(f, `${id}_present`) === "oui", enc: seal(readLog(f, `${id}_`)) }));
-  if (rows.length) await sdb.sessionLog.createMany({ data: rows });
-  await Promise.all(rows.map((r) => logAccess(u.id, r.beneficiaryId, "suivi de séance (collectif)")));
-  const n = rows.length;
-  done();
-  return n ? { ok: `${n} suivi(s) enregistré(s).` } : { error: "Indiquez au moins une présence ou une absence." };
-}
-
 export async function deleteLog(id: string, lid: string) {
   const u = await requireSante();
   await sdb.sessionLog.deleteMany({ where: { id: lid, beneficiaryId: id } });

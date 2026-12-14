@@ -1,12 +1,15 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { ageAt, date, parisParts } from "@/lib/format";
+import { WEEKDAYS, ageAt, date, parisParts } from "@/lib/format";
 import { baseUrl } from "@/lib/urls";
 import { type Assess, type Log, type Person, KINDS, LEVELS, LIMITS, ORIGINS, PATHOLOGIES, QAAP, STATUSES, STOP_SIGNS, SUPERVISION, TESTS, bmi, logAccess, requireSante, sdb, tm6Theory, unseal } from "@/lib/sante";
 import { Back, Badge, Card } from "@/components/ui";
 import { ActionForm } from "@/components/ActionForm";
 import { CopyLink } from "@/components/CopyLink";
 import { AssessmentFields, HdsNotice, PersonFields } from "../parts";
+import { QUESTIONNAIRES, byCode } from "@/lib/questionnaires";
+import { type Stored, deleteAnswer, sendLink } from "../questionnaires/actions";
 import { addAssessment, addLog, deleteAssessment, deleteBeneficiary, deleteLog, newFormLink, updatePerson } from "../actions";
 
 export const metadata = { title: "Dossier sport santé" };
@@ -14,11 +17,15 @@ export const metadata = { title: "Dossier sport santé" };
 export default async function Dossier({ params }: { params: Promise<{ id: string }> }) {
   const u = await requireSante();
   const { id } = await params;
-  const b = await sdb.beneficiary.findUnique({ where: { id }, include: { assessments: { orderBy: { date: "asc" } }, logs: { orderBy: { date: "desc" } } } });
+  const b = await sdb.beneficiary.findUnique({ where: { id }, include: { assessments: { orderBy: { date: "asc" } }, logs: { orderBy: { date: "desc" } }, answers: { orderBy: { createdAt: "asc" } } } });
   if (!b) notFound();
   await logAccess(u.id, id, "consultation du dossier");
   const p = unseal<Person>(b.enc);
-  const members = await db.member.findMany({ where: { archived: false }, orderBy: [{ lastName: "asc" }, { firstName: "asc" }], select: { id: true, firstName: true, lastName: true } });
+  const gids = b.groupIds.split(",").filter(Boolean);
+  const [members, groups] = await Promise.all([
+    db.member.findMany({ where: { archived: false }, orderBy: [{ lastName: "asc" }, { firstName: "asc" }], select: { id: true, firstName: true, lastName: true } }),
+    gids.length ? db.group.findMany({ where: { id: { in: gids } }, select: { id: true, name: true, weekday: true, startTime: true } }) : [],
+  ]);
   const all = b.assessments.map((a) => ({ ...a, d: unseal<Assess>(a.enc) }));
   const bilans = all.filter((a) => a.kind !== "PREALABLE");
   const prealable = all.filter((a) => a.kind === "PREALABLE").at(-1);
@@ -28,6 +35,9 @@ export default async function Dossier({ params }: { params: Promise<{ id: string
   const qaapYes = lastQ?.d.qaap?.some(Boolean);
   const maxLevel = Math.max(p.limits.loco, p.limits.cere, p.limits.senso);
   const present = logs.filter((l) => l.present).length;
+  const filled = b.answers.filter((a) => a.enc).map((a) => ({ ...a, d: unseal<Stored>(a.enc!), q: byCode(a.code) }));
+  const pending = b.answers.filter((a) => a.token);
+  const codes = [...new Set(filled.map((a) => a.code))];
   const today = parisParts(new Date()).key;
   const doc = (k: string, label: string, extra = "") => <a href={`/api/sport-sante/${b.id}/${k}${extra}`} target="_blank" className="btn-secondary min-h-11 text-sm sm:min-h-9">{label}</a>;
   return (
@@ -90,6 +100,42 @@ export default async function Dossier({ params }: { params: Promise<{ id: string
             <ActionForm action={addAssessment.bind(null, b.id)} submit="Enregistrer le bilan" reset className="mt-4 space-y-4"><AssessmentFields kinds={KINDS} today={today} /></ActionForm>
           </details>
 
+          <Card title="Questionnaires" className="scroll-mt-6" actions={<Link href="/gestion/sport-sante/questionnaires" className="text-xs text-link-600 hover:underline">Catalogue</Link>}>
+            <div id="questionnaires" />
+            {codes.length ? (
+              <ul className="divide-y divide-slate-100 text-sm">
+                {codes.map((c) => { const rows = filled.filter((a) => a.code === c); const q = rows[0].q; return (
+                  <li key={c} className="py-2.5">
+                    <b>{q?.title ?? c}</b>
+                    <ul className="mt-1 space-y-1">
+                      {rows.map((a) => (
+                        <li key={a.id} className="flex flex-wrap items-baseline gap-x-3">
+                          <span className="w-24 text-slate-500">{date(a.filledAt!)}</span>
+                          <span className={a.d.alert ? "font-medium text-rose-700" : ""}>{a.d.total != null && <b className="tabular-nums">{a.d.total}{a.d.unit ? ` ${a.d.unit}` : ""}</b>} {a.d.level}</span>
+                          {a.d.detail && <span className="text-xs text-slate-500">{a.d.detail}</span>}
+                          <span className="text-xs text-slate-400">{a.d.by === "personne" ? "rempli par la personne" : "rempli au bilan"}</span>
+                          <form action={deleteAnswer.bind(null, b.id, a.id)} className="ml-auto"><button className="text-xs text-slate-400 hover:text-rose-700" data-confirm="Supprimer ce questionnaire ?">Supprimer</button></form>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>); })}
+              </ul>
+            ) : <p className="text-sm text-slate-600">Aucun questionnaire rempli.</p>}
+            {pending.length > 0 && (
+              <ul className="mt-3 space-y-1 border-t border-slate-100 pt-3 text-sm">
+                {pending.map((a) => <li key={a.id} className="flex flex-wrap items-center gap-3"><span className="flex-1">Lien envoyé : {byCode(a.code)?.title ?? a.code} <span className="text-xs text-slate-500">{date(a.createdAt)}</span></span><CopyLink url={`${baseUrl()}/apa/q/${a.token}`} /><form action={deleteAnswer.bind(null, b.id, a.id)}><button className="text-xs text-slate-400 hover:text-rose-700">Annuler</button></form></li>)}
+              </ul>
+            )}
+            <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
+              <div>
+                <span className="label">Remplir maintenant, avec la personne</span>
+                <div className="flex flex-wrap gap-2">{QUESTIONNAIRES.map((q) => <Link key={q.code} href={`/gestion/sport-sante/${b.id}/q/${q.code}`} className="btn-secondary min-h-11 text-sm sm:min-h-9">{q.short}</Link>)}</div>
+              </div>
+              <ActionForm action={sendLink.bind(null, b.id)} submit="Créer le lien" small className="flex flex-wrap items-end gap-2">
+                <label className="min-w-[12rem] flex-1"><span className="label">Ou l&apos;envoyer à remplir chez soi</span><select name="code" className="input">{QUESTIONNAIRES.filter((q) => q.self).map((q) => <option key={q.code} value={q.code}>{q.title}</option>)}</select></label>
+              </ActionForm>
+            </div>
+          </Card>
           <Card title="Suivi des séances" actions={<span className="text-xs text-slate-500">{present} présence(s){logs.length ? `, assiduité ${Math.round((present / logs.length) * 100)} %` : ""}</span>}>
             <ActionForm action={addLog.bind(null, b.id)} submit="Noter la séance" reset className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
               <label className="sm:col-span-2"><span className="label">Date</span><input name="date" type="date" defaultValue={today} className="input" /></label>
@@ -128,6 +174,10 @@ export default async function Dossier({ params }: { params: Promise<{ id: string
         </div>
 
         <aside className="space-y-5">
+          <Card title="Créneaux">
+            {groups.length ? <ul className="space-y-1 text-sm">{groups.map((g) => <li key={g.id}><Link href={`/gestion/sport-sante/creneaux/${g.id}`} className="text-link-600 hover:underline">{g.name}</Link> <span className="text-slate-500">{WEEKDAYS[g.weekday].toLowerCase()} {g.startTime}</span></li>)}</ul>
+              : <p className="text-sm text-slate-600">Aucun créneau. <Link href="/gestion/sport-sante/creneaux" className="text-link-600 hover:underline">Inscrire à un créneau</Link></p>}
+          </Card>
           <Card title="Documents">
             <div className="flex flex-wrap gap-2">
               {doc("consentement", "Consentement à signer")}

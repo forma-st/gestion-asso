@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/auth";
-import { date, parisParts } from "@/lib/format";
+import { date } from "@/lib/format";
 import { type Person, ORIGINS, PATHOLOGIES, STATUSES, logAccess, sdb, unseal } from "@/lib/sante";
 import { Badge, Card, Empty, PageHeader } from "@/components/ui";
 import { ActionForm } from "@/components/ActionForm";
 import { HdsNotice, PersonFields } from "./parts";
-import { addLogs, createBeneficiary, handleInquiry, setAccess, setSiteTab } from "./actions";
+import { createBeneficiary, handleInquiry, setAccess, setSiteTab } from "./actions";
 
 export const metadata = { title: "Sport santé" };
 const months = (d: Date, n: number) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };
@@ -57,7 +57,10 @@ export default async function SportSante() {
     if (now > months(b.startAt, 6) && !b.assessments.some((a) => a.kind === "M6")) return "Bilan à 6 mois";
     return null;
   };
-  const active = list.filter((b) => b.status === "EN_COURS");
+  // séances sport santé des 7 derniers jours restées sans feuille de présence
+  const week = await db.session.findMany({ where: { group: { apa: true }, status: "PREVUE", start: { gte: new Date(now.getTime() - 7 * 864e5), lt: now } }, select: { id: true } });
+  const pointedIds = new Set((await sdb.sessionLog.findMany({ where: { sessionId: { in: week.map((x) => x.id) } }, select: { sessionId: true }, distinct: ["sessionId"] })).map((x) => x.sessionId));
+  const toPoint = week.filter((x) => !pointedIds.has(x.id)).length;
   return (
     <div className="max-w-6xl space-y-6">
       <PageHeader title="Sport santé" subtitle="Suivi individuel en activité physique adaptée : bilans, tests, séances et comptes rendus au médecin prescripteur."
@@ -101,28 +104,8 @@ export default async function SportSante() {
         ) : <Empty>Aucun dossier. Ouvrez-en un ci-dessous, ou à partir d&apos;une demande reçue par le site.</Empty>}
       </Card>
 
-      {active.length > 0 && (
-        <Card title="Séance collective" actions={<span className="text-xs text-slate-500">Présence, effort perçu (Borg 6-20), douleur (0-10)</span>}>
-          <ActionForm action={addLogs} submit="Enregistrer la séance" reset className="space-y-3">
-            <label className="block max-w-xs"><span className="label">Date</span><input name="date" type="date" defaultValue={parisParts(now).key} className="input" /></label>
-            <ul className="divide-y divide-slate-100">
-              {active.map((b) => (
-                <li key={b.id} className="grid items-center gap-2 py-2 text-sm sm:grid-cols-[12rem_auto_5rem_5rem_9rem_minmax(0,1fr)]">
-                  <input type="hidden" name="ids" value={b.id} />
-                  <b>{b.p.firstName} {b.p.lastName}</b>
-                  <span className="flex gap-3">
-                    <label className="flex min-h-11 items-center gap-1"><input type="radio" name={`${b.id}_present`} value="oui" /> présent</label>
-                    <label className="flex min-h-11 items-center gap-1"><input type="radio" name={`${b.id}_present`} value="non" /> absent</label>
-                  </span>
-                  <input name={`${b.id}_borg`} inputMode="numeric" className="input" placeholder="Borg" aria-label={`Effort perçu, ${b.p.firstName}`} />
-                  <input name={`${b.id}_pain`} inputMode="numeric" className="input" placeholder="Douleur" aria-label={`Douleur, ${b.p.firstName}`} />
-                  <select name={`${b.id}_tolerance`} className="input" aria-label={`Tolérance, ${b.p.firstName}`}><option value="">Tolérance</option><option>Bonne</option><option>Moyenne</option><option>Mauvaise</option></select>
-                  <input name={`${b.id}_incident`} className="input" placeholder="Incident, remarque" aria-label={`Incident, ${b.p.firstName}`} />
-                </li>
-              ))}
-            </ul>
-          </ActionForm>
-        </Card>
+      {toPoint > 0 && (
+        <Link href="/gestion/sport-sante/creneaux" className="block rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 hover:bg-amber-100">{toPoint} séance{toPoint > 1 ? "s" : ""} passée{toPoint > 1 ? "s" : ""} cette semaine sans pointage</Link>
       )}
 
       <details className="rounded-xl border border-slate-200 bg-white p-4">

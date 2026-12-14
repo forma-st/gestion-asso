@@ -17,7 +17,7 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
   const seasons = await db.season.findMany({ orderBy: { start: "desc" }, select: { id: true, label: true } });
   const seasonId = sp.s ?? cur?.id;
   const [groups, staff, facilities] = await Promise.all([
-    db.group.findMany({ where: { seasonId, ...(me.role === "INTERVENANT" ? { intervenantId: me.id } : {}) }, orderBy: [{ weekday: "asc" }, { startTime: "asc" }], include: { intervenant: true, facility: true, _count: { select: { enrollments: { where: { status: "ACTIF" } } } }, enrollments: { where: { status: "ATTENTE" }, select: { id: true } }, sessions: { where: { start: { lte: new Date() }, status: "PREVUE" }, select: { _count: { select: { attendances: { where: { present: true } } } } } } } }),
+    db.group.findMany({ where: { seasonId, apa: false, ...(me.role === "INTERVENANT" ? { intervenantId: me.id } : {}) }, orderBy: [{ weekday: "asc" }, { startTime: "asc" }], include: { intervenant: true, facility: true, _count: { select: { enrollments: { where: { status: "ACTIF" } } } }, enrollments: { where: { status: "ATTENTE" }, select: { id: true } }, sessions: { where: { start: { lte: new Date() }, status: "PREVUE" }, select: { _count: { select: { attendances: { where: { present: true } } } } } } } }),
     db.user.findMany({ where: { role: { in: ["ADMIN", "INTERVENANT"] }, active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     db.facility.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);

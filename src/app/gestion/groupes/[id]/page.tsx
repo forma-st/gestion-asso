@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { isAdmin, requireStaff } from "@/lib/auth";
 import { date, longDate, time, WEEKDAYS } from "@/lib/format";
@@ -20,6 +20,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
     sessions: { orderBy: { start: "asc" }, include: { attendances: { select: { memberId: true, present: true } }, rsvps: { select: { memberId: true, answer: true } } } },
   } });
   if (!g) notFound();
+  if (g.apa) redirect(`/gestion/sport-sante/creneaux/${g.id}`); // inscriptions et pointage dans la base santé
   const admin = isAdmin(me);
   if (!admin && g.intervenantId !== me.id) notFound();
   const now = new Date();

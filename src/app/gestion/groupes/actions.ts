@@ -19,7 +19,7 @@ export async function saveGroup(id: string | null, _: Res, f: FormData): Promise
   const name = s(f, "name", 100), weekday = num(f, "weekday"), startTime = s(f, "startTime"), endTime = s(f, "endTime"), seasonId = s(f, "seasonId");
   if (!name || !weekday || !hmOk(startTime) || !hmOk(endTime) || !seasonId) return { error: "Nom, saison, jour et horaires obligatoires." };
   if (endTime! <= startTime!) return { error: "L'heure de fin doit suivre l'heure de début." };
-  const data = { name, seasonId, weekday, startTime: startTime!, endTime: endTime!, activity: s(f, "activity", 60) ?? "Yoga", level: s(f, "level", 60), description: s(f, "description", 2000), intervenantId: s(f, "intervenantId"), facilityId: s(f, "facilityId"), capacity: num(f, "capacity"), color: s(f, "color", 9) ?? "#3f6f5e", publicVisible: bool(f, "publicVisible") };
+  const data = { name, seasonId, weekday, startTime: startTime!, endTime: endTime!, activity: s(f, "activity", 60) ?? "Yoga", level: s(f, "level", 60), description: s(f, "description", 2000), intervenantId: s(f, "intervenantId"), facilityId: s(f, "facilityId"), capacity: num(f, "capacity"), color: s(f, "color", 9) ?? "#3f6f5e", publicVisible: bool(f, "publicVisible"), apa: f.get("apa") === "1" };
   let gid = id;
   if (id) {
     const before = await db.group.findUniqueOrThrow({ where: { id } });
@@ -35,7 +35,8 @@ export async function saveGroup(id: string | null, _: Res, f: FormData): Promise
   }
   await syncGroupChannel(gid!);
   revalidatePath("/gestion/groupes");
-  if (!id) redirect(`/gestion/groupes/${gid}`);
+  revalidatePath("/gestion/sport-sante/creneaux");
+  if (!id) redirect(data.apa ? `/gestion/sport-sante/creneaux/${gid}` : `/gestion/groupes/${gid}`);
   return { ok: "Cours enregistré." };
 }
 

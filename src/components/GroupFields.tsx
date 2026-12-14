@@ -2,7 +2,7 @@ import type { Group } from "@prisma/client";
 import { WEEKDAYS } from "@/lib/format";
 
 /** Champs d'un cours / créneau hebdomadaire. */
-export function GroupFields({ g, seasons, staff, facilities, seasonId }: { g?: Group | null; seasons: { id: string; label: string }[]; staff: { id: string; name: string }[]; facilities: { id: string; name: string }[]; seasonId?: string }) {
+export function GroupFields({ g, seasons, staff, facilities, seasonId, apa }: { g?: Group | null; seasons: { id: string; label: string }[]; staff: { id: string; name: string }[]; facilities: { id: string; name: string }[]; seasonId?: string; apa?: boolean }) {
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       <label className="sm:col-span-2"><span className="label">Nom du cours *</span><input name="name" required defaultValue={g?.name ?? ""} placeholder="Yoga du mercredi soir" className="input" /></label>
@@ -17,7 +17,8 @@ export function GroupFields({ g, seasons, staff, facilities, seasonId }: { g?: G
       <label><span className="label">Lieu</span><select name="facilityId" defaultValue={g?.facilityId ?? ""} className="input"><option value="">—</option>{facilities.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
       <label><span className="label">Couleur</span><input name="color" type="color" defaultValue={g?.color ?? "#3f6f5e"} className="input h-10 p-1" /></label>
       <label className="sm:col-span-3"><span className="label">Description (site internet)</span><textarea name="description" rows={2} defaultValue={g?.description ?? ""} className="input" /></label>
-      <label className="flex items-center gap-2 text-sm sm:col-span-3"><input type="checkbox" name="publicVisible" defaultChecked={g?.publicVisible ?? true} /> Afficher sur le site (planning public, adhésion en ligne)</label>
+      <label className="flex items-center gap-2 text-sm sm:col-span-3"><input type="checkbox" name="publicVisible" defaultChecked={g?.publicVisible ?? !apa} /> Afficher sur le site (planning public, adhésion en ligne)</label>
+      {(apa || g?.apa) && <input type="hidden" name="apa" value="1" />}
     </div>
   );
 }

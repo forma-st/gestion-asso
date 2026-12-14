@@ -24,7 +24,12 @@ const run = (c, env) => execSync(c, { stdio: "inherit", env: { ...process.env, .
 const santeUrl = sante(main);
 
 run("npx prisma generate --schema prisma/sante.prisma", santeUrl ? { SANTE_DATABASE_URL: santeUrl } : {});
+// Une connexion partagée (pooler, base locale « prisma dev ») garde le search_path de la commande précédente :
+// on le remet sur « public » avant la base de gestion et après la base santé.
+const resetPath = () => main && execSync(`npx prisma db execute --stdin --url "${main}"`, { input: "SET search_path TO public;", stdio: ["pipe", "inherit", "inherit"] });
 if (process.argv.includes("--push")) {
+  resetPath();
   run("npx prisma db push --skip-generate", { DATABASE_URL: main });
   run("npx prisma db push --schema prisma/sante.prisma --skip-generate", { SANTE_DATABASE_URL: santeUrl });
+  resetPath();
 }

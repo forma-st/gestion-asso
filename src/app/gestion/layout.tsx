@@ -32,12 +32,17 @@ export default async function GestionLayout({ children }: { children: React.Reac
       { href: "/gestion/adherents", label: "Adhérents", icon: "users" },
       ...(admin ? [{ href: "/gestion/adhesions", label: "Adhésions", icon: "form", badge: pending }] : []),
       { href: "/gestion/groupes", label: "Cours et groupes", icon: "lotus" },
-      ...(admin || u.santeAccess ? [{ href: "/gestion/sport-sante", label: "Sport santé", icon: "hand" }] : []),
       { href: "/gestion/intervenants", label: admin ? "Intervenants" : "Mes diplômes", icon: "user" },
       { href: "/gestion/evenements", label: "Événements", icon: "star" },
       { href: "/gestion/bons-cadeaux", label: "Bons cadeaux", icon: "gift", badge: giftReq },
       ...(admin ? [{ href: "/gestion/benevolat", label: "Bénévolat", icon: "hand" }] : []),
     ] },
+    // rubrique à part : dossiers et pointage relèvent de la base santé, accès accordé encadrant par encadrant
+    ...(admin || u.santeAccess ? [{ label: "Sport santé", items: [
+      { href: "/gestion/sport-sante", label: "Dossiers", icon: "hand" },
+      { href: "/gestion/sport-sante/creneaux", label: "Créneaux et pointage", icon: "calendar" },
+      { href: "/gestion/sport-sante/questionnaires", label: "Questionnaires", icon: "form" },
+    ] }] : []),
     ...(admin ? [{ label: "L'argent", items: [
       { href: "/gestion/paiements", label: "Paiements", icon: "euro" },
       { href: "/gestion/banque", label: "Banque", icon: "bank" },

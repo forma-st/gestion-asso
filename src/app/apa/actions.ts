@@ -4,6 +4,7 @@ import { requestInfo, rateLimit, tooMany } from "@/lib/security";
 import { s } from "@/lib/forms";
 import { notify } from "@/lib/notify";
 import { type Assess, ORIGINS, QAAP, keyReady, sdb, seal } from "@/lib/sante";
+import { byCode, readValues } from "@/lib/questionnaires";
 
 export type Res = { error?: string; ok?: string } | null;
 const staff = async () => (await db.user.findMany({ where: { santeAccess: true }, select: { id: true } })).map((u) => u.id);
@@ -36,5 +37,19 @@ export async function sendPrealable(token: string, _: Res, f: FormData): Promise
   await sdb.assessment.create({ data: { beneficiaryId: b.id, kind: "PREALABLE", date: new Date(), enc: seal(a) } });
   await sdb.beneficiary.update({ where: { id: b.id }, data: { formToken: null } }); // lien à usage unique
   await notify(await staff(), { type: "QUESTIONNAIRE", title: "Sport santé : questionnaire préalable reçu", link: `/gestion/sport-sante/${b.id}` });
+  return { ok: "Merci, vos réponses sont transmises à votre encadrant(e). Vous pouvez fermer cette page." };
+}
+
+/** Questionnaire validé envoyé par lien : la personne répond, le score est calculé, le lien s'éteint. */
+export async function sendAnswer(token: string, _: Res, f: FormData): Promise<Res> {
+  const lim = await rateLimit(`apa-a:${(await requestInfo()).ip}`, 20, 3600e3);
+  if (!lim.ok) return { error: tooMany(lim.retryAfter) };
+  const a = await sdb.answer.findUnique({ where: { token }, select: { id: true, code: true, beneficiaryId: true } });
+  const q = a && byCode(a.code);
+  if (!a || !q) return { error: "Ce lien n'est plus valable. Demandez-en un nouveau à votre encadrant(e)." };
+  const { values, missing } = readValues(q, f);
+  if (missing) return { error: `Il reste ${missing} question${missing > 1 ? "s" : ""} sans réponse.` };
+  await sdb.answer.update({ where: { id: a.id }, data: { token: null, filledAt: new Date(), enc: seal({ values, ...q.score(values), by: "personne" }) } });
+  await notify(await staff(), { type: "QUESTIONNAIRE", title: `Sport santé : ${q.title} rempli`, link: `/gestion/sport-sante/${a.beneficiaryId}#questionnaires` });
   return { ok: "Merci, vos réponses sont transmises à votre encadrant(e). Vous pouvez fermer cette page." };
 }

@@ -21,10 +21,12 @@ model Beneficiary {
   consentAt   DateTime?
   startAt     DateTime?
   formToken   String?      @unique // lien du questionnaire préalable (écriture seule)
+  groupIds    String       @default("") // créneaux sport santé suivis (Group de la base de gestion), séparés par des virgules
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   assessments Assessment[]
   logs        SessionLog[]
+  answers     Answer[]
   @@index([memberId])
 }
 
@@ -45,11 +47,26 @@ model SessionLog {
   id            String      @id @default(cuid())
   beneficiaryId String
   beneficiary   Beneficiary @relation(fields: [beneficiaryId], references: [id], onDelete: Cascade)
+  sessionId     String?     // séance du créneau (Session de la base de gestion)
   date          DateTime
   present       Boolean     @default(true)
   enc           String
   createdAt     DateTime    @default(now())
   @@index([beneficiaryId, date])
+  @@index([sessionId])
+}
+
+/// Questionnaire validé (Ricci-Gagnon, IPAQ, EVA…) : rempli au bilan ou à distance par lien à usage unique.
+model Answer {
+  id            String      @id @default(cuid())
+  beneficiaryId String
+  beneficiary   Beneficiary @relation(fields: [beneficiaryId], references: [id], onDelete: Cascade)
+  code          String      // identifiant du questionnaire (src/lib/questionnaires.ts)
+  token         String?     @unique // lien envoyé, effacé une fois rempli
+  filledAt      DateTime?
+  enc           String?     // réponses et score (chiffré)
+  createdAt     DateTime    @default(now())
+  @@index([beneficiaryId, code])
 }
 
 /// Demande d'information reçue par le site (sans donnée de santé).

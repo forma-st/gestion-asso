@@ -8,7 +8,7 @@ export async function GET() {
   if (!u || u.role === "ADHERENT") return Response.json({ error: "auth" }, { status: 401 });
   const season = await currentSeason();
   const sessions = await db.session.findMany({
-    where: { start: { gte: new Date(Date.now() - 7 * 864e5), lte: new Date(Date.now() + 7 * 864e5) }, status: "PREVUE", groupId: { not: null }, ...(u.role === "INTERVENANT" ? { group: { intervenantId: u.id } } : {}) },
+    where: { start: { gte: new Date(Date.now() - 7 * 864e5), lte: new Date(Date.now() + 7 * 864e5) }, status: "PREVUE", groupId: { not: null }, group: { apa: false, ...(u.role === "INTERVENANT" ? { intervenantId: u.id } : {}) } }, // sport santé : pointage dans sa propre feuille
     orderBy: { start: "asc" },
     include: { group: { include: { enrollments: { where: { status: { in: ["ACTIF", "ESSAI"] } }, include: { member: { select: { id: true, firstName: true, lastName: true, healthDocAt: true, phone: true, emergencyPhone: true } } } } } }, attendances: true, rsvps: true },
   });
