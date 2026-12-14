@@ -190,5 +190,7 @@ export function defaultDeadlines(year: number) {
     { title: "Comptes rendus financiers des subventions reçues", category: "SUBVENTION", dueDate: d(5, 30), docKind: "fin-subvention", notes: "Dans les 6 mois suivant la fin de l'exercice." },
     { title: "Campagne de réinscription", category: "ADHESIONS", dueDate: d(5, 15), notes: "Adhésions › Proposer la réinscription." },
     { title: "Renouveler l'attestation d'assurance RC", category: "ASSURANCE", dueDate: d(0, 15), notes: "À transmettre à la mairie et au propriétaire des salles." },
+    { title: "IFY : adhésions des enseignants et des élèves", category: "ADHESIONS", dueDate: d(8, 30), notes: "IFY Île-de-France : adhésion avant le 30 septembre (professeur 120 €, élève 18 € en 2026-2027). QS-SPORT, charte de déontologie ; diplôme à la première adhésion." },
+    { title: "IFY : mettre à jour les cours dans l'annuaire", category: "ADHESIONS", dueDate: d(8, 15), notes: "Espace privé IFY : lieux et horaires de la saison." },
   ];
 }

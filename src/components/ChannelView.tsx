@@ -29,7 +29,7 @@ export async function ChannelView({ id, user }: { id: string; user: { id: string
       {next && (
         <div className="card flex flex-wrap items-center gap-3 p-3">
           <div className="min-w-0 flex-1 text-sm"><div className="font-medium first-letter:uppercase">Prochain cours : {longDate(next.start)} à {time(next.start)}</div>
-            <div className="text-xs text-slate-500">{rsvps.filter((r) => r.answer === "OUI").length} viennent · {rsvps.filter((r) => r.answer === "NON").length} absents{staff && rsvps.length > 0 && ` — ${rsvps.filter((r) => r.answer === "NON").map((r) => r.member.firstName).join(", ") || "personne d'absent"}`}</div></div>
+            <div className="text-xs text-slate-500">{rsvps.filter((r) => r.answer === "OUI").length} viennent, {rsvps.filter((r) => r.answer === "NON").length} absents{staff && rsvps.length > 0 && ` — ${rsvps.filter((r) => r.answer === "NON").map((r) => r.member.firstName).join(", ") || "personne d'absent"}`}</div></div>
           {enrolled && <RsvpButtons sessionId={next.id} answer={mine} />}
         </div>
       )}

@@ -24,11 +24,11 @@ export default async function GiftPage({ params }: { params: Promise<{ token: st
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-10">
       <section aria-label="Bon cadeau" className="relative overflow-hidden rounded-[28px] p-7 text-white shadow-xl" style={{ background: `radial-gradient(ellipse at 90% 0%, color-mix(in srgb, ${a.siteAccent} 55%, transparent), transparent 55%), linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 50%, #0e1a17))` }}>
         <div aria-hidden className="absolute -top-4 -right-2 text-[110px] leading-none opacity-20">{g.template?.emoji ?? ""}</div>
-        <p className="text-xs tracking-[.25em] uppercase opacity-80">Bon cadeau · {a.name}</p>
+        <p className="text-sm opacity-85">Bon cadeau offert par {a.name}</p>
         <h1 className="mt-3 max-w-md text-3xl leading-tight font-semibold">{g.title}</h1>
         <p className="mt-2 opacity-90">Pour <b>{g.recipientName}</b>, de la part de {g.buyerName}</p>
         {g.message && <p className="mt-4 max-w-md rounded-2xl bg-[rgba(255,255,255,.14)] p-3 text-sm italic">« {g.message} »</p>}
-        <div className="mt-6 flex flex-wrap items-end justify-between gap-3"><div><div className="text-xs opacity-75">Code</div><div className="font-mono text-xl tracking-widest">{g.code}</div></div><div className="text-right text-sm opacity-90">{g.sessions > 1 ? `${g.sessions} séances · ` : ""}valable jusqu&apos;au {date(g.expiresAt)}</div></div>
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-3"><div><div className="text-xs opacity-75">Code</div><div className="font-mono text-xl tracking-widest">{g.code}</div></div><div className="text-right text-sm opacity-90">{g.sessions > 1 ? `${g.sessions} séances, ` : ""}valable jusqu&apos;au {date(g.expiresAt)}</div></div>
       </section>
       <div className="flex justify-center"><a href={`/api/bon/${g.token}/pdf`} className="site-btn-ghost">Carte à imprimer (PDF)</a></div>
       {g.status === "EN_ATTENTE" && <p className="site-card p-4 text-sm">Ce bon sera valable dès réception du règlement ({eur(g.amount)}).</p>}
@@ -41,7 +41,7 @@ export default async function GiftPage({ params }: { params: Promise<{ token: st
           <ul className="space-y-3">{active.map((b) => { const s = sessionsOf.find((x) => x.id === b.sessionId); return (
             <li key={b.id} className="flex flex-wrap items-center gap-3 text-sm">
               <span className={`badge ${BOOKING_STATUSES[b.status].color}`}>{BOOKING_STATUSES[b.status].label}</span>
-              <span className="flex-1">{s ? <><b className="first-letter:uppercase">{longDate(s.start)} à {time(s.start)}</b> · {s.group?.name}{s.group?.facility ? ` · ${s.group.facility.name}` : ""}</> : b.start ? <b className="first-letter:uppercase">{longDate(b.start)} à {time(b.start)}</b> : `Disponibilités envoyées : ${b.wishes}`}</span>
+              <span className="flex-1">{s ? <><b className="first-letter:uppercase">{longDate(s.start)} à {time(s.start)}</b>, {s.group?.name}{s.group?.facility ? `, ${s.group.facility.name}` : ""}</> : b.start ? <b className="first-letter:uppercase">{longDate(b.start)} à {time(b.start)}</b> : `Disponibilités envoyées : ${b.wishes}`}</span>
               {(!b.start || b.start.getTime() - Date.now() > 24 * 3600e3) && <form action={cancelMyBooking.bind(null, g.token, b.id)}><button className="text-xs text-[#6b7570] underline">changer de séance</button></form>}
             </li>); })}</ul>
           {active.some((b) => b.status === "CONFIRME") && <p className="mt-3 text-sm text-[#1e6b4b]">✓ Votre place est réservée. Arrivez 10 minutes avant, en tenue souple : les tapis sont prêtés.</p>}

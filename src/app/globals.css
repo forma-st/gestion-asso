@@ -424,3 +424,11 @@ button[data-pending] { opacity: .55; }
 .site-btn:hover { filter: brightness(1.08); }
 .site-btn-ghost { display: inline-flex; align-items: center; border-radius: 999px; padding: .65rem 1.3rem; font-weight: 600; color: var(--site); background: #fff; border: 1.5px solid color-mix(in srgb, var(--site) 35%, transparent); }
 .site-card { background: #fff; border-radius: 1.25rem; border: 1px solid #e7e3da; }
+
+/* Site sport santé : toujours en clair, gros contrastes (public âgé ou fatigué) */
+.apa .input { background: #fff; color: #17302b; border-color: #b9cbc5; font-size: 1rem; min-height: 2.9rem; }
+.apa .label { color: #33473f; font-size: .95rem; }
+.apa .btn-primary { background: #1d5e50; color: #fff; border-radius: 999px; padding: .75rem 1.5rem; font-size: 1rem; }
+.apa .btn-primary:hover { background: #174c41; }
+.apa .text-emerald-700 { color: #0f6b4f; }
+.apa .text-rose-700 { color: #b42318; }

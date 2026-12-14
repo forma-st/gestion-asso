@@ -19,7 +19,7 @@ export default async function FacilityPage({ params }: { params: Promise<{ id: s
   return (
     <div className="max-w-4xl space-y-5">
       <Back href="/gestion/installations">Installations</Back>
-      <PageHeader title={f.name} subtitle={[f.address, f.city, f.owner].filter(Boolean).join(" · ")} actions={f.address && <a href={`https://www.google.com/maps/search/${encodeURIComponent(`${f.address} ${f.city ?? ""}`)}`} target="_blank" className="btn-secondary">Itinéraire</a>} />
+      <PageHeader title={f.name} subtitle={[f.address, f.city, f.owner].filter(Boolean).join(", ")} actions={f.address && <a href={`https://www.google.com/maps/search/${encodeURIComponent(`${f.address} ${f.city ?? ""}`)}`} target="_blank" className="btn-secondary">Itinéraire</a>} />
       <Card title="Infos pratiques">
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
           <div><dt className="text-xs text-slate-500">Contact</dt><dd>{f.contactName ?? "—"} {f.contactPhone && <a href={`tel:${f.contactPhone}`} className="text-link-600">{f.contactPhone}</a>} {f.contactEmail && <a href={`mailto:${f.contactEmail}`} className="text-link-600">{f.contactEmail}</a>}</dd></div>
@@ -27,7 +27,7 @@ export default async function FacilityPage({ params }: { params: Promise<{ id: s
           <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Accès</dt><dd className="whitespace-pre-line">{f.access ?? "—"}</dd></div>
         </dl>
         <h3 className="mt-4 text-sm font-semibold">Créneaux utilisés</h3>
-        <ul className="mt-1 text-sm">{f.groups.map((g) => <li key={g.id}><Link href={`/gestion/groupes/${g.id}`} className="hover:underline">{WEEKDAYS[g.weekday]} {g.startTime}–{g.endTime} · {g.name}</Link> <span className="text-xs text-slate-500">{g.season.label}{g.intervenant ? ` · ${g.intervenant.name}` : ""}</span></li>)}{!f.groups.length && <li className="text-slate-500">Aucun.</li>}</ul>
+        <ul className="mt-1 text-sm">{f.groups.map((g) => <li key={g.id}><Link href={`/gestion/groupes/${g.id}`} className="hover:underline">{WEEKDAYS[g.weekday]} {g.startTime}–{g.endTime}, {g.name}</Link> <span className="text-xs text-slate-500">{g.season.label}{g.intervenant ? `, ${g.intervenant.name}` : ""}</span></li>)}{!f.groups.length && <li className="text-slate-500">Aucun.</li>}</ul>
       </Card>
       <Card title="Conventions de mise à disposition">
         <ul className="divide-y divide-slate-100 text-sm">

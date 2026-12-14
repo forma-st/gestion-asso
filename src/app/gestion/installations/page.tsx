@@ -20,7 +20,7 @@ export default async function Facilities() {
         {list.map((f) => { const ag = f.agreements[0]; const exp = ag?.endDate; return (
           <Link key={f.id} href={`/gestion/installations/${f.id}`} className={`card block p-4 hover:shadow-md ${f.active ? "" : "opacity-50"}`}>
             <div className="flex items-start justify-between gap-2"><b>{f.name}</b>{exp && (exp < new Date() ? <Badge className="bg-rose-100 text-rose-700">convention expirée</Badge> : exp < soon ? <Badge className="bg-amber-100 text-amber-800">convention à renouveler</Badge> : <Badge className="bg-emerald-100 text-emerald-700">convention jusqu&apos;au {date(exp)}</Badge>)}{!ag && <Badge className="bg-slate-100 text-slate-500">sans convention</Badge>}</div>
-            <div className="mt-1 text-sm text-slate-500">{[f.address, f.city].filter(Boolean).join(", ")}{f.owner ? ` · ${f.owner}` : ""}</div>
+            <div className="mt-1 text-sm text-slate-500">{[f.address, f.city].filter(Boolean).join(", ")}{f.owner ? `, ${f.owner}` : ""}</div>
             <ul className="mt-2 text-xs text-slate-600">{f.groups.map((g) => <li key={g.id}>· {WEEKDAYS[g.weekday]} {g.startTime}–{g.endTime} : {g.name}</li>)}</ul>
           </Link>); })}
       </div>

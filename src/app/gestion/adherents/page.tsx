@@ -32,7 +32,7 @@ export default async function Members({ searchParams }: { searchParams: Promise<
   const mails = list.map((m) => m.email).filter(Boolean).join(",");
   return (
     <div className="max-w-6xl">
-      <PageHeader title="Adhérents" subtitle={`${list.length} fiche(s)${season ? ` · saison ${season.label}` : ""}`} actions={isAdmin(me) && <>
+      <PageHeader title="Adhérents" subtitle={`${list.length} fiche(s)${season ? `, saison ${season.label}` : ""}`} actions={isAdmin(me) && <>
         <a href={`/api/export/adherents?f=${f}`} className="btn-secondary">Export CSV</a>
         <Link href="/gestion/adherents/nouveau" className="btn-primary">+ Nouvel adhérent</Link>
       </>} />

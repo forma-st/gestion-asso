@@ -23,6 +23,25 @@ async function main() {
     ] });
   });
 
+  // bibliothèque de départ (sans dessins : à compléter par les intervenants)
+  await once("postures-v1", async () => {
+    if (await db.posture.count()) return;
+    const P: [string, string, string, string?][] = [
+      ["Montagne", "Tadasana", "DEBOUT"], ["Arbre", "Vrksasana", "DEBOUT", "Équilibre : près d'un mur si risque de chute"],
+      ["Guerrier I", "Virabhadrasana I", "DEBOUT"], ["Guerrier II", "Virabhadrasana II", "DEBOUT"], ["Triangle", "Trikonasana", "DEBOUT"],
+      ["Chaise", "Utkatasana", "DEBOUT", "Genoux douloureux : amplitude réduite"], ["Flexion avant debout", "Uttanasana", "DEBOUT", "Ostéoporose, lombalgie : genoux fléchis, dos long ; HTA : pas de maintien prolongé tête en bas"],
+      ["Chien tête en bas", "Adho Mukha Svanasana", "INVERSION", "HTA non contrôlée, glaucome, rétinopathie : remplacer par la version au mur"],
+      ["Chat-vache", "Marjaryasana-Bitilasana", "ASSISE"], ["Enfant", "Balasana", "ASSISE", "Genoux : coussin sous les fesses"],
+      ["Bâton", "Dandasana", "ASSISE"], ["Pince assise", "Paschimottanasana", "ASSISE", "Ostéoporose : pas d'enroulement forcé du dos"],
+      ["Torsion assise", "Ardha Matsyendrasana", "TORSION", "Ostéoporose, hernie : amplitude douce"],
+      ["Cobra", "Bhujangasana", "ALLONGEE"], ["Sauterelle", "Salabhasana", "ALLONGEE"], ["Pont", "Setu Bandha Sarvangasana", "ALLONGEE"],
+      ["Chandelle", "Sarvangasana", "INVERSION", "Contre-indiquée : cervicales, HTA, glaucome, ostéoporose"], ["Jambes au mur", "Viparita Karani", "INVERSION"],
+      ["Respiration complète", "", "RESPIRATION"], ["Respiration alternée", "Nadi Shodhana", "RESPIRATION"], ["Respiration victorieuse", "Ujjayi", "RESPIRATION"],
+      ["Relaxation finale", "Savasana", "RELAXATION"],
+    ];
+    await db.posture.createMany({ data: P.map(([name, sanskrit, family, cautions]) => ({ name, sanskrit: sanskrit || null, family, cautions: cautions ?? null })) });
+  });
+
   // fil d'annonces officiel de l'association
   await once("annonces-v1", async () => {
     if (!(await db.channel.findFirst({ where: { kind: "ANNONCES" } }))) await db.channel.create({ data: { name: "Annonces", kind: "ANNONCES", adminsOnly: true, description: "Les informations officielles du bureau." } });

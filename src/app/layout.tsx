@@ -11,7 +11,7 @@ const display = Bricolage_Grotesque({ subsets: ["latin"], weight: ["500", "600",
 export async function generateMetadata(): Promise<Metadata> {
   const a = await getAsso().catch(() => null);
   const name = a?.name ?? "Association";
-  return { title: { default: name, template: `%s · ${name}` }, description: a?.tagline, manifest: "/manifest.webmanifest" };
+  return { title: { default: name, template: `%s, ${name}` }, description: a?.tagline, manifest: "/manifest.webmanifest" };
 }
 
 export const viewport: Viewport = {

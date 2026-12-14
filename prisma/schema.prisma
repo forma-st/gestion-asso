@@ -31,6 +31,9 @@ model User {
   lastLoginAt    DateTime?
   calendarToken  String?   // flux d'agenda personnel (.ics)
   iban           String?   // virements aux intervenants (remboursements, prestations)
+  santeAccess    Boolean   @default(false) // accès au suivi sport santé (données de santé)
+  plans          SessionPlan[]
+  credentials    Credential[]
   bic            String?
   createdAt      DateTime  @default(now())
   groupsLed      Group[]   @relation("Intervenant")
@@ -274,6 +277,7 @@ model Group {
   sessions      Session[]
   channel       Channel?
   contracts     BillingContract[]
+  plans         SessionPlan[]
   createdAt     DateTime     @default(now())
 }
 
@@ -753,4 +757,72 @@ model Deadline {
   createdAt  DateTime  @default(now())
 
   @@index([dueDate])
+}
+
+/// Bibliothèque de postures et exercices, réutilisables d'une séance à l'autre.
+model Posture {
+  id        String     @id @default(cuid())
+  name      String     // Chien tête en bas
+  sanskrit  String?    // Adho Mukha Svanasana
+  family    String     @default("AUTRE") // DEBOUT | ASSISE | ALLONGEE | INVERSION | TORSION | RESPIRATION | RELAXATION | AUTRE
+  imageUrl  String?    // dessin découpé d'un scan ou croquis
+  cues      String?    // consignes
+  cautions  String?    // précautions, contre-indications
+  createdAt DateTime   @default(now())
+  items     PlanItem[]
+  @@index([name])
+}
+
+/// Fiche de séance de l'intervenant : scans d'origine, texte reconnu, déroulé.
+model SessionPlan {
+  id         String     @id @default(cuid())
+  authorId   String
+  author     User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  groupId    String?
+  group      Group?     @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  date       DateTime
+  title      String
+  sequence   String?    // cycle ou séquence : « Hiver, l'ancrage »
+  theme      String?
+  notes      String?
+  scans      String     @default("") // adresses des scans, une par ligne
+  recognized String?    // texte lu sur les scans
+  items      PlanItem[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  @@index([date])
+  @@index([authorId])
+}
+
+model PlanItem {
+  id        String      @id @default(cuid())
+  planId    String
+  plan      SessionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  postureId String?
+  posture   Posture?    @relation(fields: [postureId], references: [id], onDelete: SetNull)
+  position  Int
+  label     String
+  duration  String?     // « 5 respirations », « 3 min »
+  notes     String?
+  imageUrl  String?     // dessin propre à cette séance
+  crop      String?     // zone du dessin sur le scan : « n:x,y,l,h » (fractions)
+  @@index([planId])
+}
+
+/// Diplômes, adhésions fédérales (IFY), assurance, certificats et formations des intervenants.
+model Credential {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String    // DIPLOME | IFY | ASSURANCE | CARTE_PRO | QS_SPORT | CERTIFICAT | PSC1 | CHARTE | FORMATION | SPORT_SANTE
+  title     String
+  number    String?
+  issuedAt  DateTime?
+  expiresAt DateTime?
+  amount    Float?
+  fileUrl   String?
+  notes     String?
+  createdAt DateTime  @default(now())
+  @@index([userId])
+  @@index([expiresAt])
 }

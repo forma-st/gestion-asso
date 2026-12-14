@@ -26,7 +26,7 @@ export default async function Gifts({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="max-w-6xl space-y-6">
       <PageHeader title="Bons cadeaux" subtitle="Cours d'essai, cartes de séances, cours particuliers à offrir : le bénéficiaire choisit ensuite sa séance en ligne." actions={<><CopyLink url={`${baseUrl()}/cadeau`} label="Lien de la boutique" /><a href="/cadeau" target="_blank" className="btn-secondary">Voir la boutique ↗</a></>} />
-      {requests > 0 && <Link href="?f=demandes" className="block rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-900">{requests} demande(s) de rendez-vous à fixer →</Link>}
+      {requests > 0 && <Link href="?f=demandes" className="block rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-900">{requests} demande(s) de rendez-vous à fixer</Link>}
       <div className="flex flex-wrap gap-2">{tab("", "Tous")}{tab("attente", "À encaisser")}{tab("valables", "Valables")}{tab("termines", "Utilisés / annulés")}</div>
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
@@ -35,7 +35,7 @@ export default async function Gifts({ searchParams }: { searchParams: Promise<{ 
             {cards.map((g) => { const b = g.bookings[0]; return (
               <tr key={g.id} className="hover:bg-slate-50">
                 <td className="px-4 py-2"><Link href={`/gestion/bons-cadeaux/${g.id}`} className="font-mono font-medium text-link-600 hover:underline">{g.code}</Link></td>
-                <td className="px-4 py-2">{g.title}{g.sessions > 1 && <span className="text-xs text-slate-500"> · {g.used}/{g.sessions}</span>}</td>
+                <td className="px-4 py-2">{g.title}{g.sessions > 1 && <span className="text-xs text-slate-500">, {g.used}/{g.sessions}</span>}</td>
                 <td className="px-4 py-2">{g.recipientName} <span className="text-xs text-slate-500">de {g.buyerName}</span></td>
                 <td className="px-4 py-2 text-xs">{b?.start ? <span className="text-sky-700">le {date(b.start)}</span> : b ? <span className="text-amber-700">à fixer</span> : <span className="text-slate-500">jusqu&apos;au {date(g.expiresAt)}</span>}</td>
                 <td className="px-4 py-2 text-right tabular-nums">{eur(g.amount)}</td>
@@ -65,7 +65,7 @@ export default async function Gifts({ searchParams }: { searchParams: Promise<{ 
           <Card title="Modèles proposés">
             <ul className="space-y-2">{templates.map((t) => (
               <li key={t.id}><details className={`rounded-xl ring-1 ring-slate-200 ${t.active ? "" : "opacity-60"}`}>
-                <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 px-3 py-2 text-sm"><span aria-hidden>{t.emoji}</span><b className="flex-1">{t.title}</b><span className="text-xs text-slate-500">{t.sessions > 1 ? `${t.sessions} séances · ` : ""}{t.mode === "COURS" ? "séance au choix" : "sur rendez-vous"} · {t._count.cards} vendu(s)</span><b className="tabular-nums">{eur(t.price)}</b></summary>
+                <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 px-3 py-2 text-sm"><span aria-hidden>{t.emoji}</span><b className="flex-1">{t.title}</b><span className="text-xs text-slate-500">{t.sessions > 1 ? `${t.sessions} séances, ` : ""}{t.mode === "COURS" ? "séance au choix" : "sur rendez-vous"}, {t._count.cards} vendu(s)</span><b className="tabular-nums">{eur(t.price)}</b></summary>
                 <div className="space-y-2 border-t border-slate-100 p-3"><ActionForm action={saveTemplate.bind(null, t.id)} submit="Enregistrer" small><TemplateFields t={t} groups={groups} /></ActionForm><form action={toggleTemplate.bind(null, t.id)}><button className="text-xs text-slate-500 hover:underline">{t.active ? "Masquer de la boutique" : "Proposer à nouveau"}</button></form></div>
               </details></li>))}</ul>
             <details className="mt-3" open={!templates.length}><summary className="cursor-pointer text-sm text-link-600">+ Nouveau modèle</summary><div className="mt-2"><ActionForm action={saveTemplate.bind(null, null)} submit="Créer" reset><TemplateFields groups={groups} /></ActionForm></div></details>

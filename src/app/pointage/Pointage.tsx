@@ -100,7 +100,7 @@ export function Pointage({ initial }: { initial?: string }) {
       <div className="px-4 pt-4">
         <div className="flex items-center gap-2"><a href="/gestion" className="text-sm font-medium text-slate-600">‹ Gestion</a><h1 className="ml-auto text-lg font-semibold">Pointage</h1></div>
         <label htmlFor="seance" className="sr-only">Séance</label><select id="seance" value={current?.id ?? ""} onChange={(e) => { setSid(e.target.value); history.replaceState(null, "", `/pointage?s=${e.target.value}`); }} className="input mt-3 text-base">
-          {sessions.map((s) => <option key={s.id} value={s.id}>{fmt(s.start, { weekday: "short", day: "numeric", month: "short" })} {fmt(s.start, { hour: "2-digit", minute: "2-digit" })} · {s.group}</option>)}
+          {sessions.map((s) => <option key={s.id} value={s.id}>{fmt(s.start, { weekday: "short", day: "numeric", month: "short" })} {fmt(s.start, { hour: "2-digit", minute: "2-digit" })}, {s.group}</option>)}
         </select>
         {!sessions.length && <p className="mt-6 text-center text-slate-500">Aucune séance cette semaine.</p>}
       </div>
@@ -115,7 +115,7 @@ export function Pointage({ initial }: { initial?: string }) {
                   <div className="truncate text-base font-medium">{m.name}</div>
                   <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-500">
                     <span className={r === "NON" ? "font-medium text-rose-700" : undefined}>{r === "OUI" ? "a dit oui" : r === "NON" ? "a prévenu de son absence" : "pas de réponse"}</span>
-                    {m.trial && <span>· essai</span>}{m.gift && <span>· bon cadeau</span>}
+                    {m.trial && <span>, essai</span>}{m.gift && <span>, bon cadeau</span>}
                     {m.noHealth && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">certificat manquant</span>}
                   </div>
                 </button>

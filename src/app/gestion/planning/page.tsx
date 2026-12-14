@@ -36,7 +36,7 @@ export default async function Planning({ searchParams }: { searchParams: Promise
   const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(d0); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); });
   return (
     <div className="max-w-5xl space-y-4">
-      <PageHeader title="Séances" subtitle={`Semaine du ${longDate(from)}`} actions={<><Link href={`?w=${w - 1}`} className="btn-secondary">←</Link><Link href="?w=0" className="btn-secondary">Cette semaine</Link><Link href={`?w=${w + 1}`} className="btn-secondary">→</Link></>} />
+      <PageHeader title="Séances" subtitle={`Semaine du ${longDate(from)}`} actions={<><Link href={`?w=${w - 1}`} className="btn-secondary" aria-label="Semaine précédente">←</Link><Link href="?w=0" className="btn-secondary">Cette semaine</Link><Link href={`?w=${w + 1}`} className="btn-secondary" aria-label="Semaine suivante">→</Link></>} />
       {days.map((k) => {
         const list = byDay.get(k) ?? []; const ev = events.filter((e) => parisParts(e.start).key === k);
         if (!list.length && !ev.length) return null;
@@ -44,7 +44,7 @@ export default async function Planning({ searchParams }: { searchParams: Promise
           <section key={k}>
             <h2 className="mb-2 text-sm font-semibold first-letter:uppercase text-slate-500">{longDate(fromParis(k, "12:00"))}</h2>
             <div className="space-y-2">
-              {ev.map((e) => <Link key={e.id} href={`/gestion/evenements/${e.id}`} className="card flex items-center gap-3 border-l-4 border-amber-500 p-3 text-sm"><b>{e.title}</b><span className="text-slate-500">{time(e.start)} · {e.location}</span></Link>)}
+              {ev.map((e) => <Link key={e.id} href={`/gestion/evenements/${e.id}`} className="card flex items-center gap-3 border-l-4 border-amber-500 p-3 text-sm"><b>{e.title}</b><span className="text-slate-500">{time(e.start)}, {e.location}</span></Link>)}
               {list.map((s) => {
                 const cancelled = s.status === "ANNULEE"; const past = s.end < new Date();
                 return (
@@ -52,9 +52,9 @@ export default async function Planning({ searchParams }: { searchParams: Promise
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span className="tabular-nums font-semibold">{time(s.start)}–{time(s.end)}</span>
                       <b className={cancelled ? "line-through" : ""}>{s.group?.name ?? s.event?.title ?? s.note ?? "Séance"}</b>
-                      <span className="text-slate-500">{s.group?.facility?.name}{s.replacement ? ` · remplacé(e) par ${s.replacement}` : s.group?.intervenant ? ` · ${s.group.intervenant.name}` : ""}</span>
+                      <span className="text-slate-500">{s.group?.facility?.name}{s.replacement ? `, remplacé(e) par ${s.replacement}` : s.group?.intervenant ? `, ${s.group.intervenant.name}` : ""}</span>
                       {cancelled && <Badge className="bg-rose-100 text-rose-700">annulée{s.note && s.note !== "Annulée" ? ` : ${s.note}` : ""}</Badge>}
-                      <span className="ml-auto text-xs text-slate-500">{past ? `${s._count.attendances} présent(s)` : `${s.rsvps.filter((r) => r.answer === "OUI").length} oui · ${s.rsvps.filter((r) => r.answer === "NON").length} non / ${s.group?._count.enrollments ?? 0}`}</span>
+                      <span className="ml-auto text-xs text-slate-500">{past ? `${s._count.attendances} présent(s)` : `${s.rsvps.filter((r) => r.answer === "OUI").length} oui, ${s.rsvps.filter((r) => r.answer === "NON").length} non / ${s.group?._count.enrollments ?? 0}`}</span>
                       {!cancelled && <Link href={`/pointage?s=${s.id}`} className="rounded-lg bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100">Pointer</Link>}
                     </div>
                     {!past && (

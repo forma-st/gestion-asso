@@ -1,0 +1,72 @@
+// Base « sport santé » : données de santé (art. 9 RGPD), séparée de la base de gestion.
+// SANTE_DATABASE_URL doit pointer vers un hébergeur certifié HDS avant toute saisie réelle.
+// Sans cette variable, le schéma « sante » de la base principale est utilisé (essais uniquement).
+// Tout le contenu nominatif et médical est chiffré (colonne enc, AES-256-GCM, clé SANTE_KEY).
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/sante-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("SANTE_DATABASE_URL")
+}
+
+/// Personne suivie (prospect, bénéficiaire sur prescription, adhérent).
+model Beneficiary {
+  id          String       @id @default(cuid())
+  memberId    String?      // fiche adhérent de la base de gestion
+  status      String       @default("CONTACT") // CONTACT | BILAN | EN_COURS | TERMINE | ABANDON | ORIENTE
+  enc         String       // identité, contact, prescription, pathologies, limitations, objectifs (chiffré)
+  consentAt   DateTime?
+  startAt     DateTime?
+  formToken   String?      @unique // lien du questionnaire préalable (écriture seule)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  assessments Assessment[]
+  logs        SessionLog[]
+  @@index([memberId])
+}
+
+/// Bilan : initial, intermédiaire (3 mois, 6 mois), final, ou questionnaire préalable.
+model Assessment {
+  id            String      @id @default(cuid())
+  beneficiaryId String
+  beneficiary   Beneficiary @relation(fields: [beneficiaryId], references: [id], onDelete: Cascade)
+  kind          String      // PREALABLE | INITIAL | M3 | M6 | AN1 | FINAL
+  date          DateTime
+  enc           String      // questionnaires et tests (chiffré)
+  createdAt     DateTime    @default(now())
+  @@index([beneficiaryId, date])
+}
+
+/// Suivi de séance : présence, effort perçu, douleur, tolérance, incident.
+model SessionLog {
+  id            String      @id @default(cuid())
+  beneficiaryId String
+  beneficiary   Beneficiary @relation(fields: [beneficiaryId], references: [id], onDelete: Cascade)
+  date          DateTime
+  present       Boolean     @default(true)
+  enc           String
+  createdAt     DateTime    @default(now())
+  @@index([beneficiaryId, date])
+}
+
+/// Demande d'information reçue par le site (sans donnée de santé).
+model Inquiry {
+  id        String   @id @default(cuid())
+  enc       String
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+/// Journal des accès aux dossiers (traçabilité RGPD).
+model AccessLog {
+  id            String   @id @default(cuid())
+  userId        String
+  beneficiaryId String?
+  action        String
+  at            DateTime @default(now())
+  @@index([beneficiaryId])
+  @@index([at])
+}

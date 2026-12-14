@@ -26,7 +26,7 @@ export function Chat({ messages, post, canPost, staff, onRead, onPin, onDelete, 
         {messages.map((m) => (
           <div key={m.id} className={`group flex ${m.mine ? "justify-end" : ""}`}>
             <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${m.mine ? "bg-brand-600 text-[#fff]" : "bg-slate-100"}`}>
-              {!m.mine && <div className={`mb-0.5 text-xs font-semibold ${m.staff ? "text-emerald-700" : "text-slate-600"}`}>{m.author}{m.staff ? " · équipe" : ""}</div>}
+              {!m.mine && <div className={`mb-0.5 text-xs font-semibold ${m.staff ? "text-emerald-700" : "text-slate-600"}`}>{m.author}{m.staff ? ", équipe" : ""}</div>}
               <div className="whitespace-pre-line break-words">{m.body}</div>
               <div className={`mt-1 flex gap-2 text-xs ${m.mine ? "text-[rgba(255,255,255,.8)]" : "text-slate-500"}`}>{fmt(m.at)}
                 {staff && <button type="button" onClick={() => onPin(m.id)} className="rounded px-1 text-slate-500 hover:text-slate-900">{m.pinned ? "désépingler" : "épingler"}</button>}

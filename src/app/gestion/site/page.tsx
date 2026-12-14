@@ -48,7 +48,7 @@ export default async function Site() {
       </Card>
       <Card title="Pages">
         <p className="mb-3 text-xs text-slate-500">Texte simple : une ligne vide entre les paragraphes, « ## » pour un sous-titre, « - » pour une liste. Idées : Le yoga, L&apos;équipe, Questions fréquentes, Stages.</p>
-        <div className="space-y-2">{pages.map((p) => <details key={p.id} className="rounded-xl ring-1 ring-slate-200"><summary className="cursor-pointer px-3 py-2 text-sm font-medium">{p.title} <span className="text-xs text-slate-400">/p/{p.slug}{p.published ? "" : " · masquée"}</span></summary><div className="border-t border-slate-100 p-3"><PageForm p={p} /><form action={deletePage.bind(null, p.id)} className="mt-2"><button data-confirm="Supprimer cette page du site ?" className="text-xs text-rose-600">Supprimer la page</button></form></div></details>)}</div>
+        <div className="space-y-2">{pages.map((p) => <details key={p.id} className="rounded-xl ring-1 ring-slate-200"><summary className="cursor-pointer px-3 py-2 text-sm font-medium">{p.title} <span className="text-xs text-slate-400">/p/{p.slug}{p.published ? "" : ", masquée"}</span></summary><div className="border-t border-slate-100 p-3"><PageForm p={p} /><form action={deletePage.bind(null, p.id)} className="mt-2"><button data-confirm="Supprimer cette page du site ?" className="text-xs text-rose-600">Supprimer la page</button></form></div></details>)}</div>
         <details className="mt-3"><summary className="cursor-pointer text-sm text-link-600">+ Nouvelle page</summary><div className="mt-2"><PageForm /></div></details>
       </Card>
     </div>

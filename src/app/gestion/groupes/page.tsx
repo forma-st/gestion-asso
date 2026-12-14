@@ -34,7 +34,7 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
               return (
                 <Link key={g.id} href={`/gestion/groupes/${g.id}`} className={`card block border-l-4 p-4 transition hover:shadow-md ${g.active ? "" : "opacity-50"}`} style={{ borderLeftColor: g.color }}>
                   <div className="flex items-start justify-between gap-2"><b>{g.name}</b><span className="text-sm tabular-nums text-slate-500">{g.startTime}–{g.endTime}</span></div>
-                  <div className="mt-1 text-sm text-slate-500">{[g.activity, g.level, g.facility?.name].filter(Boolean).join(" · ")}</div>
+                  <div className="mt-1 text-sm text-slate-500">{[g.activity, g.level, g.facility?.name].filter(Boolean).join(", ")}</div>
                   <div className="mt-1 text-sm text-slate-500">{g.intervenant ? `avec ${g.intervenant.name}` : "intervenant à définir"}</div>
                   <div className="mt-3 flex flex-wrap gap-3 text-xs">
                     <span className={g.capacity && g._count.enrollments >= g.capacity ? "font-semibold text-rose-600" : ""}>{g._count.enrollments}{g.capacity ? ` / ${g.capacity}` : ""} inscrits</span>

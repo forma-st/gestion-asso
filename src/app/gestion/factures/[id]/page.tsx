@@ -26,7 +26,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   return (
     <div className="max-w-4xl space-y-5">
       <Back href="/gestion/factures">Devis et factures</Back>
-      <PageHeader title={`${KIND[inv.kind]} ${inv.number ?? "(brouillon)"}`} subtitle={<>{inv.clientName} · {eur(inv.total)}{inv.issueDate ? ` · émis le ${date(inv.issueDate)}` : ""}{inv.paidAt ? ` · payé le ${date(inv.paidAt)}` : ""}{inv.contract && <> · <Link href={`/gestion/facturation/${inv.contract.id}`} className="text-link-600 hover:underline">{inv.contract.label}</Link></>}</>}
+      <PageHeader title={`${KIND[inv.kind]} ${inv.number ?? "(brouillon)"}`} subtitle={<>{inv.clientName}, {eur(inv.total)}{inv.issueDate ? `, émis le ${date(inv.issueDate)}` : ""}{inv.paidAt ? `, payé le ${date(inv.paidAt)}` : ""}{inv.contract && <>, <Link href={`/gestion/facturation/${inv.contract.id}`} className="text-link-600 hover:underline">{inv.contract.label}</Link></>}</>}
         actions={<><a href={`/api/facture/${inv.id}`} target="_blank" className="btn-secondary">PDF</a>{issued && <a href={`/api/facture/${inv.id}/xml`} className="btn-secondary" title="Facture électronique structurée (CII, profil EN 16931)">XML Factur-X</a>}</>} />
       <div className="flex flex-wrap gap-2">
         {draft && <form action={issueInvoice.bind(null, inv.id)}><button data-confirm="Émettre la facture ? Elle reçoit son numéro définitif et ne pourra plus être modifiée (seulement annulée par un avoir). Enregistrez d'abord vos modifications." className="btn-primary">Émettre (numéro définitif)</button></form>}
@@ -42,11 +42,11 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <p className="mt-2 text-xs text-slate-500">Astuce : à l&apos;import du relevé bancaire (ou par la synchronisation Qonto), un virement qui mentionne « {inv.number} » solde la facture tout seul.</p></Card>
       )}
       {inv.payments.length > 0 && (
-        <Card title="Prélèvement SEPA"><ul className="text-sm">{inv.payments.map((p) => <li key={p.id}>{eur(p.amount)} · {p.paidAt ? <span className="text-emerald-700">prélevé le {date(p.paidAt)}</span> : p.rejectedAt ? <span className="text-rose-600">rejeté ({p.rejectReason})</span> : p.batch ? `dans la remise du ${date(p.batch.executionDate)}` : p.mandateId ? `à prélever (échéance ${date(p.dueDate)})` : <span className="text-amber-700">pas de mandat SEPA actif : enregistrez-le sur la fiche</span>}</li>)}</ul><Link href="/gestion/banque" className="mt-2 inline-block text-sm text-link-600">Banque et prélèvements</Link></Card>
+        <Card title="Prélèvement SEPA"><ul className="text-sm">{inv.payments.map((p) => <li key={p.id}>{eur(p.amount)}, {p.paidAt ? <span className="text-emerald-700">prélevé le {date(p.paidAt)}</span> : p.rejectedAt ? <span className="text-rose-600">rejeté ({p.rejectReason})</span> : p.batch ? `dans la remise du ${date(p.batch.executionDate)}` : p.mandateId ? `à prélever (échéance ${date(p.dueDate)})` : <span className="text-amber-700">pas de mandat SEPA actif : enregistrez-le sur la fiche</span>}</li>)}</ul><Link href="/gestion/banque" className="mt-2 inline-block text-sm text-link-600">Banque et prélèvements</Link></Card>
       )}
       {issued && (
         <Card title="Transmission">
-          <p className="text-sm">{TRANS[inv.transmission]}{inv.transmittedAt ? ` · ${dateTime(inv.transmittedAt)}` : ""}{inv.transmissionRef ? ` · réf. ${inv.transmissionRef}` : ""}{inv.remindedAt ? ` · relancée le ${date(inv.remindedAt)}` : ""}</p>
+          <p className="text-sm">{TRANS[inv.transmission]}{inv.transmittedAt ? `, ${dateTime(inv.transmittedAt)}` : ""}{inv.transmissionRef ? `, réf. ${inv.transmissionRef}` : ""}{inv.remindedAt ? `, relancée le ${date(inv.remindedAt)}` : ""}</p>
           {inv.clientKind === "PUBLIC" && (
             <div className="mt-3 rounded-xl bg-sky-50 p-3 text-sm text-sky-950">
               <b>Collectivité : dépôt obligatoire sur Chorus Pro</b>

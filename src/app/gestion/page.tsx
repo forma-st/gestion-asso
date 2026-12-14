@@ -72,7 +72,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm first-letter:uppercase text-slate-500">{longDate(now)}{season ? <> · saison {season.label}</> : null}</p>
+          <p className="text-sm first-letter:uppercase text-slate-500">{longDate(now)}{season ? <>, saison {season.label}</> : null}</p>
           <h1 className="mt-1 text-3xl md:text-[2.4rem] md:leading-tight">Bonjour {me.name.split(" ")[0]}</h1>
         </div>
         {admin && <div className="flex flex-wrap gap-2"><Link href="/gestion/adherents/nouveau" className="btn-primary"><Icon name="plus" className="h-4 w-4" />Nouvel adhérent</Link><Link href="/gestion/compta" className="btn-secondary">Saisir une dépense</Link><Link href="/gestion/messages" className="btn-secondary">Écrire une annonce</Link></div>}
@@ -90,7 +90,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             const past = k < tp.key;
             return (
               <li key={k} data-today={today} className={`week-day flex-col gap-1.5 p-3 sm:flex sm:min-h-[7.5rem] ${past ? "hidden opacity-60" : "flex"}`}>
-                <div className="flex items-baseline gap-1.5"><span className="week-date font-display text-xl font-semibold tabular-nums">{dayNum(k)}</span><span className="text-xs first-letter:uppercase text-slate-500 inline-block">{dayLabel(k)}{today ? " · aujourd'hui" : ""}</span></div>
+                <div className="flex items-baseline gap-1.5"><span className="week-date font-display text-xl font-semibold tabular-nums">{dayNum(k)}</span><span className="text-xs first-letter:uppercase text-slate-500 inline-block">{dayLabel(k)}{today ? ", aujourd'hui" : ""}</span></div>
                 {ev.map((e) => <Link key={e.id} href={`/gestion/evenements/${e.id}`} className="rounded-md bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100">{e.title}</Link>)}
                 {list.map((s) => {
                   const cancelled = s.status === "ANNULEE";
@@ -129,7 +129,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <li key={s.id} className="flex items-center gap-3 py-2.5 text-sm">
                 <span className="h-8 w-1 rounded-full" style={{ background: s.group?.color }} />
                 <div className="min-w-0 flex-1"><div className="font-semibold">{s.group?.name}</div><div className="text-xs first-letter:uppercase text-slate-500">{longDate(s.start)} à {time(s.start)}</div></div>
-                <div className="text-right text-xs text-slate-600">{yes} viennent · {no} absents<div className="text-slate-400">{s.group?._count.enrollments} inscrits</div></div>
+                <div className="text-right text-xs text-slate-600">{yes} viennent, {no} absents<div className="text-slate-400">{s.group?._count.enrollments} inscrits</div></div>
               </li>); })}
             {!nextSessions.length && <li className="py-4 text-sm text-slate-500">Plus de séance cette semaine. Le planning se remplit tout seul à partir des cours.</li>}
           </ul>

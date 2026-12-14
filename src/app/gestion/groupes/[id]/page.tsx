@@ -38,7 +38,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="max-w-6xl space-y-5">
       <Back href="/gestion/groupes">Cours et groupes</Back>
-      <PageHeader title={g.name} subtitle={<span className="flex flex-wrap items-center gap-2"><span className="h-3 w-3 rounded-full" style={{ background: g.color }} />{WEEKDAYS[g.weekday]} {g.startTime}–{g.endTime} · {g.facility?.name ?? "lieu à définir"} · {g.intervenant?.name ?? "intervenant à définir"} · saison {g.season.label}{!g.active && <Badge className="bg-slate-100 text-slate-600">suspendu</Badge>}</span>}
+      <PageHeader title={g.name} subtitle={<span className="flex flex-wrap items-center gap-2"><span className="h-3 w-3 rounded-full" style={{ background: g.color }} />{WEEKDAYS[g.weekday]} {g.startTime}–{g.endTime}, {g.facility?.name ?? "lieu à définir"}, {g.intervenant?.name ?? "intervenant à définir"}, saison {g.season.label}{!g.active && <Badge className="bg-slate-100 text-slate-600">suspendu</Badge>}</span>}
         actions={<>{next && <Link href={`/pointage?s=${next.id}`} className="btn-primary">Pointer la prochaine séance</Link>}{g.channel && <Link href={`/gestion/messages/${g.channel.id}`} className="btn-secondary">Discussion du groupe</Link>}</>} />
 
       {next && (
@@ -68,13 +68,13 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             </tbody>
           </table>
         </div>
-        {active.length > 0 && <p className="mt-3 text-sm"><a href={`mailto:?bcc=${active.map((e) => e.member.email).filter(Boolean).join(",")}`} className="text-link-600 hover:underline">Écrire aux inscrits</a> · <a href={`/api/export/emargement/${g.id}`} target="_blank" className="text-link-600 hover:underline">Feuille d&apos;émargement PDF</a></p>}
+        {active.length > 0 && <p className="mt-3 text-sm"><a href={`mailto:?bcc=${active.map((e) => e.member.email).filter(Boolean).join(",")}`} className="text-link-600 hover:underline">Écrire aux inscrits</a>, <a href={`/api/export/emargement/${g.id}`} target="_blank" className="text-link-600 hover:underline">Feuille d&apos;émargement PDF</a></p>}
         {admin && <ActionForm action={addToGroup.bind(null, g.id)} submit="Ajouter" small reset className="mt-3 flex flex-wrap items-end gap-2"><select name="memberId" className="input max-w-xs"><option value="">Ajouter un adhérent…</option>{candidates.map((m) => <option key={m.id} value={m.id}>{m.lastName} {m.firstName}</option>)}</select><select name="status" className="input max-w-[11rem]"><option value="ACTIF">inscrit</option><option value="ESSAI">essai</option><option value="ATTENTE">liste d&apos;attente</option></select></ActionForm>}
       </Card>
 
       <Card title="Séances à venir" actions={admin && <form action={regenerate.bind(null, g.id)}><button className="text-sm text-link-600 hover:underline">Compléter la saison</button></form>}>
-        <ul className="divide-y divide-slate-100 text-sm">{upcoming.map((s) => <li key={s.id} className={`flex items-center gap-3 py-1.5 ${s.status === "ANNULEE" ? "text-slate-400 line-through" : ""}`}><span className="w-48">{longDate(s.start)}</span><span>{time(s.start)}–{time(s.end)}</span>{s.replacement && <span className="text-xs text-amber-700">remplacé par {s.replacement}</span>}{s.note && <span className="text-xs text-slate-500">{s.note}</span>}<span className="ml-auto text-xs">{s.rsvps.filter((r) => r.answer === "OUI").length} oui · {s.rsvps.filter((r) => r.answer === "NON").length} non</span></li>)}</ul>
-        <p className="mt-2 text-xs text-slate-500">{g.sessions.length} séances sur la saison · {past.length} passées · annulations et remplacements dans <Link href="/gestion/planning" className="underline">Séances</Link>.</p>
+        <ul className="divide-y divide-slate-100 text-sm">{upcoming.map((s) => <li key={s.id} className={`flex items-center gap-3 py-1.5 ${s.status === "ANNULEE" ? "text-slate-400 line-through" : ""}`}><span className="w-48">{longDate(s.start)}</span><span>{time(s.start)}–{time(s.end)}</span>{s.replacement && <span className="text-xs text-amber-700">remplacé par {s.replacement}</span>}{s.note && <span className="text-xs text-slate-500">{s.note}</span>}<span className="ml-auto text-xs">{s.rsvps.filter((r) => r.answer === "OUI").length} oui, {s.rsvps.filter((r) => r.answer === "NON").length} non</span></li>)}</ul>
+        <p className="mt-2 text-xs text-slate-500">{g.sessions.length} séances sur la saison, {past.length} passées, annulations et remplacements dans <Link href="/gestion/planning" className="underline">Séances</Link>.</p>
       </Card>
 
       {admin && (

@@ -27,7 +27,7 @@ export default async function Volunteering() {
     <div className="max-w-5xl space-y-5">
       <PageHeader title="Bénévolat" subtitle={`Heures données à l'association${season ? ` (saison ${season.label})` : ""} : à valoriser dans les comptes (contributions volontaires, comptes 86/87), le rapport d'activité de l'AG et les dossiers de subvention.`} />
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="card p-4"><div className="text-xs text-slate-500">Heures</div><div className="text-2xl font-semibold">{total.toLocaleString("fr-FR")}</div><div className="text-xs text-slate-500">{byPerson.length} bénévole(s) · ≈ {(total / 1607).toFixed(2).replace(".", ",")} ETP</div></div>
+        <div className="card p-4"><div className="text-xs text-slate-500">Heures</div><div className="text-2xl font-semibold">{total.toLocaleString("fr-FR")}</div><div className="text-xs text-slate-500">{byPerson.length} bénévole(s), ≈ {(total / 1607).toFixed(2).replace(".", ",")} ETP</div></div>
         <div className="card p-4"><div className="text-xs text-slate-500">Valorisation</div><div className="text-2xl font-semibold">{rate ? eur(total * rate) : "—"}</div><div className="text-xs text-slate-500">{rate ? `au taux de ${eur(rate)}/h` : "taux horaire à régler dans Réglages"}</div></div>
         <div className="card p-4 text-sm">{byAct.map((x) => <div key={x.k} className="flex justify-between"><span>{ACT[x.k]}</span><b>{x.h} h</b></div>)}{!byAct.length && <span className="text-slate-500">Aucune heure saisie.</span>}</div>
       </div>
@@ -44,7 +44,7 @@ export default async function Volunteering() {
       </Card>
       <div className="grid gap-5 lg:grid-cols-3">
         <Card title="Par bénévole" className="lg:col-span-1"><ul className="text-sm">{byPerson.map(([n, h]) => <li key={n} className="flex justify-between py-0.5"><span>{n}</span><b>{h} h</b></li>)}</ul></Card>
-        <Card title="Détail" className="lg:col-span-2"><ul className="divide-y divide-slate-100 text-sm">{rows.map((r) => <li key={r.id} className="flex items-center gap-3 py-1.5"><span className="w-24 text-xs text-slate-500">{date(r.date)}</span><span className="flex-1">{r.name} · <span className="text-xs text-slate-500">{ACT[r.activity]}{r.event ? ` · ${r.event.title}` : ""}{r.notes ? ` · ${r.notes}` : ""}</span></span><b>{r.hours} h</b><form action={deleteHours.bind(null, r.id)}><button data-confirm="Supprimer ces heures de bénévolat ?" className="text-xs text-slate-500 hover:text-rose-600">✕</button></form></li>)}</ul></Card>
+        <Card title="Détail" className="lg:col-span-2"><ul className="divide-y divide-slate-100 text-sm">{rows.map((r) => <li key={r.id} className="flex items-center gap-3 py-1.5"><span className="w-24 text-xs text-slate-500">{date(r.date)}</span><span className="flex-1">{r.name}, <span className="text-xs text-slate-500">{ACT[r.activity]}{r.event ? `, ${r.event.title}` : ""}{r.notes ? `, ${r.notes}` : ""}</span></span><b>{r.hours} h</b><form action={deleteHours.bind(null, r.id)}><button data-confirm="Supprimer ces heures de bénévolat ?" className="text-xs text-slate-500 hover:text-rose-600">✕</button></form></li>)}</ul></Card>
       </div>
     </div>
   );

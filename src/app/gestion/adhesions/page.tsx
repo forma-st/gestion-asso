@@ -58,7 +58,7 @@ export default async function Memberships({ searchParams }: { searchParams: Prom
                 <td className="px-4 py-2 text-slate-600">{parseLines(m.lines).map((l) => l.label).join(" + ") || "—"}</td>
                 <td className="px-4 py-2"><Badge className={MEMBERSHIP_STATUSES[m.status].color}>{MEMBERSHIP_STATUSES[m.status].label}</Badge></td>
                 <td className="px-4 py-2 text-right tabular-nums">{eur(p)} / {eur(m.total - m.discount)}</td>
-                <td className="px-4 py-2 text-xs text-slate-500">{m.source.toLowerCase()} · {date(m.createdAt)}</td>
+                <td className="px-4 py-2 text-xs text-slate-500">{m.source.toLowerCase()}, {date(m.createdAt)}</td>
               </tr>); })}
             {!list.length && <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-500">Aucune adhésion.</td></tr>}
           </tbody>

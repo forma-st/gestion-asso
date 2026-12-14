@@ -18,7 +18,7 @@ export default async function Join() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="text-4xl font-semibold">Adhésion {season.label}</h1>
-      <p className="mt-2 text-[#6b7570]">{a.name} · 3 minutes, et c&apos;est fait. Déjà adhérent(e) l&apos;an dernier ? Utilisez le lien de réinscription reçu par e-mail, ou remplissez ce formulaire avec la même adresse e-mail.</p>
+      <p className="mt-2 text-[#6b7570]">{a.name} : 3 minutes, et c&apos;est fait. Déjà adhérent(e) l&apos;an dernier ? Utilisez le lien de réinscription reçu par e-mail, ou remplissez ce formulaire avec la même adresse e-mail.</p>
       <div className="mt-8"><JoinForm seasonId={season.id} helloasso={await isHelloAssoConfigured()} charter={a.memberCharter} healthRule={a.healthRule} passSport={a.passSport}
         formulas={formulas.map((f) => ({ id: f.id, label: f.label, description: f.description, price: f.price, kind: f.kind, reduced: f.reduced }))}
         groups={groups.map((g) => ({ id: g.id, name: g.name, when: `${WEEKDAYS[g.weekday]} ${g.startTime}-${g.endTime}`, full: g.capacity != null && g._count.enrollments >= g.capacity, level: g.level }))} /></div>

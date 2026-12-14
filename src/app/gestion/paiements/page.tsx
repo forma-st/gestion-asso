@@ -28,7 +28,7 @@ export default async function Payments() {
     <div className="max-w-6xl space-y-5">
       <PageHeader title="Paiements" subtitle="Remises en banque, échéances, Pass'Sport, encaissements." actions={<Link href="/gestion/compta" className="btn-secondary">Comptabilité</Link>} />
       {season && bySeason.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-4">{bySeason.map((b) => <div key={b.method} className="card p-4"><div className="text-xs text-slate-500">{PAYMENT_METHODS[b.method]}</div><div className="text-xl font-semibold">{eur(b._sum.amount)}</div><div className="text-xs text-slate-500">{b._count} règlement(s) · {season.label}</div></div>)}</div>
+        <div className="grid gap-3 sm:grid-cols-4">{bySeason.map((b) => <div key={b.method} className="card p-4"><div className="text-xs text-slate-500">{PAYMENT_METHODS[b.method]}</div><div className="text-xl font-semibold">{eur(b._sum.amount)}</div><div className="text-xs text-slate-500">{b._count} règlement(s), {season.label}</div></div>)}</div>
       )}
 
       <Card title={`Bordereau de remise en banque (${cash.length})`} actions={<PrintButton />}>
@@ -41,7 +41,7 @@ export default async function Payments() {
                   <tr key={p.id}><td className="py-1.5 print:hidden"><input type="checkbox" name="pid" value={p.id} defaultChecked={!p.dueDate || p.dueDate <= new Date()} /></td><td>{PAYMENT_METHODS[p.method]}</td><td><Link href={link(p)} className="hover:underline">{who(p)}</Link></td><td>{p.reference ?? ""}</td><td className="text-xs">{p.dueDate ? date(p.dueDate) : "dès que possible"}</td><td className="text-right tabular-nums">{eur(p.amount)}</td></tr>
                 ))}
               </tbody>
-              <tfoot><tr className="font-semibold"><td colSpan={5} className="py-2 text-right">Total chèques {eur(cash.filter((p) => p.method === "CHEQUE").reduce((a, p) => a + p.amount, 0))} · espèces {eur(cash.filter((p) => p.method === "ESPECES").reduce((a, p) => a + p.amount, 0))} · ANCV {eur(cash.filter((p) => p.method === "CHEQUES_VACANCES").reduce((a, p) => a + p.amount, 0))}</td><td></td></tr></tfoot>
+              <tfoot><tr className="font-semibold"><td colSpan={5} className="py-2 text-right">Total chèques {eur(cash.filter((p) => p.method === "CHEQUE").reduce((a, p) => a + p.amount, 0))}, espèces {eur(cash.filter((p) => p.method === "ESPECES").reduce((a, p) => a + p.amount, 0))}, ANCV {eur(cash.filter((p) => p.method === "CHEQUES_VACANCES").reduce((a, p) => a + p.amount, 0))}</td><td></td></tr></tfoot>
             </table>
           </ActionForm>
         ) : <p className="text-sm text-slate-500">Rien à remettre en banque.</p>}

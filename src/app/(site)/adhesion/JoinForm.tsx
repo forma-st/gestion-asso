@@ -44,7 +44,7 @@ export function JoinForm({ seasonId, formulas, groups, helloasso, charter, healt
             </label>
           ))}
         </div>
-        {groups.length > 0 && <div><span className="label">Cours souhaité(s)</span><div className="grid gap-2 sm:grid-cols-2">{groups.map((g) => <label key={g.id} className="flex items-center gap-2 rounded-xl bg-[#f6f4ef] px-3 py-2 text-sm"><input type="checkbox" name="group" value={g.id} className="accent-[var(--site)]" /><span className="flex-1"><b>{g.name}</b> · {g.when}{g.level ? ` · ${g.level}` : ""}</span>{g.full && <span className="text-xs text-[#b42318]">liste d&apos;attente</span>}</label>)}</div></div>}
+        {groups.length > 0 && <div><span className="label">Cours souhaité(s)</span><div className="grid gap-2 sm:grid-cols-2">{groups.map((g) => <label key={g.id} className="flex items-center gap-2 rounded-xl bg-[#f6f4ef] px-3 py-2 text-sm"><input type="checkbox" name="group" value={g.id} className="accent-[var(--site)]" /><span className="flex-1"><b>{g.name}</b>, {g.when}{g.level ? `, ${g.level}` : ""}</span>{g.full && <span className="text-xs text-[#b42318]">liste d&apos;attente</span>}</label>)}</div></div>}
       </section>
 
       <section className="site-card space-y-4 p-6">
@@ -64,7 +64,7 @@ export function JoinForm({ seasonId, formulas, groups, helloasso, charter, healt
         </div>
         {pay === "SUR_PLACE" && <div className="grid gap-3 sm:grid-cols-2"><label><span className="label">Je réglerai par</span><select name="payMethod" className="input"><option>chèque en 1 fois</option><option>3 chèques (encaissés oct., janv., avril)</option><option>espèces</option><option>virement</option><option>Chèques-Vacances / Coupon Sport</option></select></label><label className="flex items-center gap-2 text-sm"><input type="checkbox" name="passSport" /> J&apos;ai un code Pass&apos;Sport ({passSport} € déduits)</label></div>}
         {state?.error && <p role="alert" className="rounded-xl bg-[#fdecea] px-4 py-2 text-sm text-[#b42318]">{state.error}</p>}
-        <button className="site-btn w-full py-4 text-lg" disabled={pending || !picked.length}>{pending ? "Envoi…" : pay === "HELLOASSO" ? "Valider et payer en ligne →" : "Valider mon adhésion"}</button>
+        <button className="site-btn w-full py-4 text-lg" disabled={pending || !picked.length}>{pending ? "Envoi…" : pay === "HELLOASSO" ? "Valider et payer en ligne" : "Valider mon adhésion"}</button>
       </section>
     </form>
   );

@@ -19,6 +19,7 @@ export default async function GestionLayout({ children }: { children: React.Reac
     { label: "Au quotidien", items: [
       { href: "/gestion", label: "Tableau de bord", icon: "home" },
       { href: "/gestion/planning", label: "Séances", icon: "calendar" },
+      { href: "/gestion/fiches", label: "Fiches de séance", icon: "layers" },
       { href: "/pointage", label: "Pointage", icon: "check" },
       { href: "/gestion/messages", label: "Messages", icon: "chat", badge: unread },
     ] },
@@ -31,6 +32,8 @@ export default async function GestionLayout({ children }: { children: React.Reac
       { href: "/gestion/adherents", label: "Adhérents", icon: "users" },
       ...(admin ? [{ href: "/gestion/adhesions", label: "Adhésions", icon: "form", badge: pending }] : []),
       { href: "/gestion/groupes", label: "Cours et groupes", icon: "lotus" },
+      ...(admin || u.santeAccess ? [{ href: "/gestion/sport-sante", label: "Sport santé", icon: "hand" }] : []),
+      { href: "/gestion/intervenants", label: admin ? "Intervenants" : "Mes diplômes", icon: "user" },
       { href: "/gestion/evenements", label: "Événements", icon: "star" },
       { href: "/gestion/bons-cadeaux", label: "Bons cadeaux", icon: "gift", badge: giftReq },
       ...(admin ? [{ href: "/gestion/benevolat", label: "Bénévolat", icon: "hand" }] : []),

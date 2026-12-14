@@ -67,7 +67,7 @@ async function loginUrl() {
   return page ? `/connexion?suite=${encodeURIComponent(page)}` : "/connexion";
 }
 /** Retour après connexion : uniquement une page interne. */
-export const safeNext = (v: unknown) => (typeof v === "string" && /^\/(gestion|pointage|espace)(\/|\?|$)/.test(v) ? v : null);
+export const safeNext = (v: unknown) => (typeof v === "string" && /^\/(gestion|pointage|espace|apa)(\/|\?|$)/.test(v) ? v : null);
 
 /** Page d'accueil selon le rôle. */
 export const homeFor = (role: string) => (role === "ADHERENT" ? "/espace" : "/gestion");

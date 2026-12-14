@@ -19,7 +19,7 @@ export function BuyForm({ templates, helloasso, initial }: { templates: T[]; hel
           <label key={x.id} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 bg-white p-4 ${pick === x.id ? "border-[var(--site)]" : "border-[#ece8e1]"}`}>
             <input type="radio" name="templateId" value={x.id} checked={pick === x.id} onChange={() => setPick(x.id)} className="mt-1.5 accent-[var(--site)]" />
             <span aria-hidden className="text-2xl">{x.emoji}</span>
-            <span className="min-w-0 flex-1"><b className="block">{x.title}</b><span className="text-sm text-[#6b7570]">{x.description ? `${x.description} · ` : ""}{x.where} · valable {x.validityMonths} mois</span></span>
+            <span className="min-w-0 flex-1"><b className="block">{x.title}</b><span className="text-sm text-[#6b7570]">{x.description ? `${x.description}, ` : ""}{x.where}, valable {x.validityMonths} mois</span></span>
             <b className="text-lg tabular-nums" style={{ color: "var(--site)" }}>{eur(x.price)}</b>
           </label>
         ))}
@@ -46,7 +46,7 @@ export function BuyForm({ templates, helloasso, initial }: { templates: T[]; hel
         <label className="flex items-start gap-2"><input type="radio" name="pay" value="AUTRE" defaultChecked={!helloasso} className="mt-1" /> Chèque, espèces ou virement : le bon part dès réception</label>
       </fieldset>
       {state?.error && <p role="alert" className="rounded-xl bg-[#fdecea] px-4 py-3 text-sm text-[#b42318]">{state.error}</p>}
-      <button className="site-btn w-full py-4 text-lg" disabled={pending || !t}>{pending ? "…" : `Offrir ce bon${t ? ` · ${eur(t.price)}` : ""}`}</button>
+      <button className="site-btn w-full py-4 text-lg" disabled={pending || !t}>{pending ? "…" : `Offrir ce bon${t ? `, ${eur(t.price)}` : ""}`}</button>
     </form>
   );
 }

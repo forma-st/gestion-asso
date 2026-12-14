@@ -28,14 +28,14 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const parts = e.registrations.filter((r) => !r.volunteer), vols = e.registrations.filter((r) => r.volunteer);
   const seats = parts.reduce((a, r) => a + r.seats, 0);
   const Reg = ({ r }: { r: (typeof e.registrations)[number] }) => { const paid = r.payments.filter((p) => p.paidAt).reduce((a, p) => a + p.amount, 0); return (
-    <li className="flex flex-wrap items-center gap-2 py-2 text-sm"><b>{r.name}</b>{r.seats > 1 && <span className="text-xs">× {r.seats}</span>}<span className="text-xs text-slate-500">{[r.email, r.phone].filter(Boolean).join(" · ")}</span>{r.note && <span className="text-xs italic text-slate-500">« {r.note} »</span>}
+    <li className="flex flex-wrap items-center gap-2 py-2 text-sm"><b>{r.name}</b>{r.seats > 1 && <span className="text-xs">× {r.seats}</span>}<span className="text-xs text-slate-500">{[r.email, r.phone].filter(Boolean).join(", ")}</span>{r.note && <span className="text-xs italic text-slate-500">« {r.note} »</span>}
       <span className="ml-auto flex items-center gap-2 text-xs">{r.amount > 0 && (paid >= r.amount ? <Badge className="bg-emerald-100 text-emerald-700">payé {eur(paid)}</Badge> : <Badge className="bg-amber-100 text-amber-800">reste {eur(r.amount - paid)}</Badge>)}
         {admin && r.amount > paid && <details><summary className="cursor-pointer text-link-600">encaisser</summary><ActionForm action={payRegistration.bind(null, r.id)} submit="Encaisser" small className="mt-1 flex gap-1"><input name="amount" defaultValue={(r.amount - paid).toFixed(2)} className="input w-20 py-1" /><select name="method" className="input py-1">{Object.entries(PAYMENT_METHODS).filter(([k]) => ["ESPECES", "CHEQUE", "VIREMENT", "CB"].includes(k)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></ActionForm></details>}
         {admin && <form action={deleteRegistration.bind(null, r.id)}><button data-confirm="Supprimer cette inscription ?" className="text-slate-400 hover:text-rose-600">✕</button></form>}</span></li>); };
   return (
     <div className="max-w-5xl space-y-5">
       <Back href="/gestion/evenements">Événements</Back>
-      <PageHeader title={e.title} subtitle={<span className="first-letter:uppercase">{longDate(e.start)} · {time(e.start)}–{time(e.end)}{e.location ? ` · ${e.location}` : ""}</span>} actions={e.publicVisible && <CopyLink url={`${baseUrl()}/evenements/${e.id}`} label="Lien d'inscription public" />} />
+      <PageHeader title={e.title} subtitle={<span className="first-letter:uppercase">{longDate(e.start)}, {time(e.start)}–{time(e.end)}{e.location ? `, ${e.location}` : ""}</span>} actions={e.publicVisible && <CopyLink url={`${baseUrl()}/evenements/${e.id}`} label="Lien d'inscription public" />} />
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="card p-4"><div className="text-xs text-slate-500">Participants</div><div className="text-2xl font-semibold">{seats}{e.capacity ? <span className="text-base text-slate-400"> / {e.capacity}</span> : ""}</div></div>
         <div className="card p-4"><div className="text-xs text-slate-500">Bénévoles</div><div className="text-2xl font-semibold">{vols.length}<span className="text-base text-slate-400"> / {e.volunteersNeeded}</span></div></div>

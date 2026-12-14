@@ -26,7 +26,7 @@ export function BookForm({ token, mode, sessions, defaults }: { token: string; m
               <li key={s.id}><label className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 bg-white p-3 ${pick === s.id ? "border-[var(--site)]" : "border-[#ece8e1]"}`}>
                 <input type="radio" name="sessionId" value={s.id} checked={pick === s.id} onChange={() => setPick(s.id)} className="accent-[var(--site)]" />
                 <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: s.color }} />
-                <span className="min-w-0 flex-1"><b className="block first-letter:uppercase">{fmt(s.start, { weekday: "long", day: "numeric", month: "long" })} · {fmt(s.start, { hour: "2-digit", minute: "2-digit" })}</b><span className="text-sm text-[#6b7570]">{s.group}{s.place ? ` · ${s.place}` : ""}{s.with ? ` · avec ${s.with}` : ""}</span></span>
+                <span className="min-w-0 flex-1"><b className="block first-letter:uppercase">{fmt(s.start, { weekday: "long", day: "numeric", month: "long" })}, {fmt(s.start, { hour: "2-digit", minute: "2-digit" })}</b><span className="text-sm text-[#6b7570]">{s.group}{s.place ? `, ${s.place}` : ""}{s.with ? `, avec ${s.with}` : ""}</span></span>
                 {s.left != null && s.left <= 3 && <span className="text-xs text-[#b45309]">{s.left} place{s.left > 1 ? "s" : ""}</span>}
               </label></li>
             ))}

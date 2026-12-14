@@ -22,12 +22,12 @@ export default async function Settings() {
   return (
     <div className="max-w-5xl space-y-6">
       <PageHeader title="Réglages" subtitle="Fiche de l'association, saisons et tarifs, bureau et intervenants." />
-      <Fold id="r-asso" title="Association" summary={`${a.name}${a.rna ? ` · ${a.rna}` : ""}`} defaultOpen={!a.rna}><div className="p-4"><AssoForm a={a} hasLogo={!!logo} /></div></Fold>
+      <Fold id="r-asso" title="Association" summary={`${a.name}${a.rna ? `, ${a.rna}` : ""}`} defaultOpen={!a.rna}><div className="p-4"><AssoForm a={a} hasLogo={!!logo} /></div></Fold>
 
       <Fold id="r-seasons" title="Saisons, tarifs et fermetures" summary={seasons.find((x) => x.current)?.label ?? "aucune saison en cours"} defaultOpen={!seasons.length}>
         <div className="space-y-5 p-4">
           {seasons.map((se) => (
-            <Card key={se.id} title={`Saison ${se.label}${se.current ? " · en cours" : ""}`} actions={<form action={nextSeason.bind(null, se.id)}><button data-confirm="Préparer la saison suivante (copie des cours et des tarifs) ?" className="text-sm text-link-600 hover:underline">Préparer la saison suivante</button></form>}>
+            <Card key={se.id} title={`Saison ${se.label}${se.current ? ", en cours" : ""}`} actions={<form action={nextSeason.bind(null, se.id)}><button data-confirm="Préparer la saison suivante (copie des cours et des tarifs) ?" className="text-sm text-link-600 hover:underline">Préparer la saison suivante</button></form>}>
               <div className="space-y-4 p-4">
                 <ActionForm action={saveSeason.bind(null, se.id)} submit="Enregistrer la saison" small className="grid items-end gap-2 sm:grid-cols-6">
                   <input name="label" defaultValue={se.label} className="input" aria-label="Nom" />
@@ -71,7 +71,7 @@ export default async function Settings() {
           <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
             {staff.map((u) => (
               <li key={u.id} className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-3 text-sm ${u.active ? "" : "opacity-50"}`}>
-                <div className="min-w-[12rem] flex-1 basis-56"><div className="font-medium">{u.name}{u.id === me.id ? " (vous)" : ""}</div><div className="text-xs text-slate-500">{u.email}{u.passwordHash ? "" : " · invitation en attente"}</div></div>
+                <div className="min-w-[12rem] flex-1 basis-56"><div className="font-medium">{u.name}{u.id === me.id ? " (vous)" : ""}</div><div className="text-xs text-slate-500">{u.email}{u.passwordHash ? "" : ", invitation en attente"}</div></div>
                 <ActionForm action={setBoardRole.bind(null, u.id)} submit="Changer" small className="flex items-center gap-2">
                   <label className="sr-only" htmlFor={`fn-${u.id}`}>Fonction au bureau de {u.name}</label>
                   <input id={`fn-${u.id}`} name="boardRole" list="fonctions" defaultValue={u.boardRole ?? ""} placeholder="Fonction au bureau" className="input w-48 py-1.5" />

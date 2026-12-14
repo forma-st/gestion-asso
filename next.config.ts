@@ -35,6 +35,8 @@ const common = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // scans de fiches et justificatifs : 4 Mo (plafond Vercel 4,5 Mo) ; les photos sont réduites dans le navigateur avant envoi
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   async headers() {
     return [
       { source: "/((?!demande$|location$|api/).*)", headers: [...common, { key: "Content-Security-Policy", value: csp("'self'") }, { key: "X-Frame-Options", value: "SAMEORIGIN" }] },
@@ -44,6 +46,7 @@ const nextConfig: NextConfig = {
       { source: "/demande", headers: [...common, { key: "Content-Security-Policy", value: csp("*") }] },
       { source: "/location", headers: [...common, { key: "Content-Security-Policy", value: csp("*") }] },
       // pages à lien secret : jamais indexées par les moteurs de recherche
+      { source: "/apa/(questionnaire|mon-suivi)/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "private, no-store" }] },
       { source: "/(d|g|p|q|signer|bon|renouveler)/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "private, no-store" }] },
     ];
   },

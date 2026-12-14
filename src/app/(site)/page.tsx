@@ -52,7 +52,7 @@ export default async function Home() {
 
       {a.showPlanning && groups.length > 0 && (
         <section id="cours" className="mx-auto max-w-6xl px-4 pt-20">
-          <h2 className="text-3xl font-semibold">Nos cours {target ? <span className="text-lg font-normal text-[#6b7570]">· saison {target.label}</span> : null}</h2>
+          <h2 className="text-3xl font-semibold">Nos cours {target ? <span className="mt-1 block text-lg font-normal text-[#6b7570]">Saison {target.label}</span> : null}</h2>
           <p className="mt-2 text-[#6b7570]">Un cours d&apos;essai est offert : venez avec une tenue confortable, nous prêtons les tapis.</p>
           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {days.map((d) => (
@@ -62,10 +62,10 @@ export default async function Home() {
                   {groups.filter((g) => g.weekday === d).map((g) => { const full = g.capacity != null && g._count.enrollments >= g.capacity; return (
                     <li key={g.id} className="border-l-4 pl-3" style={{ borderColor: g.color }}>
                       <div className="flex items-baseline justify-between gap-2"><b>{g.name}</b><span className="text-sm tabular-nums text-[#6b7570]">{g.startTime} – {g.endTime}</span></div>
-                      <div className="text-sm text-[#6b7570]">{[g.activity, g.level].filter(Boolean).join(" · ")}{g.intervenant ? ` · avec ${g.intervenant.name.split(" ")[0]}` : ""}</div>
+                      <div className="text-sm text-[#6b7570]">{[g.activity, g.level].filter(Boolean).join(", ")}{g.intervenant ? `, avec ${g.intervenant.name.split(" ")[0]}` : ""}</div>
                       {g.facility && <div className="text-xs text-[#6b7570]">{g.facility.name}{g.facility.city ? `, ${g.facility.city}` : ""}</div>}
                       {g.description && <p className="mt-1 text-sm text-[#4b5550]">{g.description}</p>}
-                      {full && <span className="mt-1 inline-block rounded-full bg-[#fdecea] px-2 py-0.5 text-xs text-[#b42318]">complet · liste d&apos;attente</span>}
+                      {full && <span className="mt-1 inline-block rounded-full bg-[#fdecea] px-2 py-0.5 text-xs text-[#b42318]">complet, liste d&apos;attente</span>}
                     </li>); })}
                 </ul>
               </div>
@@ -80,7 +80,7 @@ export default async function Home() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {formulas.map((f) => (
               <div key={f.id} className="site-card flex flex-col p-6">
-                <div className="text-sm text-[#6b7570]">{f.kind === "ADHESION" ? "Adhésion annuelle" : f.kind === "CARTE" ? "Carte" : "Cotisation"}{f.reduced ? " · tarif réduit" : ""}</div>
+                <div className="text-sm text-[#6b7570]">{f.kind === "ADHESION" ? "Adhésion annuelle" : f.kind === "CARTE" ? "Carte" : "Cotisation"}{f.reduced ? ", tarif réduit" : ""}</div>
                 <div className="mt-1 font-semibold">{f.label}</div>
                 <div className="mt-3 text-3xl font-semibold" style={{ color: "var(--site)" }}>{eur(f.price)}</div>
                 {f.description && <p className="mt-2 flex-1 text-sm text-[#6b7570]">{f.description}</p>}
@@ -98,7 +98,7 @@ export default async function Home() {
             {events.map((e) => (
               <Link key={e.id} href={`/evenements/${e.id}`} className="site-card flex items-center gap-4 p-4 transition hover:-translate-y-0.5">
                 <div className="w-16 rounded-2xl py-2 text-center text-[#fff]" style={{ background: "var(--site)" }}><div className="text-xl font-semibold">{new Intl.DateTimeFormat("fr-FR", { day: "numeric", timeZone: "Europe/Paris" }).format(e.start)}</div><div className="text-xs uppercase">{new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "Europe/Paris" }).format(e.start)}</div></div>
-                <div className="min-w-0"><b>{e.title}</b><div className="text-sm capitalize text-[#6b7570]">{longDate(e.start)} · {time(e.start)}{e.location ? ` · ${e.location}` : ""}</div></div>
+                <div className="min-w-0"><b>{e.title}</b><div className="text-sm capitalize text-[#6b7570]">{longDate(e.start)}, {time(e.start)}{e.location ? `, ${e.location}` : ""}</div></div>
               </Link>
             ))}
             {!events.length && <p className="text-[#6b7570]">Pas d&apos;événement prévu pour le moment.</p>}
