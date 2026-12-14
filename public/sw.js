@@ -1,5 +1,5 @@
 // Service worker : pointage des présences et espace adhérent utilisables sans réseau.
-const CACHE = "asso-v1";
+const CACHE = "asso-v2"; // à changer quand la stratégie de cache change : purge l'ancien cache
 const SHELL = ["/pointage", "/espace"];
 
 self.addEventListener("install", (e) => {
@@ -35,7 +35,9 @@ const cacheFirst = async (req) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  if (url.pathname.startsWith("/_next/static/") || url.pathname === "/icon.svg" || url.pathname.startsWith("/api/logo")) return e.respondWith(cacheFirst(e.request));
+  if (url.pathname.startsWith("/_next/static/") || url.pathname === "/icon.svg") return e.respondWith(cacheFirst(e.request));
+  // le logo peut changer (dépôt dans les réglages) : réseau d'abord, cache seulement hors ligne
+  if (url.pathname.startsWith("/api/logo")) return e.respondWith(networkFirst(e.request));
   if (e.request.mode === "navigate" && SHELL.some((p) => url.pathname === p)) return e.respondWith(networkFirst(e.request));
   if (url.pathname === "/api/pointage/data" || url.pathname === "/api/espace/data") return e.respondWith(networkFirst(e.request));
 });

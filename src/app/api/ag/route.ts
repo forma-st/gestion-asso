@@ -4,6 +4,7 @@ import { currentSeason, getAsso } from "@/lib/association";
 import { ageAt, date } from "@/lib/format";
 import { buildPdf, eurPdf, pdfResponse } from "@/lib/pdf";
 import { balances, incomeStatement } from "@/lib/accounting";
+import { seasonStats } from "@/lib/stats";
 
 /** Kit d'assemblée générale : convocation, feuille d'émargement des membres votants, rapport financier, trame de PV. */
 export async function GET() {
@@ -15,6 +16,9 @@ export async function GET() {
   const adults = voters.filter((m) => (ageAt(m.birthDate) ?? 18) >= 16);
   const st = season ? await incomeStatement(season.start, season.end) : null;
   const bal = await balances();
+  // rapport d'activité : chiffres de la saison et inventaire du matériel, à compléter du rapport moral
+  const act = season ? await seasonStats(season.id) : null;
+  const gear = await db.equipment.findMany({ where: { status: { not: "REFORME" } }, include: { holder: { select: { name: true } } }, orderBy: { name: "asc" } });
   const pdf = await buildPdf([
     { t: "title", text: "Convocation à l'assemblée générale ordinaire" },
     { t: "p", text: `Madame, Monsieur, cher(e) adhérent(e),\n\nNous avons le plaisir de vous convier à l'assemblée générale ordinaire de ${a.name} qui se tiendra le ____ / ____ / ________ à ____ h ____, à l'adresse suivante : ______________________________________________.` },
@@ -26,6 +30,16 @@ export async function GET() {
     { t: "title", text: "Feuille d'émargement - membres votants" },
     { t: "p", text: `${adults.length} membre(s) à jour de cotisation (saison ${season?.label ?? ""}). Quorum éventuel prévu par les statuts : ________`, size: 9 },
     { t: "table", head: ["Nom", "Prénom", "Pouvoir donné à", "Signature"], widths: [140, 110, 125, 120], rows: adults.map((m) => [m.lastName, m.firstName, "", ""]) },
+    ...(act ? [
+      { t: "title" as const, text: "Rapport d'activité" },
+      { t: "kv" as const, rows: [["Adhérents", `${act.total} (${act.newcomers} nouveaux, ${act.renewed} réinscrits${act.retention != null ? `, fidélité ${Math.round(act.retention * 100)} %` : ""})`], ["Mineurs", String(act.minors)], ["Heures de bénévolat", String(Math.round(act.volunteerHours))]] as [string, string][] },
+      { t: "table" as const, head: ["Cours", "Inscrits", "Séances", "Présence moyenne"], widths: [215, 80, 80, 120], right: [1, 2, 3], rows: act.attendance.map((g) => [g.name, String(g.enrolled), String(g.held), g.pointed ? `${g.avg.toFixed(1)} pers.` : "-"]) },
+      ...(act.events.length ? [{ t: "table" as const, head: ["Événement", "Participants", "Bénévoles"], widths: [295, 100, 100], right: [1, 2], rows: act.events.map((e) => [e.title, String(e.participants), String(e.volunteers)]) }] : []),
+    ] : []),
+    ...(gear.length ? [
+      { t: "title" as const, text: "Inventaire du matériel" },
+      { t: "table" as const, head: ["Matériel", "Qté", "Où / chez qui", "Valeur"], widths: [190, 45, 170, 90], right: [1, 3], rows: [...gear.map((x) => [x.name, String(x.quantity), x.holder?.name ?? x.holderName ?? "rangé", x.unitPrice ? eurPdf(x.unitPrice * x.quantity) : "-"]), ["Total (valeur d'achat)", "", "", eurPdf(gear.reduce((n, x) => n + (x.unitPrice ?? 0) * x.quantity, 0))]] },
+    ] : []),
     { t: "title", text: "Rapport financier" },
     { t: "p", text: `Saison ${season?.label ?? ""} (du ${season ? date(season.start) : ""} au ${season ? date(season.end) : ""}) - comptabilité de trésorerie.`, size: 9 },
     { t: "table", head: ["Recettes", "Montant"], widths: [395, 100], right: [1], rows: [...(st?.recettes.map((r) => [`${r.id} - ${r.label}`, eurPdf(r.amount)]) ?? []), ["Total recettes", eurPdf(st?.totalR ?? 0)]] },

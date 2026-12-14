@@ -62,7 +62,7 @@ export function Nav({ groups, user, assoName }: { groups: NavGroup[]; user: { na
   const brand = (
     <Link href="/gestion" className="flex items-center gap-2.5 px-1.5">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/api/logo?mark=1" alt="" className="h-8 w-8 rounded-lg ring-1 ring-slate-200" />
+      <img src="/api/logo?mark=1" alt="" className="h-8 w-8" />
       <span className="min-w-0 truncate font-display text-[15px] font-semibold leading-tight">{assoName}</span>
     </Link>
   );

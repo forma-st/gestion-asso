@@ -28,6 +28,7 @@ export default async function GestionLayout({ children }: { children: React.Reac
     { label: "Administratif", items: [
       ...(admin ? [{ href: "/gestion/secretariat", label: "Secrétariat", icon: "clipboard", badge: dueSoon }] : []),
       { href: "/gestion/documents", label: "Documents", icon: "folder" },
+      { href: "/gestion/materiel", label: admin ? "Matériel" : "Mon matériel", icon: "box" },
     ] },
     { label: "Les membres", items: [
       { href: "/gestion/adherents", label: "Adhérents", icon: "users" },

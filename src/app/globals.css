@@ -351,11 +351,18 @@
   }
 }
 
-/* Corps un peu plus grand que la normale : la lecture prime (rem = 16,5 px). */
-html { font-size: 103.125%; }
+/* Corps un peu plus grand que la normale : la lecture prime (rem = 17 px, Source Sans est petite à taille égale). */
+html { font-size: 106.25%; }
 body { @apply text-ink antialiased; background: var(--page-bg); }
-h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.012em; font-optical-sizing: auto; }
-h1 { font-weight: 650; }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.005em; font-optical-sizing: auto; }
+h1 { font-weight: 600; }
+/* pas de cartes dans des cartes : dans une section repliable, les blocs deviennent des parties séparées par un filet */
+.fold-body .card { border-width: 0; border-radius: 0; background: transparent; }
+.fold-body .card + .card, .fold-body * + .card { border-top: 1px solid var(--rule); }
+/* nom de famille en petites capitales : lisible dans une liste triée, sans crier */
+.surname { font-variant-caps: all-small-caps; font-size: 1.18em; line-height: 1; letter-spacing: .035em; }
+/* chiffres alignés partout où l'on compare des nombres */
+.table td, .tabular-nums, time { font-variant-numeric: tabular-nums; }
 @media print { body { background: #fff; } }
 
 /* Focus clavier toujours visible */
@@ -416,14 +423,14 @@ button[data-pending] { opacity: .55; }
 .toast-in { animation: toast-in .2s ease-out; }
 
 /* ---------- Mini-site public : toujours clair, aux couleurs de l'association ---------- */
-.site { color-scheme: light; background: #fbfaf7; color: #1f2a2a; }
-.site .input { background: #fff; color: #1f2a2a; border-color: #d9d4cb; }
+.site { color-scheme: light; background: #f3f6f2; color: #1c2a24; }
+.site .input { background: #fff; color: #1c2a24; border-color: #c4cec3; }
 .site .label { color: #4b5550; }
 .site h1, .site h2, .site h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
 .site-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: 999px; padding: .7rem 1.4rem; font-weight: 600; color: #fff; background: var(--site); transition: filter .15s; }
 .site-btn:hover { filter: brightness(1.08); }
 .site-btn-ghost { display: inline-flex; align-items: center; border-radius: 999px; padding: .65rem 1.3rem; font-weight: 600; color: var(--site); background: #fff; border: 1.5px solid color-mix(in srgb, var(--site) 35%, transparent); }
-.site-card { background: #fff; border-radius: 1.25rem; border: 1px solid #e7e3da; }
+.site-card { background: #fff; border-radius: 1rem; border: 1px solid #dce3da; }
 
 /* Site sport santé : toujours en clair, gros contrastes (public âgé ou fatigué) */
 .apa .input { background: #fff; color: #17302b; border-color: #b9cbc5; font-size: 1rem; min-height: 2.9rem; }

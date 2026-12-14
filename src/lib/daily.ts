@@ -100,6 +100,45 @@ export async function runDaily() {
   }
   } catch (e) { console.error("daily étape 9", e); }
 
+  // 9 bis. suivi des personnes (mêmes réglages que les relances) : après un essai, carte presque finie,
+  // certificat bientôt périmé, contacts du forum sans adhésion. Chaque message ne part qu'une fois.
+  try {
+  const a = await getAsso();
+  out.suivi = 0;
+  if (a.autoReminders) {
+    const sign = `\n\nÀ bientôt,\n${a.name}`;
+    const send = async (key: string, to: string | null | undefined, subject: string, text: string) => { if (to && (await once(key, () => sendMail({ to, replyTo: a.email || null, subject: `${a.name} : ${subject}`, text: text + sign })))) out.suivi++; };
+    // a. le lendemain d'un cours d'essai, sans adhésion : invitation à adhérer
+    const trials = await db.rsvp.findMany({ where: { answer: "OUI", session: { end: { gte: new Date(+now - 48 * 3600e3), lte: new Date(+now - 12 * 3600e3) }, status: "PREVUE", group: { enrollments: { some: { status: "ESSAI" } } } } }, include: { member: { include: { memberships: { select: { seasonId: true } }, enrollments: { select: { groupId: true, status: true } } } }, session: { include: { group: { select: { id: true, name: true, seasonId: true } } } } } });
+    for (const r of trials) {
+      const g = r.session.group; if (!g) continue;
+      if (!r.member.enrollments.some((e) => e.groupId === g.id && e.status === "ESSAI") || r.member.memberships.some((x) => x.seasonId === g.seasonId)) continue;
+      await send(`essai-suivi:${r.memberId}:${g.id}`, r.member.email, "votre cours d'essai", `Bonjour ${r.member.firstName},\n\nMerci d'être venu(e) au cours ${g.name}. Nous espérons qu'il vous a plu !\nPour continuer, l'adhésion se fait en ligne en quelques minutes : ${baseUrl()}/adhesion\nUne question sur les cours ou les tarifs ? Répondez simplement à ce message.`);
+    }
+    // b. carte de séances : plus qu'une séance
+    for (const c of await db.sessionCard.findMany({ where: { status: "ACTIVE" }, include: { member: { select: { firstName: true, email: true } } } })) {
+      const left = c.total - c.used;
+      if (left <= 1) await send(`carte:${c.id}:${left}`, c.member.email, left ? "plus qu'une séance sur votre carte" : "votre carte de séances est terminée", `Bonjour ${c.member.firstName},\n\n${left ? "Il vous reste une séance" : "Vous avez utilisé toutes les séances"} sur votre ${c.label}.\nPour en reprendre une, adressez-vous à l'intervenant(e) au prochain cours ou répondez à ce message.`);
+    }
+    // c. certificat ou attestation de santé qui expire dans le mois (adhérents de la saison en cours)
+    const years = Number(a.healthYears) || 3;
+    const season = await db.season.findFirst({ where: { start: { lte: now }, end: { gte: now } } });
+    if (season) {
+      const limit = new Date(+now - years * 365 * 864e5 + 30 * 864e5);
+      for (const m of await db.member.findMany({ where: { archived: false, clientId: null, healthDocAt: { lt: limit }, memberships: { some: { seasonId: season.id, status: "VALIDEE" } } }, select: { id: true, firstName: true, email: true } }))
+        await send(`sante:${m.id}:${season.id}`, m.email, "votre certificat ou attestation de santé", `Bonjour ${m.firstName},\n\nVotre certificat médical (ou attestation de santé) arrive en fin de validité. Merci de nous en remettre un nouveau, ou de remplir l'attestation depuis votre espace : ${baseUrl()}/espace`);
+    }
+    // d. contacts pris au forum des associations, 15 jours après, s'ils n'ont pas adhéré
+    for (const r of await db.eventRegistration.findMany({ where: { volunteer: false, email: { not: null }, event: { kind: "FORUM", end: { lte: new Date(+now - 15 * 864e5), gte: new Date(+now - 60 * 864e5) } } }, include: { event: { select: { title: true } } } })) {
+      if (await db.member.findFirst({ where: { email: r.email!, memberships: { some: {} } }, select: { id: true } })) continue;
+      await send(`forum:${r.id}`, r.email, "suite à notre rencontre au forum", `Bonjour,\n\nVous êtes passé(e) à notre stand au ${r.event.title}. Le premier cours est offert : réservez votre séance d'essai ici : ${baseUrl()}/essai\nEt pour adhérer directement : ${baseUrl()}/adhesion`);
+    }
+  }
+  // e. matériel prêté non rendu à la date prévue : rappel au bureau
+  for (const x of await db.equipment.findMany({ where: { status: "CONFIE", dueBack: { lt: now } }, include: { holder: { select: { name: true } } } }))
+    await once(`materiel:${x.id}:${x.dueBack!.toISOString().slice(0, 10)}`, () => notify(admins, { type: "TASK", title: `Matériel à récupérer : ${x.quantity} × ${x.name}`, body: `Chez ${x.holder?.name ?? x.holderName}, retour prévu le ${longDate(x.dueBack!)}`, link: "/gestion/materiel?f=CONFIE" }));
+  } catch (e) { console.error("daily étape 9 bis", e); }
+
   // 10 bis. échéancier de la vie associative : rappel 30 et 7 jours avant, puis le jour même
   try {
   for (const dl of await db.deadline.findMany({ where: { doneAt: null, dueDate: { lte: new Date(+now + 30 * 864e5) } } })) {

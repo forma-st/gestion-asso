@@ -20,7 +20,7 @@ export function Fold({ id, title, summary, actions, children, defaultOpen = fals
         </button>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>
-      {shown && <div id={`fold-${id}`}>{children}</div>}
+      {shown && <div id={`fold-${id}`} className={card ? "fold-body" : undefined}>{children}</div>}
     </section>
   );
 }

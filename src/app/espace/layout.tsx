@@ -16,7 +16,7 @@ export default async function EspaceLayout({ children }: { children: React.React
     <div className="min-h-screen pb-24" style={{ ["--site" as string]: a.siteColor }}>
       <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-[color:var(--page-bg)]/90 px-4 py-3 backdrop-blur">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/api/logo?mark" alt="" className="h-8 w-8 rounded-lg" />
+        <img src="/api/logo?mark" alt="" className="h-8 w-8" />
         <b className="truncate">{a.shortName || a.name}</b>
         {u.role !== "ADHERENT" && <Link href="/gestion" className="ml-auto rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">Gestion</Link>}
       </header>

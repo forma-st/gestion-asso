@@ -56,7 +56,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     ...(lr && lr.threshold && lr.ratio >= 0.8 ? [{ k: "lr", href: "/gestion/factures", text: `Recettes lucratives : ${Math.round(lr.ratio * 100)} % du seuil de franchise`, tone: lr.ratio >= 1 ? "rose" : "amber" }] : []),
     ...(waiting ? [{ k: "w", href: "/gestion/groupes", text: `${waiting} personne(s) en liste d'attente`, tone: "sky" }] : []),
   ];
-  const tones: Record<string, string> = { rose: "border-rose-600 text-rose-800", amber: "border-amber-500 text-amber-900", sky: "border-slate-400 text-slate-800" };
+  const tones: Record<string, string> = { rose: "bg-rose-600", amber: "bg-amber-500", sky: "bg-slate-400" };
+  alerts.sort((x, y) => ["rose", "amber", "sky"].indexOf(x.tone) - ["rose", "amber", "sky"].indexOf(y.tone)); // l'urgent d'abord
   const weekEvents = events.filter((e) => e.start >= weekFrom && e.start < weekTo);
   const nextSessions = sessions.filter((s) => s.end >= now && s.status !== "ANNULEE").slice(0, 4);
   const dayLabel = (k: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "short", timeZone: "UTC" }).format(new Date(`${k}T12:00:00Z`)).replace(".", "");
@@ -75,8 +76,21 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <p className="text-sm first-letter:uppercase text-slate-500">{longDate(now)}{season ? <>, saison {season.label}</> : null}</p>
           <h1 className="mt-1 text-3xl md:text-[2.4rem] md:leading-tight">Bonjour {me.name.split(" ")[0]}</h1>
         </div>
-        {admin && <div className="flex flex-wrap gap-2"><Link href="/gestion/adherents/nouveau" className="btn-primary"><Icon name="plus" className="h-4 w-4" />Nouvel adhérent</Link><Link href="/gestion/compta" className="btn-secondary">Saisir une dépense</Link><Link href="/gestion/messages" className="btn-secondary">Écrire une annonce</Link></div>}
+        {admin && <div className="flex items-center gap-2"><Link href="/gestion/adherents/nouveau" className="btn-primary"><Icon name="plus" className="h-4 w-4" />Nouvel adhérent</Link><Link href="/gestion/compta" className="btn-secondary hidden sm:inline-flex">Saisir une dépense</Link><Link href="/gestion/messages" className="btn-secondary hidden sm:inline-flex">Écrire une annonce</Link>
+          {/* sur téléphone, les actions secondaires passent dans un menu pour laisser la semaine visible */}
+          <details className="relative sm:hidden"><summary className="btn-secondary cursor-pointer" aria-label="Autres actions">Plus</summary><div className="absolute right-0 z-20 mt-1 w-52 rounded-xl border border-slate-200 bg-white p-1 shadow-lg"><Link href="/gestion/compta" className="block rounded-lg px-3 py-2.5 text-sm hover:bg-slate-50">Saisir une dépense</Link><Link href="/gestion/messages" className="block rounded-lg px-3 py-2.5 text-sm hover:bg-slate-50">Écrire une annonce</Link></div></details></div>}
       </header>
+
+      {alerts.length > 0 && (
+        <section aria-labelledby="a-traiter" className="card overflow-hidden">
+          <h2 id="a-traiter" className="border-b border-slate-200 px-5 py-3 text-lg">À traiter <span className="ml-1 font-sans text-sm font-normal text-slate-500">{alerts.length}</span></h2>
+          <ul className="divide-y divide-slate-100">{alerts.map((x) => <li key={x.k}><Link href={x.href} className="flex items-center gap-3 px-5 py-3 text-[15px] hover:bg-slate-50">
+            <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${tones[x.tone]}`} />
+            <span className="flex-1">{x.text}</span>
+            {x.tone === "rose" && <span className="badge bg-rose-50 text-rose-700">Urgent</span>}
+            <Icon name="chevronRight" className="h-4 w-4 shrink-0 text-slate-400" /></Link></li>)}</ul>
+        </section>
+      )}
 
       <section aria-labelledby="semaine" className="card overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3"><h2 id="semaine" className="text-lg">La semaine</h2><Link href="/gestion/planning" className="text-sm font-semibold text-link-600 hover:underline">Planning complet</Link></div>
@@ -115,12 +129,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {stats.map(([v, l, h]) => <li key={l}><Link href={h} className="group block border-l-2 border-slate-300 pl-3 hover:border-brand-600"><span className="block font-display text-2xl font-semibold tabular-nums">{v}</span><span className="block text-sm text-slate-600 group-hover:text-slate-900">{l}</span></Link></li>)}
       </ul>
 
-      {alerts.length > 0 && (
-        <section aria-labelledby="a-traiter">
-          <h2 id="a-traiter" className="mb-3 text-lg">À traiter</h2>
-          <ul className="grid gap-2 sm:grid-cols-2">{alerts.map((x) => <li key={x.k}><Link href={x.href} className={`flex h-full items-center gap-3 rounded-lg border-l-4 bg-white px-4 py-2.5 text-sm ring-1 ring-slate-200 hover:ring-slate-300 ${tones[x.tone]}`}><span className="flex-1">{x.tone === "rose" && <b className="mr-1.5">Urgent :</b>}{x.tone === "amber" && <b className="mr-1.5">Bientôt :</b>}{x.text}</span><Icon name="chevronRight" className="h-4 w-4 shrink-0 opacity-60" /></Link></li>)}</ul>
-        </section>
-      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Prochaines séances" actions={<Link href="/pointage" className="text-sm font-semibold text-link-600 hover:underline">Pointer</Link>}>

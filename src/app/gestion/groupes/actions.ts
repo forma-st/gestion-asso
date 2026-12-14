@@ -108,10 +108,15 @@ export async function restoreSession(sessionId: string) {
 }
 
 export async function setReplacement(sessionId: string, _: Res, f: FormData): Promise<Res> {
-  await requireSessionManager(sessionId);
-  await db.session.update({ where: { id: sessionId }, data: { replacement: s(f, "replacement", 120), note: s(f, "note", 300) } });
+  const me = await requireSessionManager(sessionId);
+  const before = await db.session.findUniqueOrThrow({ where: { id: sessionId }, include: { group: { include: { enrollments: { where: { status: { in: ["ACTIF", "ESSAI"] } }, include: { member: { select: { user: { select: { id: true } } } } } } } } } });
+  const replacement = s(f, "replacement", 120);
+  await db.session.update({ where: { id: sessionId }, data: { replacement, note: s(f, "note", 300) } });
+  // les inscrits sont prévenus du changement d'intervenant (notification dans leur espace)
+  if (replacement && replacement !== before.replacement && before.group && before.start > new Date())
+    await notify(before.group.enrollments.map((e) => e.member.user?.id), { type: "EVENT", title: `${before.group.name} du ${date(before.start)} : cours assuré par ${replacement}`, body: s(f, "note", 300) ?? undefined, link: "/espace" }, me?.id);
   revalidatePath("/gestion/planning");
-  return { ok: "Enregistré." };
+  return { ok: replacement ? "Remplacement enregistré, inscrits prévenus." : "Enregistré." };
 }
 
 /** Séance ponctuelle (stage, atelier, cours de rattrapage). */

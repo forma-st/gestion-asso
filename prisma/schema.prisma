@@ -38,6 +38,7 @@ model User {
   bic            String?
   createdAt      DateTime  @default(now())
   groupsLed      Group[]   @relation("Intervenant")
+  equipment      Equipment[] @relation("EquipmentHolder")
   notifications  Notification[]
   loginEvents    LoginEvent[]
   messages       Message[]
@@ -243,6 +244,7 @@ model Facility {
   active       Boolean     @default(true)
   groups       Group[]
   agreements   Agreement[]
+  equipment    Equipment[]
   createdAt    DateTime    @default(now())
 }
 
@@ -859,4 +861,42 @@ model Credential {
   createdAt DateTime  @default(now())
   @@index([userId])
   @@index([expiresAt])
+}
+
+/// Matériel de l'association (tapis, briques, sono…) : où il est rangé, à qui il est confié, son historique.
+model Equipment {
+  id          String    @id @default(cuid())
+  name        String    // Tapis 183 × 61 cm
+  category    String    @default("AUTRE") // TAPIS | ACCESSOIRE | SONO | MOBILIER | INFORMATIQUE | AUTRE
+  quantity    Int       @default(1)
+  purchasedAt DateTime?
+  unitPrice   Float?    // prix d'achat unitaire (valeur de l'inventaire)
+  supplier    String?
+  facilityId  String?   // lieu de rangement
+  facility    Facility? @relation(fields: [facilityId], references: [id], onDelete: SetNull)
+  holderId    String?   // intervenant ou membre du bureau à qui il est confié
+  holder      User?     @relation("EquipmentHolder", fields: [holderId], references: [id], onDelete: SetNull)
+  holderName  String?   // ou une personne / structure extérieure (prêt)
+  dueBack     DateTime? // date de retour prévue (prêt)
+  status      String    @default("DISPONIBLE") // DISPONIBLE | CONFIE | REPARATION | REFORME
+  notes       String?
+  entryId     String?   // dépense comptable de l'achat
+  createdAt   DateTime  @default(now())
+  moves       EquipmentMove[]
+
+  @@index([holderId])
+  @@index([status])
+}
+
+model EquipmentMove {
+  id          String    @id @default(cuid())
+  equipmentId String
+  equipment   Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  at          DateTime  @default(now())
+  action      String    // ACHAT | CONFIE | RETOUR | RANGE | REPARATION | REFORME | SCINDE
+  quantity    Int?
+  detail      String?   // « à Claire Landon », « rangé au Dojo municipal »…
+  byName      String?
+
+  @@index([equipmentId, at])
 }
