@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { currentSeason } from "@/lib/association";
 import { date } from "@/lib/format";
+import { csvCell } from "@/lib/csv";
 
 /** Export CSV (Excel) du fichier des adhérents de la saison. */
 export async function GET(req: Request) {
@@ -14,7 +15,7 @@ export async function GET(req: Request) {
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     include: { memberships: { where: { seasonId: season?.id }, select: { status: true, total: true, discount: true } }, enrollments: { where: { group: { seasonId: season?.id }, status: "ACTIF" }, include: { group: { select: { name: true } } } } },
   });
-  const esc = (v: unknown) => { const s = v == null ? "" : String(v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const esc = csvCell;
   const head = ["Nom", "Prénom", "E-mail", "Téléphone", "Naissance", "Adresse", "CP", "Ville", "Cours", "Adhésion", "Montant", "Certificat", "Droit image", "Urgence", "Tél. urgence"];
   const rows = members.map((m) => [m.lastName, m.firstName, m.email, m.phone, m.birthDate ? date(m.birthDate) : "", m.address, m.postalCode, m.city, m.enrollments.map((e) => e.group.name).join(", "), m.memberships[0]?.status ?? "", m.memberships[0] ? (m.memberships[0].total - m.memberships[0].discount).toFixed(2).replace(".", ",") : "", m.healthDocAt ? date(m.healthDocAt) : "", m.imageConsent ? "oui" : "non", m.emergencyName, m.emergencyPhone]);
   const csv = "﻿" + [head, ...rows].map((r) => r.map(esc).join(";")).join("\r\n");

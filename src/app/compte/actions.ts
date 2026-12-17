@@ -15,6 +15,8 @@ async function requireUser() { const u = await currentUser(); if (!u) redirect("
 
 export async function changePassword(_: Res, f: FormData): Promise<Res> {
   const u = await requireUser();
+  const rl = await rateLimit(`pw:${u.id}`, 10, 15 * 60e3); // pas d'essais en rafale depuis une session volée
+  if (!rl.ok) return { error: tooMany(rl.retryAfter) };
   if (!(await bcrypt.compare(s(f, "current"), u.passwordHash ?? ""))) return { error: "Mot de passe actuel incorrect." };
   const next = s(f, "next");
   const weak = passwordProblem(next, u.email);
@@ -62,6 +64,8 @@ export async function confirmTwoFactor(code: string): Promise<{ codes: string[] 
 
 export async function disableTwoFactor(_: Res, f: FormData): Promise<Res> {
   const u = await requireUser();
+  const rl = await rateLimit(`pw:${u.id}`, 10, 15 * 60e3);
+  if (!rl.ok) return { error: tooMany(rl.retryAfter) };
   if (!(await bcrypt.compare(s(f, "password"), u.passwordHash ?? ""))) return { error: "Mot de passe incorrect." };
   await db.user.update({ where: { id: u.id }, data: { totpEnabled: false, totpSecret: null, recoveryCodes: null } });
   revalidatePath("/espace/profil");

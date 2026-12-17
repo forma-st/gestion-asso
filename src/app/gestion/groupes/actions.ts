@@ -3,13 +3,14 @@ import { releaseCancelledSessions } from "@/lib/gifts";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { canMark } from "@/lib/pointage";
 import { requireAdmin, requireGroupManager, requireSessionManager, requireStaff } from "@/lib/auth";
 import { bool, dayOk, hmOk, num, s } from "@/lib/forms";
 import { date, fromParis, time } from "@/lib/format";
 import { generateSessions } from "@/lib/sessions";
 import { notify } from "@/lib/notify";
 import { applyCard } from "@/lib/cards";
-import { sendMail } from "@/lib/mail";
+import { sendMails } from "@/lib/mail";
 import { getAsso } from "@/lib/association";
 import { syncGroupChannel } from "@/lib/channels";
 
@@ -58,7 +59,7 @@ export async function regenerate(id: string) {
 
 /** Inscription rapide de plusieurs adhérents à un cours. */
 export async function addToGroup(groupId: string, _: Res, f: FormData): Promise<Res> {
-  await requireGroupManager(groupId);
+  await requireAdmin(); // choisir parmi toutes les fiches : réservé au bureau (un intervenant ne voit que ses inscrits)
   const ids = f.getAll("memberId").map(String).filter(Boolean);
   if (!ids.length) return { error: "Choisissez un adhérent." };
   for (const memberId of ids) await db.enrollment.upsert({ where: { memberId_groupId: { memberId, groupId } }, update: { status: s(f, "status") ?? "ACTIF" }, create: { memberId, groupId, status: s(f, "status") ?? "ACTIF" } });
@@ -92,7 +93,7 @@ export async function cancelSession(sessionId: string, _: Res, f: FormData): Pro
   const a = await getAsso();
   const label = `${se.group?.name ?? "Séance"} du ${date(se.start)} à ${time(se.start)}`;
   await notify(se.group?.enrollments.map((e) => e.member.user?.id) ?? [], { type: "EVENT", title: `Séance annulée : ${label}`, body: reason, link: "/espace" }, me.id);
-  if (bool(f, "mail")) for (const e of se.group?.enrollments ?? []) if (e.member.email) await sendMail({ to: e.member.email, subject: `Annulation : ${label}`, text: `Bonjour ${e.member.firstName},\n\nLa séance ${label} est annulée.${reason ? `\n${reason}` : ""}\n\nÀ bientôt,\n${a.name}` });
+  if (bool(f, "mail")) await sendMails((se.group?.enrollments ?? []).filter((e) => e.member.email).map((e) => ({ to: e.member.email!, subject: `Annulation : ${label}`, text: `Bonjour ${e.member.firstName},\n\nLa séance ${label} est annulée.${reason ? `\n${reason}` : ""}\n\nÀ bientôt,\n${a.name}` })));
   if (se.groupId) {
     const ch = await db.channel.findUnique({ where: { groupId: se.groupId } });
     if (ch) await db.message.create({ data: { channelId: ch.id, userId: me.id, body: `❌ Séance annulée : ${label}${reason ? ` — ${reason}` : ""}` } });
@@ -133,6 +134,8 @@ export async function addSession(_: Res, f: FormData): Promise<Res> {
 /** Pointage depuis le navigateur (en ligne) — la version hors ligne passe par /api/pointage. */
 export async function markAttendance(sessionId: string, memberId: string, present: boolean) {
   const me = await requireSessionManager(sessionId);
+  if (!(await canMark(sessionId, memberId))) return;
   await db.attendance.upsert({ where: { sessionId_memberId: { sessionId, memberId } }, update: { present, markedBy: me.name, markedAt: new Date() }, create: { sessionId, memberId, present, markedBy: me.name } });
   await applyCard(sessionId, memberId);
 }
+

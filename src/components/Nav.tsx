@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { ThemeSwitch } from "./ThemeSwitch";
+import { LogoutForm } from "@/components/LogoutForm";
 
 export type NavItem = { href: string; label: string; icon: string; badge?: number };
 export type NavGroup = { label: string; items: NavItem[] };
@@ -56,7 +57,7 @@ export function Nav({ groups, user, assoName }: { groups: NavGroup[]; user: { na
       <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold">{user.name}</div><div className="truncate text-xs text-slate-500">{role}</div></div>
       <ThemeSwitch cycle />
       <a href="/espace" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900" title="Mon espace adhérent" aria-label="Mon espace adhérent"><Icon name="user" className="h-[18px] w-[18px]" /></a>
-      <form action="/deconnexion" method="post"><button className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900" title="Se déconnecter" aria-label="Se déconnecter"><Icon name="logout" className="h-[18px] w-[18px]" /></button></form>
+      <LogoutForm><button className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900" title="Se déconnecter" aria-label="Se déconnecter"><Icon name="logout" className="h-[18px] w-[18px]" /></button></LogoutForm>
     </div>
   );
   const brand = (

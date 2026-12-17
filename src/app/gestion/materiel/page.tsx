@@ -119,7 +119,7 @@ export default async function Materiel({ searchParams }: { searchParams: Promise
           <div className="border-t border-slate-100 p-5">
             <ActionForm action={saveEquipment.bind(null, null)} submit="Ajouter" reset>
               <Fields facilities={facilities} />
-              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm"><label className="flex items-center gap-2"><input type="checkbox" name="expense" /> Passer l&apos;achat en dépense (compte 606, petit matériel)</label><select name="method" className="input max-w-[11rem]"><option value="VIREMENT">payé par virement</option><option value="CB">par carte</option><option value="CHEQUE">par chèque</option><option value="ESPECES">en espèces</option></select></div>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm"><label className="flex items-center gap-2"><input type="checkbox" name="expense" /> Passer l&apos;achat en dépense (compte 606, petit matériel)</label><select name="method" aria-label="Moyen de paiement" className="input max-w-[11rem]"><option value="VIREMENT">payé par virement</option><option value="CB">par carte</option><option value="CHEQUE">par chèque</option><option value="ESPECES">en espèces</option></select></div>
             </ActionForm>
           </div>
         </details>

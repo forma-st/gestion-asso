@@ -23,7 +23,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const me = await requireStaff();
   const { id } = await params;
   const m = await db.member.findUnique({ where: { id }, include: {
-    user: true,
+    user: { select: { id: true, passwordHash: true, lastLoginAt: true } }, // jamais le secret 2FA ni plus que nécessaire
     client: { select: { id: true, name: true } },
     memberships: { orderBy: { createdAt: "desc" }, include: { season: true, payments: { orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }] } } },
     enrollments: { include: { group: { include: { season: true } } }, orderBy: { createdAt: "desc" } },
@@ -56,7 +56,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
       <div className="grid gap-4 sm:grid-cols-4">
         <div className="card p-4"><div className="text-xs text-slate-500">Adhésion {season?.label}</div><div className="mt-1">{(() => { const ms = m.memberships.find((x) => x.seasonId === season?.id && x.status !== "ANNULEE"); return ms ? <Badge className={MEMBERSHIP_STATUSES[ms.status].color}>{MEMBERSHIP_STATUSES[ms.status].label}</Badge> : <span className="text-sm text-rose-600">non adhérent</span>; })()}</div></div>
         <div className="card p-4"><div className="text-xs text-slate-500">Présences (12 mois)</div><div className="mt-1 text-xl font-semibold">{present}<span className="text-sm font-normal text-slate-500"> / {m.attendances.length} pointées</span></div></div>
-        <div className="card p-4"><div className="text-xs text-slate-500">Document santé</div><div className={`mt-1 text-sm font-medium ${healthOld ? "text-amber-700" : "text-emerald-700"}`}>{m.healthDocAt ? date(m.healthDocAt) : "manquant"}{m.healthDocUrl && <>, <a href={m.healthDocUrl} target="_blank" className="text-link-600 hover:underline">voir</a></>}</div></div>
+        <div className="card p-4"><div className="text-xs text-slate-500">Document santé</div><div className={`mt-1 text-sm font-medium ${healthOld ? "text-amber-700" : "text-emerald-700"}`}>{m.healthDocAt ? date(m.healthDocAt) : "manquant"}{m.healthDocUrl && <>, <a href={`/api/fichiers/prive/sante/${m.id}`} target="_blank" rel="noopener" className="text-link-600 hover:underline">voir</a></>}</div></div>
         <div className="card p-4"><div className="text-xs text-slate-500">Compte en ligne</div><div className="mt-1 text-sm">{m.user?.passwordHash ? <span className="text-emerald-700">✓ activé{m.user.lastLoginAt ? `, vu ${date(m.user.lastLoginAt)}` : ""}</span> : m.user ? "invitation envoyée" : "aucun"}</div>
           {admin && !m.user?.passwordHash && m.email && <form action={inviteMember.bind(null, m.id)}><button className="mt-1 text-xs text-link-600 hover:underline">{m.user ? "Renvoyer l'invitation" : "Inviter dans l'espace adhérent"}</button></form>}</div>
       </div>
@@ -74,7 +74,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
                 {c.uses.length > 0 && <p className="mt-2 text-xs text-slate-500">Décomptées : {c.uses.map((u) => `${date(u.session.start)}${u.session.group ? ` (${u.session.group.name})` : ""}`).join(", ")}</p>}
               </div>))}</div> : <p className="text-sm text-slate-500">Pas de carte en cours.</p>}
             <p className="mt-2 text-xs text-slate-500">Chaque présence pointée décompte une séance, sauf pour un cours suivi à l&apos;année. Retirer une présence recrédite la carte.</p>
-            {admin && cardFormulas.length > 0 && <ActionForm action={addCard.bind(null, m.id)} submit={m.cards.length ? "Ajouter une nouvelle carte" : "Passer à la carte"} small className="mt-3 flex flex-wrap items-end gap-2"><select name="formulaId" className="input max-w-xs">{cardFormulas.map((f) => <option key={f.id} value={f.id}>{f.label} ({f.sessions} séances), {eur(f.price)}</option>)}</select></ActionForm>}
+            {admin && cardFormulas.length > 0 && <ActionForm action={addCard.bind(null, m.id)} submit={m.cards.length ? "Ajouter une nouvelle carte" : "Passer à la carte"} small className="mt-3 flex flex-wrap items-end gap-2"><select name="formulaId" aria-label="Formule de carte" className="input max-w-xs">{cardFormulas.map((f) => <option key={f.id} value={f.id}>{f.label} ({f.sessions} séances), {eur(f.price)}</option>)}</select></ActionForm>}
           </Card>
         );
       })()}
@@ -139,7 +139,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           ))}
           {!m.enrollments.length && <li className="py-2 text-slate-500">Inscrit(e) à aucun cours.</li>}
         </ul>
-        {season && <ActionForm action={enroll.bind(null, m.id)} submit="Ajouter" small reset className="mt-3 flex flex-wrap items-end gap-2"><select name="groupId" className="input max-w-xs"><option value="">Cours…</option>{seasons.flatMap((x) => x.groups.map((g) => <option key={g.id} value={g.id}>{x.label}, {g.name}</option>))}</select><select name="status" className="input max-w-[12rem]"><option value="ACTIF">inscrit</option><option value="ESSAI">cours d&apos;essai</option><option value="ATTENTE">liste d&apos;attente</option></select></ActionForm>}
+        {season && <ActionForm action={enroll.bind(null, m.id)} submit="Ajouter" small reset className="mt-3 flex flex-wrap items-end gap-2"><select name="groupId" aria-label="Cours" className="input max-w-xs"><option value="">Cours…</option>{seasons.flatMap((x) => x.groups.map((g) => <option key={g.id} value={g.id}>{x.label}, {g.name}</option>))}</select><select name="status" aria-label="Statut d'inscription" className="input max-w-[12rem]"><option value="ACTIF">inscrit</option><option value="ESSAI">cours d&apos;essai</option><option value="ATTENTE">liste d&apos;attente</option></select></ActionForm>}
       </Card>
 
       {admin && (

@@ -225,6 +225,7 @@ model Payment {
   @@index([batchId])
   @@index([token])
   @@index([membershipId])
+  @@index([dueDate])
 }
 
 // ---------------------------------------------------------------- lieux, cours, séances
@@ -289,6 +290,8 @@ model Group {
   contracts     BillingContract[]
   plans         SessionPlan[]
   createdAt     DateTime     @default(now())
+  @@index([seasonId])
+  @@index([intervenantId])
 }
 
 model Enrollment {
@@ -301,6 +304,7 @@ model Enrollment {
   createdAt DateTime @default(now())
 
   @@unique([memberId, groupId])
+  @@index([groupId, status])
 }
 
 model Closure {
@@ -343,6 +347,7 @@ model Rsvp {
   updatedAt DateTime @updatedAt
 
   @@unique([sessionId, memberId])
+  @@index([memberId])
 }
 
 /// Pointage de présence (peut être saisi hors ligne et synchronisé ensuite)
@@ -359,6 +364,7 @@ model Attendance {
   card      SessionCard? @relation(fields: [cardId], references: [id], onDelete: SetNull)
 
   @@unique([sessionId, memberId])
+  @@index([memberId])
 }
 
 /** Carte de séances (ex. 10 séances) : créée avec l'adhésion, décomptée à chaque présence pointée. */
@@ -448,6 +454,7 @@ model ChannelMember {
   muted      Boolean  @default(false)
 
   @@id([channelId, userId])
+  @@index([userId])
 }
 
 model Message {

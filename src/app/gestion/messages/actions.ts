@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { requireAdmin, requireMember } from "@/lib/auth";
 import { bool, s } from "@/lib/forms";
 import { notify } from "@/lib/notify";
-import { sendMail } from "@/lib/mail";
+import { sendMails } from "@/lib/mail";
 import { getAsso } from "@/lib/association";
 import { baseUrl } from "@/lib/urls";
 
@@ -34,7 +34,7 @@ export async function postMessage(channelId: string, _: Res, f: FormData): Promi
   if (bool(f, "email") && u.role !== "ADHERENT") {
     const a = await getAsso();
     const users = await db.user.findMany({ where: { id: { in: members.map((m) => m.userId) }, active: true, NOT: { id: u.id } }, select: { email: true } });
-    for (const x of users) await sendMail({ to: x.email, subject: `${a.shortName || a.name} · ${ch.name}`, text: `${body}\n\n— ${u.name}\n\nRépondre : ${baseUrl()}/espace/messages/${channelId}` });
+    await sendMails(users.map((x) => ({ to: x.email, subject: `${a.shortName || a.name} · ${ch.name}`, text: `${body}\n\n— ${u.name}\n\nRépondre : ${baseUrl()}/espace/messages/${channelId}` })));
   }
   revalidatePath(`/gestion/messages/${channelId}`);
   revalidatePath(`/espace/messages/${channelId}`);
@@ -50,6 +50,7 @@ export async function togglePin(messageId: string) {
   const u = await requireMember();
   if (u.role === "ADHERENT") return;
   const m = await db.message.findUniqueOrThrow({ where: { id: messageId } });
+  if (u.role !== "ADMIN" && !(await db.channelMember.findFirst({ where: { channelId: m.channelId, userId: u.id } }))) return; // seulement dans ses propres discussions
   await db.message.update({ where: { id: messageId }, data: { pinned: !m.pinned } });
   revalidatePath(`/gestion/messages/${m.channelId}`);
 }

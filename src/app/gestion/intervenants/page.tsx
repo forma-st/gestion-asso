@@ -33,7 +33,7 @@ export default async function Intervenants() {
                   <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm">
                     <span className="min-w-[14rem] flex-1"><b>{c.title}</b>{c.number && <span className="text-slate-500">, n° {c.number}</span>}<span className="block text-xs text-slate-500">{[CREDENTIALS[c.kind]?.label !== c.title && CREDENTIALS[c.kind]?.label, c.issuedAt && `obtenu le ${date(c.issuedAt)}`, c.expiresAt && `valable jusqu'au ${date(c.expiresAt)}`, c.amount != null && `${c.amount} €`, c.notes].filter(Boolean).join(", ")}</span></span>
                     {st && <Badge className={st === "expiré" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800"}>{st}</Badge>}
-                    {c.fileUrl && <a href={c.fileUrl} target="_blank" className="inline-flex min-h-11 items-center text-xs font-semibold text-link-600 hover:underline sm:min-h-0">Voir</a>}
+                    {c.fileUrl && <a href={`/api/fichiers/prive/justificatif/${c.id}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-xs font-semibold text-link-600 hover:underline sm:min-h-0">Voir</a>}
                     <form action={deleteCredential.bind(null, c.id)}><button className="inline-flex min-h-11 items-center text-xs text-slate-500 hover:text-rose-700 sm:min-h-0" data-confirm={`Supprimer « ${c.title} » ?`}>Supprimer</button></form>
                   </li>); })}
               </ul>

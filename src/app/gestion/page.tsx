@@ -21,6 +21,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const d0 = new Date(Date.UTC(tp.y, tp.m - 1, tp.d)); d0.setUTCDate(d0.getUTCDate() - ((d0.getUTCDay() || 7) - 1));
   const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(d0); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); });
   const weekFrom = fromParis(days[0]), weekTo = fromParis(new Date(Date.parse(days[6]) + 864e5).toISOString().slice(0, 10));
+  // tout part en même temps : une seule attente au lieu de trois
+  const adminExtras = admin ? Promise.all([
+    db.deadline.findMany({ where: { doneAt: null, dueDate: { lte: new Date(+now + 30 * 864e5) } }, orderBy: { dueDate: "asc" } }),
+    db.invoice.count({ where: { kind: "FACTURE", status: "EMISE", dueDate: { lt: now } } }),
+    db.payment.count({ where: { method: "PRELEVEMENT", paidAt: null, batchId: null, rejectedAt: null, dueDate: { lte: new Date(+now + 14 * 864e5) } } }),
+    db.invoice.count({ where: { status: "BROUILLON", contractId: { not: null } } }),
+    lucrativeRevenue(),
+  ]) : Promise.resolve([[], 0, 0, 0, null] as const);
   const [sessions, members, pending, paid, toDeposit, dueSoon, agreements, docs, healthMissing, events, waiting] = await Promise.all([
     db.session.findMany({ where: { start: { gte: weekFrom, lt: weekTo }, groupId: { not: null }, ...mine }, orderBy: { start: "asc" }, take: 60, include: { group: { include: { _count: { select: { enrollments: { where: { status: { in: ["ACTIF", "ESSAI"] } } } } } } }, rsvps: { select: { answer: true } }, _count: { select: { attendances: true } } } }),
     season ? db.membership.count({ where: { seasonId: season.id, status: "VALIDEE" } }) : 0,
@@ -34,13 +42,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     db.event.findMany({ where: { end: { gte: now } }, orderBy: { start: "asc" }, take: 3, include: { _count: { select: { registrations: true } } } }),
     db.enrollment.count({ where: { status: "ATTENTE", group: { season: { current: true }, ...(me.role === "INTERVENANT" ? { intervenantId: me.id } : {}) } } }),
   ]);
-  const soonDeadlines = admin ? await db.deadline.findMany({ where: { doneAt: null, dueDate: { lte: new Date(+now + 30 * 864e5) } }, orderBy: { dueDate: "asc" } }) : [];
-  const [lateInvoices, debitsToPrepare, draftInvoices, lr] = admin ? await Promise.all([
-    db.invoice.count({ where: { kind: "FACTURE", status: "EMISE", dueDate: { lt: now } } }),
-    db.payment.count({ where: { method: "PRELEVEMENT", paidAt: null, batchId: null, rejectedAt: null, dueDate: { lte: new Date(+now + 14 * 864e5) } } }),
-    db.invoice.count({ where: { status: "BROUILLON", contractId: { not: null } } }),
-    lucrativeRevenue(),
-  ]) : [0, 0, 0, null];
+  const [soonDeadlines, lateInvoices, debitsToPrepare, draftInvoices, lr] = await adminExtras;
   // agreements expirées depuis longtemps mais remplacées par une plus récente : on ne garde que la dernière par installation
   const lastAg = agreements.filter((g) => !agreements.some((o) => o.facilityId === g.facilityId && o.startDate > g.startDate));
   const alerts = [

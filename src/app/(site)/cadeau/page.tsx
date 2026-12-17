@@ -16,9 +16,9 @@ export default async function GiftShop({ searchParams }: { searchParams: Promise
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="text-4xl font-semibold">Offrir une séance de yoga</h1>
-      <p className="mt-2 text-[#6b7570]">Un moment pour soi, au jour choisi par la personne gâtée : elle réserve sa séance en ligne avec le code du bon.</p>
-      <div className="mt-8">{templates.length ? <BuyForm helloasso={await isHelloAssoConfigured()} initial={m} templates={templates.map((t) => ({ id: t.id, title: t.title, description: t.description, price: t.price, emoji: t.emoji, sessions: t.sessions, validityMonths: t.validityMonths, where: where(t.groupIds, t.mode) }))} /> : <p className="site-card p-6 text-[#6b7570]">Les bons cadeaux arrivent bientôt. Contactez-nous{a.email ? ` : ${a.email}` : ""}.</p>}</div>
-      <p className="mt-8 text-center text-sm text-[#6b7570]">Vous avez reçu un bon ? <Link href="/bon" className="font-semibold text-[var(--site)] underline">Choisissez votre séance</Link></p>
+      <p className="mt-2 text-[#5d6862]">Un moment pour soi, au jour choisi par la personne gâtée : elle réserve sa séance en ligne avec le code du bon.</p>
+      <div className="mt-8">{templates.length ? <BuyForm helloasso={await isHelloAssoConfigured()} initial={m} templates={templates.map((t) => ({ id: t.id, title: t.title, description: t.description, price: t.price, emoji: t.emoji, sessions: t.sessions, validityMonths: t.validityMonths, where: where(t.groupIds, t.mode) }))} /> : <p className="site-card p-6 text-[#5d6862]">Les bons cadeaux arrivent bientôt. Contactez-nous{a.email ? ` : ${a.email}` : ""}.</p>}</div>
+      <p className="mt-8 text-center text-sm text-[#5d6862]">Vous avez reçu un bon ? <Link href="/bon" className="font-semibold text-[var(--site)] underline">Choisissez votre séance</Link></p>
     </main>
   );
 }

@@ -7,7 +7,7 @@ import { requireAdmin, requireGroupManager, requireStaff } from "@/lib/auth";
 import { bool, dayOk, s } from "@/lib/forms";
 import { fromParis } from "@/lib/format";
 import { ensureMemberAccount, sendInvite } from "@/lib/accounts";
-import { storeFile } from "@/lib/storage";
+import { deleteStored, storeFile } from "@/lib/storage";
 
 export type Res = { error?: string; ok?: string } | null;
 
@@ -44,7 +44,7 @@ export async function saveMember(id: string | null, _: Res, f: FormData): Promis
   }
   const file = f.get("healthFile");
   if (file instanceof File && file.size) {
-    try { const url = await storeFile("sante", file); await db.member.update({ where: { id: memberId! }, data: { healthDocUrl: url, healthDocAt: d.healthDocAt ?? new Date() } }); }
+    try { const prev = (await db.member.findUnique({ where: { id: memberId! }, select: { healthDocUrl: true } }))?.healthDocUrl; const url = await storeFile("sante", file); await db.member.update({ where: { id: memberId! }, data: { healthDocUrl: url, healthDocAt: d.healthDocAt ?? new Date() } }); await deleteStored([prev]); }
     catch (e) { return { error: (e as Error).message }; }
   }
   revalidatePath("/gestion/adherents");
@@ -61,9 +61,11 @@ export async function archiveMember(id: string, archived: boolean) {
 /** Supprime définitivement une fiche (droit à l'effacement RGPD) : écritures comptables conservées, anonymisées. */
 export async function eraseMember(id: string) {
   await requireAdmin();
+  const old = await db.member.findUnique({ where: { id }, select: { healthDocUrl: true } });
   await db.payment.updateMany({ where: { memberId: id }, data: { memberId: null } });
   await db.user.deleteMany({ where: { memberId: id, role: "ADHERENT" } });
   await db.member.delete({ where: { id } });
+  await deleteStored([old?.healthDocUrl]); // le document de santé ne doit pas survivre à la fiche
   revalidatePath("/gestion/adherents");
   redirect("/gestion/adherents");
 }
@@ -78,7 +80,9 @@ export async function inviteMember(id: string): Promise<void> {
 export async function enroll(memberId: string, _: Res, f: FormData): Promise<Res> {
   const groupId = s(f, "groupId"); const status = s(f, "status") ?? "ACTIF";
   if (!groupId) return { error: "Choisissez un cours." };
-  await requireGroupManager(groupId);
+  const me = await requireGroupManager(groupId);
+  // un intervenant n'inscrit que des personnes qu'il suit déjà (sinon il accéderait à n'importe quelle fiche)
+  if (me.role !== "ADMIN" && !(await db.enrollment.findFirst({ where: { memberId, group: { intervenantId: me.id } }, select: { id: true } }))) return { error: "Seul le bureau peut inscrire cette personne." };
   const g = await db.group.findUnique({ where: { id: groupId }, include: { _count: { select: { enrollments: { where: { status: "ACTIF" } } } } } });
   if (!g) return { error: "Cours introuvable." };
   const full = g.capacity != null && g._count.enrollments >= g.capacity && status === "ACTIF";

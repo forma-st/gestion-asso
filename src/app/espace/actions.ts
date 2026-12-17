@@ -12,8 +12,33 @@ export async function answerRsvp(sessionId: string, answer: "OUI" | "NON") {
   if (!s || s.start < new Date() || s.status !== "PREVUE") return;
   const ok = s.groupId && (await db.enrollment.findFirst({ where: { groupId: s.groupId, memberId: u.memberId, status: { in: ["ACTIF", "ESSAI"] } } }));
   if (!ok) return;
+  const before = await db.rsvp.findUnique({ where: { sessionId_memberId: { sessionId, memberId: u.memberId } }, select: { answer: true } });
   await db.rsvp.upsert({ where: { sessionId_memberId: { sessionId, memberId: u.memberId } }, update: { answer }, create: { sessionId, memberId: u.memberId, answer } });
+  if (answer === "NON" && before?.answer !== "NON") await placeFreed(s.groupId!, sessionId, s.start, u.memberId).catch(() => {});
   revalidatePath("/espace");
+}
+
+/** Cours complet avec liste d'attente : quand un inscrit se désiste, l'intervenant et le bureau sont prévenus
+ *  qu'une place est libre pour cette séance, avec les personnes en attente à contacter. */
+async function placeFreed(groupId: string, sessionId: string, start: Date, memberId: string) {
+  const g = await db.group.findUnique({
+    where: { id: groupId },
+    select: { name: true, capacity: true, intervenantId: true, _count: { select: { enrollments: { where: { status: { in: ["ACTIF", "ESSAI"] } } } } }, enrollments: { where: { status: "ATTENTE" }, orderBy: { createdAt: "asc" }, take: 5, select: { member: { select: { firstName: true, lastName: true, phone: true } } } } },
+  });
+  if (!g?.capacity || g._count.enrollments < g.capacity || !g.enrollments.length) return;
+  const [who, admins] = await Promise.all([
+    db.member.findUnique({ where: { id: memberId }, select: { firstName: true, lastName: true } }),
+    db.user.findMany({ where: { role: "ADMIN", active: true }, select: { id: true } }),
+  ]);
+  const { notify } = await import("@/lib/notify");
+  const day = start.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" });
+  const waiting = g.enrollments.map((e) => `${e.member.firstName} ${e.member.lastName}${e.member.phone ? ` (${e.member.phone})` : ""}`).join(", ");
+  await notify([g.intervenantId, ...admins.map((a) => a.id)], {
+    type: "EVENT",
+    title: `Place libre : ${g.name}, ${day}`,
+    body: `${who ? `${who.firstName} ${who.lastName}` : "Un inscrit"} ne vient pas. En liste d'attente : ${waiting}.`,
+    link: `/pointage?s=${sessionId}`,
+  });
 }
 
 export type Res = { error?: string; ok?: string } | null;
@@ -27,8 +52,8 @@ export async function updateMyProfile(_: Res, f: FormData): Promise<Res> {
   await db.member.update({ where: { id: u.memberId }, data });
   const file = f.get("healthFile");
   if (file instanceof File && file.size) {
-    const { storeFile } = await import("@/lib/storage");
-    try { await db.member.update({ where: { id: u.memberId }, data: { healthDocUrl: await storeFile("sante", file), healthDocAt: new Date() } }); } catch (e) { return { error: (e as Error).message }; }
+    const { deleteStored, storeFile } = await import("@/lib/storage");
+    try { const prev = (await db.member.findUnique({ where: { id: u.memberId }, select: { healthDocUrl: true } }))?.healthDocUrl; await db.member.update({ where: { id: u.memberId }, data: { healthDocUrl: await storeFile("sante", file), healthDocAt: new Date() } }); await deleteStored([prev]); } catch (e) { return { error: (e as Error).message }; }
   }
   if (bool(f, "healthAttest")) await db.member.update({ where: { id: u.memberId }, data: { healthDocAt: new Date() } });
   revalidatePath("/espace/profil");

@@ -37,12 +37,12 @@ export function JoinForm({ origin = "", seasonId, formulas, groups, helloasso, c
       <section className="site-card space-y-4 p-6">
         <Step n={2} t="Formule et cours" />
         {([["ADHESION", "Adhésion"], ["COTISATION", "À l'année"], ["CARTE", "À la carte"], ["AUTRE", "Autres"]] as const).map(([k, t]) => { const fs = formulas.filter((f) => (k === "AUTRE" ? !["ADHESION", "COTISATION", "CARTE"].includes(f.kind) : f.kind === k)); return fs.length ? (
-          <div key={k} className="space-y-2"><p className="text-sm font-semibold text-[#6b7570]">{t}{k === "CARTE" && " : une séance décomptée à chaque venue, sur le cours de votre choix"}</p>
+          <div key={k} className="space-y-2"><p className="text-sm font-semibold text-[#5d6862]">{t}{k === "CARTE" && " : une séance décomptée à chaque venue, sur le cours de votre choix"}</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {fs.map((f) => (
             <label key={f.id} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition ${picked.includes(f.id) ? "border-[var(--site)] bg-[color-mix(in_srgb,var(--site)_6%,#fff)]" : "border-[#ece8e1]"}`}>
               <input type="checkbox" name="formula" value={f.id} checked={picked.includes(f.id)} onChange={() => toggle(f.id)} className="mt-1 accent-[var(--site)]" />
-              <span className="flex-1"><b>{f.label}</b>{f.reduced && <span className="ml-1 text-xs text-[#6b7570]">(sur justificatif)</span>}{f.description && <span className="block text-sm text-[#6b7570]">{f.description}</span>}</span>
+              <span className="flex-1"><b>{f.label}</b>{f.reduced && <span className="ml-1 text-xs text-[#5d6862]">(sur justificatif)</span>}{f.description && <span className="block text-sm text-[#5d6862]">{f.description}</span>}</span>
               <b style={{ color: "var(--site)" }}>{f.price.toFixed(2).replace(".", ",")} €</b>
             </label>
           ))}
@@ -62,8 +62,8 @@ export function JoinForm({ origin = "", seasonId, formulas, groups, helloasso, c
         <Step n={4} t="Règlement" />
         <div className="flex items-baseline justify-between rounded-2xl bg-[#f6f4ef] px-5 py-4"><span>Total</span><b className="text-3xl" style={{ color: "var(--site)" }}>{total.toFixed(2).replace(".", ",")} €</b></div>
         <div className="grid gap-2 sm:grid-cols-2">
-          {helloasso && <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 ${pay === "HELLOASSO" ? "border-[var(--site)]" : "border-[#ece8e1]"}`}><input type="radio" name="pay" value="HELLOASSO" checked={pay === "HELLOASSO"} onChange={() => setPay("HELLOASSO")} className="mt-1" /><span><b>Carte bancaire en ligne</b><span className="block text-sm text-[#6b7570]">Paiement sécurisé via HelloAsso, sans frais pour l&apos;association.</span></span></label>}
-          <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 ${pay === "SUR_PLACE" ? "border-[var(--site)]" : "border-[#ece8e1]"}`}><input type="radio" name="pay" value="SUR_PLACE" checked={pay === "SUR_PLACE"} onChange={() => setPay("SUR_PLACE")} className="mt-1" /><span><b>Au premier cours</b><span className="block text-sm text-[#6b7570]">Chèque(s), espèces, ANCV, virement.</span></span></label>
+          {helloasso && <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 ${pay === "HELLOASSO" ? "border-[var(--site)]" : "border-[#ece8e1]"}`}><input type="radio" name="pay" value="HELLOASSO" checked={pay === "HELLOASSO"} onChange={() => setPay("HELLOASSO")} className="mt-1" /><span><b>Carte bancaire en ligne</b><span className="block text-sm text-[#5d6862]">Paiement sécurisé via HelloAsso, sans frais pour l&apos;association.</span></span></label>}
+          <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 ${pay === "SUR_PLACE" ? "border-[var(--site)]" : "border-[#ece8e1]"}`}><input type="radio" name="pay" value="SUR_PLACE" checked={pay === "SUR_PLACE"} onChange={() => setPay("SUR_PLACE")} className="mt-1" /><span><b>Au premier cours</b><span className="block text-sm text-[#5d6862]">Chèque(s), espèces, ANCV, virement.</span></span></label>
         </div>
         {pay === "SUR_PLACE" && <div className="grid gap-3 sm:grid-cols-2"><label><span className="label">Je réglerai par</span><select name="payMethod" className="input"><option>chèque en 1 fois</option><option>3 chèques (encaissés oct., janv., avril)</option><option>espèces</option><option>virement</option><option>Chèques-Vacances / Coupon Sport</option></select></label><label className="flex items-center gap-2 text-sm"><input type="checkbox" name="passSport" /> J&apos;ai un code Pass&apos;Sport ({passSport} € déduits)</label></div>}
         {state?.error && <p role="alert" className="rounded-xl bg-[#fdecea] px-4 py-2 text-sm text-[#b42318]">{state.error}</p>}

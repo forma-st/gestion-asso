@@ -72,13 +72,46 @@ export async function deleteStored(urls: (string | null | undefined)[]) {
   }
 }
 
-/** Enregistre un fichier envoyé par formulaire (Blob en production, disque en local). 8 Mo max. */
+/** Dossiers de données personnelles sensibles : jamais servis directement, seulement via une route qui vérifie les droits. */
+export const SENSITIVE_FOLDERS = new Set(["sante", "intervenants"]);
+const MAGIC: [string, number[]][] = [["application/pdf", [0x25, 0x50, 0x44, 0x46]], ["image/jpeg", [0xff, 0xd8, 0xff]], ["image/png", [0x89, 0x50, 0x4e, 0x47]], ["image/webp", [0x52, 0x49, 0x46, 0x46]]];
+/** Type réel d'un fichier d'après ses premiers octets (PDF, JPEG, PNG, WebP), sinon null. */
+export function sniffType(b: Uint8Array) {
+  return MAGIC.find(([, sig]) => sig.every((x, i) => b[i] === x))?.[0] ?? null;
+}
+
+/** Enregistre un fichier envoyé par formulaire (Blob en production, disque en local). 8 Mo max.
+ *  Dossiers sensibles : PDF ou image uniquement, et stockage privé quand le Blob Store le permet. */
 export async function storeFile(folder: string, file: File) {
   if (file.size > 8_000_000) throw new Error("Fichier trop lourd (8 Mo maximum).");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const sensitive = SENSITIVE_FOLDERS.has(folder);
+  const sniffed = sniffType(bytes);
+  if (sensitive && !sniffed) throw new Error("Format non accepté : envoyez un PDF ou une photo (JPEG, PNG).");
   if (isBlobConfigured()) {
     const { put } = await import("@vercel/blob");
-    const b = await put(`${folder}/${safeName(file.name)}`, file, { access: "public", addRandomSuffix: true, token: blobToken() });
-    return b.url;
+    const opts = { addRandomSuffix: true, token: blobToken(), contentType: sniffed ?? (file.type || undefined) };
+    if (sensitive) {
+      try { return (await put(`${folder}/${safeName(file.name)}`, Buffer.from(bytes), { ...opts, access: "private" })).url; }
+      catch (e) { console.warn("Blob privé indisponible (Blob Store public ?), envoi en accès public :", (e as Error).message); }
+    }
+    return (await put(`${folder}/${safeName(file.name)}`, Buffer.from(bytes), { ...opts, access: "public" })).url;
   }
-  return saveLocal(folder, file.name, new Uint8Array(await file.arrayBuffer()));
+  return saveLocal(folder, file.name, bytes);
+}
+
+/** Lit un fichier sensible (local, Blob privé ou public) pour le servir après contrôle des droits. */
+export async function openSensitive(url: string): Promise<{ stream: ReadableStream<Uint8Array>; type: string } | null> {
+  if (url.startsWith(LOCAL_PREFIX)) {
+    const st = await openStream(url);
+    const ext = url.split(".").pop()?.toLowerCase();
+    return st ? { stream: st, type: ext === "pdf" ? "application/pdf" : ext === "png" ? "image/png" : ext === "jpg" || ext === "jpeg" ? "image/jpeg" : "application/octet-stream" } : null;
+  }
+  if (!/^https:\/\/[\w.-]+\.blob\.vercel-storage\.com\//.test(url)) return null;
+  const { get } = await import("@vercel/blob");
+  for (const access of ["private", "public"] as const) {
+    const r = await get(url, { access, token: blobToken() }).catch(() => null);
+    if (r && "stream" in r && r.stream) return { stream: r.stream as ReadableStream<Uint8Array>, type: r.blob?.contentType || "application/octet-stream" };
+  }
+  return null;
 }

@@ -50,3 +50,33 @@ export async function sendMail(m: { to: string; subject: string; text: string; r
   return { status, error };
 
 }
+
+type Mail = { to: string; subject: string; text: string; replyTo?: string | null };
+/**
+ * Envoi groupé (annonces, campagne de réinscription, relances, annulations) : jusqu'à 100 e-mails par appel Resend,
+ * au lieu d'un appel par personne. Respecte la limite de débit de Resend (nouvel essai après une pause en cas de 429).
+ */
+export async function sendMails(list: Mail[]): Promise<{ status: string; error: string | null }[]> {
+  const out: { status: string; error: string | null }[] = list.map((m) => (m.to.trim() ? { status: "SIMULE", error: null } : { status: "ERREUR", error: "Pas d'adresse e-mail." }));
+  if (!isMailConfigured()) return out;
+  const c = await getAsso();
+  const signature = [c.name, c.phone, c.website].filter(Boolean).join(" · ");
+  const idx = list.map((m, i) => (m.to.trim() ? i : -1)).filter((i) => i >= 0);
+  for (let k = 0; k < idx.length; k += 100) {
+    const part = idx.slice(k, k + 100);
+    const body = JSON.stringify(part.map((i) => ({ from: process.env.MAIL_FROM, to: [list[i].to.trim()], reply_to: list[i].replyTo || c.email || undefined, subject: list[i].subject, text: list[i].text, html: textToHtml(list[i].text, signature) })));
+    let res: Response | null = null, err = "";
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        res = await fetch("https://api.resend.com/emails/batch", { method: "POST", headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" }, body });
+        if (res.status !== 429) break;
+      } catch (e) { err = (e as Error).message; res = null; }
+      await new Promise((r) => setTimeout(r, 1100 * (attempt + 1)));
+    }
+    const ok = res?.ok ?? false;
+    if (!ok && res) err = `${res.status} ${(await res.text()).slice(0, 300)}`;
+    for (const i of part) out[i] = ok ? { status: "ENVOYE", error: null } : { status: "ERREUR", error: err.slice(0, 500) || "Envoi impossible." };
+    if (k + 100 < idx.length) await new Promise((r) => setTimeout(r, 600)); // ~2 appels par seconde maximum
+  }
+  return out;
+}

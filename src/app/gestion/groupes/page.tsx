@@ -24,7 +24,7 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
   const days = [...new Set(groups.map((g) => g.weekday))];
   return (
     <div className="max-w-6xl space-y-5">
-      <PageHeader title={sp.mine ? "Mes cours" : "Cours et groupes"} subtitle="Créneaux hebdomadaires : les séances de la saison sont créées automatiquement (hors vacances)." actions={<form className="flex gap-2"><select name="s" defaultValue={seasonId} className="input">{seasons.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select><button className="btn-secondary">Voir</button></form>} />
+      <PageHeader title={sp.mine ? "Mes cours" : "Cours et groupes"} subtitle="Créneaux hebdomadaires : les séances de la saison sont créées automatiquement (hors vacances)." actions={<form className="flex gap-2"><select name="s" aria-label="Saison" defaultValue={seasonId} className="input">{seasons.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select><button className="btn-secondary">Voir</button></form>} />
       {days.map((d) => (
         <section key={d}>
           <h2 className="mb-2 text-sm font-semibold text-slate-600">{WEEKDAYS[d]}</h2>

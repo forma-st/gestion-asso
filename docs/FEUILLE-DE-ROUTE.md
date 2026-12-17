@@ -39,7 +39,6 @@ Pour chaque idée : ce qui existe déjà, ce qui vient d'être ajouté et ce qui
 |---|---|---|
 | Paiement de la carte de séances en ligne et rechargement depuis l'espace adhérent | `addCard` (`src/app/gestion/adhesions/actions.ts`) ajoute déjà la carte à l'adhésion ; `createCheckout` (`src/lib/helloasso.ts`) gère le paiement | un bouton « Reprendre une carte » dans `src/app/espace/page.tsx` qui appelle `addCard` puis `createCheckout` sur le reste à payer |
 | Sondage ou vote en ligne | les canaux de messages (`Channel`, `Message`) et les notifications existent | un modèle `Poll` / `PollVote` relié à un canal, et l'affichage dans `ChannelView` |
-| Place libérée sur un cours complet, prévenir la liste d'attente | les réponses « absent » (`Rsvp` NON) et les inscriptions `ATTENTE` existent | à la réponse NON sur un cours complet, notifier la première personne en attente pour cette séance (`src/app/espace/actions.ts`) |
 | Dossier de subvention prérempli (CERFA 12156) | `src/lib/cerfa.ts` remplit déjà des CERFA ; `seasonStats` fournit les chiffres | un modèle de CERFA 12156 et le mapping des champs |
 | Lien du matériel avec les cours | `Equipment.facilityId` | indiquer sur la fiche de séance le matériel à apporter |
 
@@ -47,3 +46,20 @@ Pour chaque idée : ce qui existe déjà, ce qui vient d'être ajouté et ce qui
 
 - **Visuels Adobe Express** pour le flyer et l'affiche du forum : le connecteur Adobe est disponible, mais il faut l'accord du bureau pour envoyer le contenu (nom, cours, tarifs, contacts). Les PDF générés par l'application restent la référence.
 - **NotebookLM / Gemini** : pas d'intégration possible depuis l'application ; à utiliser à part si besoin.
+
+## Revue de décembre 2026 : sécurité, vitesse, accessibilité
+
+Fait :
+- Documents de santé et justificatifs des intervenants : stockage privé quand le Blob Store le permet, PDF ou image uniquement, servis par `/api/fichiers/prive/…` après contrôle (bureau, la personne elle-même, l'intervenant de ses cours). Effacement d'une fiche ou remplacement du document : l'ancien fichier est supprimé.
+- Un intervenant ne peut plus inscrire ni pointer une fiche quelconque (seulement ses inscrits, les invités avec bon cadeau et les adhérents de la saison en rattrapage).
+- Déconnexion : efface la copie hors ligne (pointage, espace adhérent) et prévient s'il reste des pointages non envoyés.
+- Export CSV protégé contre les formules ; limites d'essais sur le changement de mot de passe et la désactivation de la double vérification ; lien de réinitialisation limité par adresse et sans écraser une invitation en cours ; liens des documents en http(s) uniquement.
+- Vitesse : index sur les tables les plus lues, tableau de bord en une seule vague de requêtes, synchronisation du pointage sans requête par personne, e-mails groupés (100 par envoi), écrans de chargement.
+- Accessibilité : contrastes des textes secondaires relevés à 4,5:1, libellés sur les filtres et listes déroulantes.
+- Place libérée sur un cours complet : l'intervenant et le bureau sont prévenus, avec la liste d'attente.
+
+Restant, à prévoir :
+- Documents de santé déjà envoyés avant cette version : ils restent en accès public tant qu'ils ne sont pas renvoyés (un script de migration vers le stockage privé est à écrire si le Blob Store est privé).
+- Site public : rendu à chaque visite (la barre du haut lit la session) ; acceptable à cette échelle.
+- Limiteur de débit : lecture puis écriture, non atomique.
+

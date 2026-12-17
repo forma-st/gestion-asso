@@ -101,18 +101,18 @@ export default async function Home() {
             {events.map((e) => (
               <Link key={e.id} href={`/evenements/${e.id}`} className="site-card flex items-center gap-4 p-4 transition hover:-translate-y-0.5">
                 <div className="w-16 rounded-2xl py-2 text-center text-[#fff]" style={{ background: "var(--site)" }}><div className="text-xl font-semibold">{new Intl.DateTimeFormat("fr-FR", { day: "numeric", timeZone: "Europe/Paris" }).format(e.start)}</div><div className="text-xs uppercase">{new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "Europe/Paris" }).format(e.start)}</div></div>
-                <div className="min-w-0"><b>{e.title}</b><div className="text-sm capitalize text-[#6b7570]">{longDate(e.start)}, {time(e.start)}{e.location ? `, ${e.location}` : ""}</div></div>
+                <div className="min-w-0"><b>{e.title}</b><div className="text-sm capitalize text-[#5d6862]">{longDate(e.start)}, {time(e.start)}{e.location ? `, ${e.location}` : ""}</div></div>
               </Link>
             ))}
-            {!events.length && <p className="text-[#6b7570]">Pas d&apos;événement prévu pour le moment.</p>}
+            {!events.length && <p className="text-[#5d6862]">Pas d&apos;événement prévu pour le moment.</p>}
           </div>
-          {a.agendaPublic && <p className="mt-4 text-sm text-[#6b7570]"><a href={`${baseUrl().replace(/^https?:/, "webcal:")}/api/agenda/public.ics`} className="underline">Ajouter les cours et événements à mon agenda</a> (téléphone, Google Agenda, Outlook : mis à jour automatiquement).</p>}
+          {a.agendaPublic && <p className="mt-4 text-sm text-[#5d6862]"><a href={`${baseUrl().replace(/^https?:/, "webcal:")}/api/agenda/public.ics`} className="underline">Ajouter les cours et événements à mon agenda</a> (téléphone, Google Agenda, Outlook : mis à jour automatiquement).</p>}
         </div>
         <div>
           <h2 className="text-3xl font-semibold">Actualités</h2>
           <div className="mt-6 space-y-4">
-            {news.map((n) => <article key={n.id} className="site-card overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}{n.imageUrl && <img src={n.imageUrl} alt="" className="h-40 w-full object-cover" />}<div className="p-5"><div className="text-xs text-[#6b7570]">{longDate(n.date)}</div><h3 className="mt-1 font-semibold">{n.title}</h3><p className="mt-1 whitespace-pre-line text-sm text-[#4b5550]">{n.body}</p></div></article>)}
-            {!news.length && <p className="text-[#6b7570]">Bientôt des nouvelles !</p>}
+            {news.map((n) => <article key={n.id} className="site-card overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}{n.imageUrl && <img src={n.imageUrl} alt="" className="h-40 w-full object-cover" />}<div className="p-5"><div className="text-xs text-[#5d6862]">{longDate(n.date)}</div><h3 className="mt-1 font-semibold">{n.title}</h3><p className="mt-1 whitespace-pre-line text-sm text-[#4b5550]">{n.body}</p></div></article>)}
+            {!news.length && <p className="text-[#5d6862]">Bientôt des nouvelles !</p>}
           </div>
         </div>
       </section>

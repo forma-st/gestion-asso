@@ -42,7 +42,7 @@ export default async function GiftPage({ params }: { params: Promise<{ token: st
             <li key={b.id} className="flex flex-wrap items-center gap-3 text-sm">
               <span className={`badge ${BOOKING_STATUSES[b.status].color}`}>{BOOKING_STATUSES[b.status].label}</span>
               <span className="flex-1">{s ? <><b className="first-letter:uppercase">{longDate(s.start)} à {time(s.start)}</b>, {s.group?.name}{s.group?.facility ? `, ${s.group.facility.name}` : ""}</> : b.start ? <b className="first-letter:uppercase">{longDate(b.start)} à {time(b.start)}</b> : `Disponibilités envoyées : ${b.wishes}`}</span>
-              {(!b.start || b.start.getTime() - Date.now() > 24 * 3600e3) && <form action={cancelMyBooking.bind(null, g.token, b.id)}><button className="text-xs text-[#6b7570] underline">changer de séance</button></form>}
+              {(!b.start || b.start.getTime() - Date.now() > 24 * 3600e3) && <form action={cancelMyBooking.bind(null, g.token, b.id)}><button className="text-xs text-[#5d6862] underline">changer de séance</button></form>}
             </li>); })}</ul>
           {active.some((b) => b.status === "CONFIRME") && <p className="mt-3 text-sm text-[#1e6b4b]">✓ Votre place est réservée. Arrivez 10 minutes avant, en tenue souple : les tapis sont prêtés.</p>}
         </section>
@@ -50,7 +50,7 @@ export default async function GiftPage({ params }: { params: Promise<{ token: st
       {canBook && (
         <section className="site-card p-5 sm:p-6">
           <h2 className="text-xl font-semibold">{g.mode === "DEMANDE" ? "Proposez vos disponibilités" : "Choisissez votre séance"}</h2>
-          <p className="mt-1 mb-5 text-sm text-[#6b7570]">{g.mode === "DEMANDE" ? "Nous vous recontactons pour fixer le rendez-vous." : "Les séances affichées ont encore de la place."}{g.sessions > 1 ? ` Il reste ${left} séance(s) à réserver sur ce bon.` : ""}</p>
+          <p className="mt-1 mb-5 text-sm text-[#5d6862]">{g.mode === "DEMANDE" ? "Nous vous recontactons pour fixer le rendez-vous." : "Les séances affichées ont encore de la place."}{g.sessions > 1 ? ` Il reste ${left} séance(s) à réserver sur ce bon.` : ""}</p>
           <BookForm token={g.token} mode={g.mode} defaults={{ name: g.recipientName, email: g.recipientEmail ?? "" }}
             sessions={open.map((s) => ({ id: s.id, start: s.start.toISOString(), group: s.group!.name, color: s.group!.color, place: s.group!.facility?.name ?? "", with: s.group!.intervenant?.name.split(" ")[0] ?? "", left: s.group!.capacity != null ? s.group!.capacity - s.taken : null }))} />
         </section>

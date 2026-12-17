@@ -8,7 +8,7 @@ import { fromParis } from "@/lib/format";
 import { getAsso } from "@/lib/association";
 import { addPayment, linesFor, parseLines, refreshMembership, splitInstallments, nextReceiptNumber, type Line } from "@/lib/memberships";
 import { syncPaymentEntry } from "@/lib/ledger";
-import { sendMail } from "@/lib/mail";
+import { sendMails } from "@/lib/mail";
 import { baseUrl } from "@/lib/urls";
 import { syncGroupChannel } from "@/lib/channels";
 import { syncCards } from "@/lib/cards";
@@ -189,7 +189,8 @@ export async function proposeRenewals(seasonId: string, _: Res, f: FormData): Pr
   const a = await getAsso();
   const send = bool(f, "send");
   const olds = await db.membership.findMany({ where: { seasonId: prev.id, status: "VALIDEE", member: { archived: false, memberships: { none: { seasonId } } } }, include: { member: { include: { enrollments: { include: { group: true } } } } } });
-  let n = 0, mailed = 0;
+  let n = 0;
+  const outbox: { to: string; subject: string; text: string }[] = [];
   for (const o of olds) {
     const oldLines = JSON.parse(o.lines) as Line[];
     const fs = target.formulas.filter((fo) => oldLines.some((l) => l.label === fo.label));
@@ -204,10 +205,10 @@ export async function proposeRenewals(seasonId: string, _: Res, f: FormData): Pr
     }
     n++;
     if (send && o.member.email) {
-      const r = await sendMail({ to: o.member.email, subject: `${a.name} : votre réinscription ${target.label}`, text: `Bonjour ${o.member.firstName},\n\nLa saison ${target.label} se prépare ! Votre place est réservée dans vos cours habituels.\n\nConfirmez votre réinscription en un clic (et réglez en ligne ou au prochain cours) :\n${baseUrl()}/renouveler/${token}\n\nMontant proposé : ${total.toFixed(2).replace(".", ",")} €\n\nÀ très bientôt sur le tapis !\n${a.name}` });
-      if (r.status !== "ERREUR") mailed++;
+      outbox.push({ to: o.member.email, subject: `${a.name} : votre réinscription ${target.label}`, text: `Bonjour ${o.member.firstName},\n\nLa saison ${target.label} se prépare ! Votre place est réservée dans vos cours habituels.\n\nConfirmez votre réinscription en un clic (et réglez en ligne ou au prochain cours) :\n${baseUrl()}/renouveler/${token}\n\nMontant proposé : ${total.toFixed(2).replace(".", ",")} €\n\nÀ très bientôt sur le tapis !\n${a.name}` });
     }
   }
+  const mailed = (await sendMails(outbox)).filter((r) => r.status !== "ERREUR").length;
   revalidatePath("/gestion/adhesions");
   return { ok: `${n} préinscription(s) créée(s)${send ? `, ${mailed} e-mail(s) envoyé(s)` : ""}.` };
 }
@@ -217,11 +218,13 @@ export async function remindPending(seasonId: string, _s?: Res, _f?: FormData): 
   await requireAdmin();
   const a = await getAsso();
   const list = await db.membership.findMany({ where: { seasonId, status: { in: ["PREINSCRIPTION", "EN_ATTENTE"] }, member: { email: { not: null } } }, include: { member: true, season: true } });
+  const outbox: { to: string; subject: string; text: string }[] = [];
   for (const m of list) {
     const token = m.token ?? randomBytes(18).toString("base64url");
     if (!m.token) await db.membership.update({ where: { id: m.id }, data: { token } });
-    await sendMail({ to: m.member.email!, subject: `${a.name} : votre adhésion ${m.season.label}`, text: `Bonjour ${m.member.firstName},\n\n${m.status === "PREINSCRIPTION" ? "Votre réinscription n'est pas encore confirmée." : "Il reste un règlement à finaliser pour votre adhésion."}\n\nTout se fait ici : ${baseUrl()}/renouveler/${token}\n\nMerci !\n${a.name}` });
+    outbox.push({ to: m.member.email!, subject: `${a.name} : votre adhésion ${m.season.label}`, text: `Bonjour ${m.member.firstName},\n\n${m.status === "PREINSCRIPTION" ? "Votre réinscription n'est pas encore confirmée." : "Il reste un règlement à finaliser pour votre adhésion."}\n\nTout se fait ici : ${baseUrl()}/renouveler/${token}\n\nMerci !\n${a.name}` });
   }
+  await sendMails(outbox);
   revalidatePath("/gestion/adhesions");
   return list.length ? { ok: `${list.length} relance(s) envoyée(s).` } : { ok: "Personne à relancer." };
 }

@@ -7,6 +7,7 @@ import { TwoFactorSetup } from "@/components/TwoFactorSetup";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { changePassword } from "@/app/compte/actions";
 import { requestErasure, updateMyProfile } from "../actions";
+import { LogoutForm } from "@/components/LogoutForm";
 
 export const metadata = { title: "Mon profil" };
 
@@ -49,7 +50,7 @@ export default async function Profile() {
         <p className="text-slate-500">Vos données servent uniquement à la vie de l&apos;association. Vous pouvez les télécharger ou demander leur effacement.</p>
         <div className="flex flex-wrap gap-3"><a href="/api/mes-donnees" className="btn-secondary">Télécharger mes données</a><form action={requestErasure}><button className="btn-secondary" data-confirm="Demander au bureau d'effacer vos données ? Votre compte et votre fiche seront supprimés après vérification.">Demander l&apos;effacement</button></form></div>
       </section>
-      <form action="/deconnexion" method="post"><button className="btn-secondary w-full">Se déconnecter</button></form>
+      <LogoutForm><button className="btn-secondary w-full">Se déconnecter</button></LogoutForm>
     </div>
   );
 }

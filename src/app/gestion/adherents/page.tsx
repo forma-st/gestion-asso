@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { isAdmin, requireStaff } from "@/lib/auth";
-import { currentSeason } from "@/lib/association";
+import { currentSeason, getAsso } from "@/lib/association";
 import { ageAt, date, MEMBERSHIP_STATUSES } from "@/lib/format";
 import { Badge, PageHeader } from "@/components/ui";
 import { ActionForm } from "@/components/ActionForm";
@@ -19,7 +19,10 @@ export default async function Members({ searchParams }: { searchParams: Promise<
   if (q) where.OR = [{ firstName: { contains: q, mode: "insensitive" } }, { lastName: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }, { city: { contains: q, mode: "insensitive" } }, { tags: { contains: q, mode: "insensitive" } }];
   if (f === "saison" && season) where.memberships = { some: { seasonId: season.id, status: { not: "ANNULEE" } } };
   if (f === "anciens" && season) where.memberships = { none: { seasonId: season.id, status: { not: "ANNULEE" } } };
-  if (f === "sante") where.memberships = { some: { seasonId: season?.id, status: "VALIDEE" } };
+  // même règle de validité que la fiche et les relances (réglage « validité du document de santé »)
+  const a = await getAsso();
+  const limit = new Date(Date.now() - (a.healthRule === "CERTIFICAT" ? 1 : Number(a.healthYears) || 3) * 365 * 864e5);
+  if (f === "sante") { where.memberships = { some: { seasonId: season?.id, status: "VALIDEE" } }; where.AND = [{ OR: [{ healthDocAt: null }, { healthDocAt: { lt: limit } }] }]; }
   if (g) where.enrollments = { some: { groupId: g, status: { in: ["ACTIF", "ESSAI"] } } };
   // un intervenant ne voit que les adhérents de ses cours
   if (me.role === "INTERVENANT") where.enrollments = { some: { group: { intervenantId: me.id }, ...(g ? { groupId: g } : {}) } };
@@ -27,8 +30,7 @@ export default async function Members({ searchParams }: { searchParams: Promise<
     db.member.findMany({ where, orderBy: [{ lastName: "asc" }, { firstName: "asc" }], take: 500, include: { client: { select: { name: true } }, memberships: { where: { seasonId: season?.id }, select: { status: true } }, enrollments: { where: { status: { in: ["ACTIF", "ESSAI", "ATTENTE"] }, group: { seasonId: season?.id } }, include: { group: { select: { name: true, color: true } } } }, user: { select: { passwordHash: true } } } }),
     db.group.findMany({ where: { seasonId: season?.id, active: true, ...(me.role === "INTERVENANT" ? { intervenantId: me.id } : {}) }, orderBy: [{ weekday: "asc" }, { startTime: "asc" }] }),
   ]);
-  const limit = new Date(Date.now() - 365 * 864e5);
-  const list = f === "sante" ? members.filter((m) => !m.healthDocAt || m.healthDocAt < limit) : members;
+  const list = members;
   const tab = (k: string, l: string) => <Link href={`?f=${k}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className={`rounded-full px-3 py-1 text-sm ${f === k ? "bg-brand-600 text-[#fff]" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>{l}</Link>;
   const mails = list.map((m) => m.email).filter(Boolean).join(",");
   return (
@@ -39,8 +41,8 @@ export default async function Members({ searchParams }: { searchParams: Promise<
       </>} />
       <form className="mb-3 flex flex-wrap items-center gap-2">
         <input type="hidden" name="f" value={f} />
-        <input name="q" defaultValue={q} placeholder="Rechercher nom, e-mail, ville, étiquette…" className="input max-w-xs" />
-        <select name="g" defaultValue={g} className="input max-w-xs"><option value="">Tous les cours</option>{groups.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+        <input name="q" type="search" aria-label="Rechercher un adhérent" defaultValue={q} placeholder="Rechercher nom, e-mail, ville, étiquette…" className="input max-w-xs" />
+        <select name="g" aria-label="Filtrer par cours" defaultValue={g} className="input max-w-xs"><option value="">Tous les cours</option>{groups.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
         <button className="btn-secondary">Filtrer</button>
       </form>
       <div className="mb-4 flex flex-wrap gap-2">{tab("saison", "Saison en cours")}{tab("tous", "Tous")}{tab("anciens", "À relancer (non réinscrits)")}{tab("sante", "Certificat manquant / ancien")}{tab("participants", "Participants non adhérents")}{isAdmin(me) && tab("archives", "Archives")}</div>
@@ -64,11 +66,11 @@ export default async function Members({ searchParams }: { searchParams: Promise<
           </tbody>
         </table>
       </div>
-      {mails && <p className="mt-3 text-sm"><a href={`mailto:?bcc=${mails}`} className="text-link-600 hover:underline">Écrire à cette sélection ({list.filter((m) => m.email).length})</a> <span className="text-slate-400">· en copie cachée</span></p>}
+      {mails && <p className="mt-3 text-sm"><a href={`mailto:?bcc=${mails}`} className="text-link-600 hover:underline">Écrire à cette sélection ({list.filter((m) => m.email).length})</a> <span className="text-slate-500">(en copie cachée)</span></p>}
       {isAdmin(me) && (
         <details className="mt-6"><summary className="cursor-pointer text-sm text-link-600">Importer un fichier d&apos;adhérents (CSV / Excel enregistré en CSV)</summary>
           <div className="card mt-2 p-4"><p className="mb-2 text-xs text-slate-500">Première ligne : Prénom ; Nom ; E-mail ; Téléphone ; Naissance (jj/mm/aaaa) ; Adresse ; CP ; Ville. Les doublons sont ignorés.</p>
-            <ActionForm action={importMembers} submit="Importer"><input name="file" type="file" accept=".csv,text/csv" className="input" /></ActionForm></div>
+            <ActionForm action={importMembers} submit="Importer"><input name="file" type="file" aria-label="Fichier CSV à importer" accept=".csv,text/csv" className="input" /></ActionForm></div>
         </details>
       )}
     </div>

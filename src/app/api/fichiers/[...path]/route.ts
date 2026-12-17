@@ -12,6 +12,11 @@ export async function GET(_: Request, { params }: { params: Promise<{ path: stri
     const pub = await db.document.findFirst({ where: { visibility: "PUBLIC", fileUrl: { in: [url, raw] } }, select: { id: true } });
     if (!pub) return new Response("Accès réservé", { status: 401 });
   }
+  if (u && /^\/api\/fichiers\/(sante|intervenants)\//.test(raw) && u.role !== "ADMIN") return new Response("Accès réservé", { status: 403 });
+  if (u && u.role !== "ADMIN") {
+    const doc = await db.document.findFirst({ where: { fileUrl: { in: [url, raw] } }, select: { visibility: true } });
+    if (doc && (doc.visibility === "BUREAU" || (doc.visibility === "INTERVENANTS" && u.role === "ADHERENT"))) return new Response("Accès réservé", { status: 403 });
+  }
   const s = await openStream(raw);
   if (!s) return new Response("Introuvable", { status: 404 });
   const ext = raw.split(".").pop()?.toLowerCase();

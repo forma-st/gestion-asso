@@ -15,6 +15,7 @@ export async function addDocument(_: Res, f: FormData): Promise<Res> {
   const file = f.get("file");
   const link = s(f, "link", 500);
   if (!title) return { error: "Titre requis." };
+  if (link && !/^https?:\/\//i.test(link)) return { error: "Le lien doit commencer par https:// ou http://" };
   let fileUrl = link;
   if (file instanceof File && file.size) { try { fileUrl = await storeFile("documents", file); } catch (e) { return { error: (e as Error).message }; } }
   if (!fileUrl) return { error: "Joignez un fichier ou un lien." };

@@ -15,10 +15,15 @@ export async function requestReset(_: Res, f: FormData): Promise<Res> {
   const { ip } = await requestInfo();
   const rl = await rateLimit(`reset:${ip}`, 5, 15 * 60e3);
   if (!rl.ok) return { error: tooMany(rl.retryAfter) };
+  // limite aussi par adresse : pas de rafale d'e-mails vers une même personne, même en changeant d'IP
+  const rlMail = await rateLimit(`reset:mail:${email}`, 3, 3600e3);
+  if (!rlMail.ok) return { ok: "Si un compte existe avec cette adresse, un lien vient d'y être envoyé. Pensez à regarder dans les indésirables." };
   const u = await db.user.findUnique({ where: { email } });
   if (u?.active) {
-    const token = randomBytes(24).toString("base64url");
-    await db.user.update({ where: { id: u.id }, data: { inviteToken: token, inviteExpires: new Date(Date.now() + 3600e3) } });
+    // un lien encore valable (invitation, lien du bureau) est réutilisé plutôt qu'écrasé
+    const valid = u.inviteToken && u.inviteExpires && u.inviteExpires > new Date(Date.now() + 10 * 60e3);
+    const token = valid ? u.inviteToken! : randomBytes(24).toString("base64url");
+    if (!valid) await db.user.update({ where: { id: u.id }, data: { inviteToken: token, inviteExpires: new Date(Date.now() + 3600e3) } });
     const a = await getAsso();
     await sendMail({ to: u.email, subject: `${a.name} : choisir un nouveau mot de passe`, text: `Bonjour ${u.name.split(" ")[0]},\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable 1 heure) :\n${baseUrl()}/activer/${token}\n\nSi vous n'avez rien demandé, ignorez ce message : votre mot de passe actuel reste valable.\n\n${a.name}` });
   }
