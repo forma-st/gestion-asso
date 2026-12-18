@@ -59,7 +59,7 @@ Fait :
 - Place libérée sur un cours complet : l'intervenant et le bureau sont prévenus, avec la liste d'attente.
 
 Restant, à prévoir :
-- Documents de santé déjà envoyés avant cette version : ils restent en accès public tant qu'ils ne sont pas renvoyés (un script de migration vers le stockage privé est à écrire si le Blob Store est privé).
+- Documents de santé et justificatifs envoyés avant cette version : `npm run documents-prives` fait l'état des lieux, puis `npm run documents-prives -- --appliquer` les passe en privé (Blob Store privé nécessaire). À lancer une fois sur la production.
 - Site public : rendu à chaque visite (la barre du haut lit la session) ; acceptable à cette échelle.
 - Limiteur de débit : lecture puis écriture, non atomique.
 
